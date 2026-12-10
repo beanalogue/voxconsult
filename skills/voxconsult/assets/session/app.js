@@ -1,0 +1,1005 @@
+/* voxconsult — prototype interactions
+   No framework, no network calls, no storage of personal data. */
+(function () {
+  "use strict";
+
+  const DATA = window.VOX_DATA || {};
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const S = {
+    role: "requester",
+    session: null,
+    qi: 0,
+    answers: {},
+    tone: "official",
+    bundle: false,
+    recording: false,
+    recTimer: null,
+    recClock: null,
+    typeTimer: null,
+    refTab: 0,
+    uploaded: null,
+    pendingSession: null
+  };
+
+  const PRESET_ORDER = ["policy", "research", "industry"];
+
+  /* ── utils ───────────────────────────────────────────────────── */
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function toast(message) {
+    const el = $("#toast");
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add("is-on");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("is-on"), 2600);
+  }
+  function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+  function nounize(text) {
+    return text
+      .replace(/판단됩니다/g, "판단됨").replace(/권고드립니다/g, "권고함")
+      .replace(/권고합니다/g, "권고함").replace(/제안합니다/g, "제안함")
+      .replace(/하여야 합니다/g, "하여야 함").replace(/필요합니다/g, "필요함")
+      .replace(/있습니다/g, "있음").replace(/없습니다/g, "없음")
+      .replace(/됩니다/g, "됨").replace(/합니다/g, "함").replace(/입니다/g, "임");
+  }
+
+  function toBrief(text) {
+    const lines = String(text).split(/\n/).map(s => s.trim()).filter(Boolean);
+    const out = [];
+    const push = (s) => {
+      const v = s.replace(/\.{2,}/g, ".").replace(/\s+/g, " ").trim();
+      if (v) out.push("· " + v.replace(/\.$/, "") + ".");
+    };
+    for (let i = 0; i < lines.length; i += 1) {
+      const label = lines[i].match(/^([가-힣])\.\s+(.+)$/);
+      if (label && i + 1 < lines.length) {
+        const body = nounize(lines[i + 1]).replace(/\.$/, "");
+        out.push("· " + label[2] + " — " + body + ".");
+        i += 1;
+        continue;
+      }
+      if (/^[가-힣]\.$/.test(lines[i])) continue;
+      nounize(lines[i]).split(/(?<=[.다])\s+/).forEach(push);
+    }
+    return out.join("\n");
+  }
+
+  function convert(text, tone) {
+    if (!text || tone === "official") return text || "";
+    if (tone === "academic") {
+      return text
+        .replace(/판단됩니다/g, "판단된다").replace(/권고드립니다/g, "권고한다")
+        .replace(/권고합니다/g, "권고한다").replace(/제안합니다/g, "제안한다")
+        .replace(/하여야 합니다/g, "하여야 한다").replace(/필요합니다/g, "필요하다")
+        .replace(/있습니다/g, "있다").replace(/없습니다/g, "없다")
+        .replace(/바랍니다/g, "바란다").replace(/됩니다/g, "된다")
+        .replace(/합니다/g, "한다").replace(/입니다/g, "이다");
+    }
+    return toBrief(text);
+  }
+
+  /* ── routing ─────────────────────────────────────────────────── */
+  const VIEWS = ["start", "studio", "output", "panel"];
+
+  function setView(name, opts = {}) {
+    if (!VIEWS.includes(name)) name = "start";
+    if (name === "studio" && !S.session) {
+      if (!DATA.presets || !DATA.presets.policy) { toast("인터뷰 세션이 없습니다."); name = "start"; }
+      else startSession(DATA.presets.policy, { silent: true });
+    }
+    if (name === "output" && !S.session) {
+      if (DATA.presets && DATA.presets.policy) {
+        startSession(DATA.presets.policy, { silent: true });
+        finish(true);
+        return;
+      }
+      name = "start";
+    }
+    VIEWS.forEach(v => {
+      const el = $("#view-" + v);
+      if (el) el.classList.toggle("is-active", v === name);
+    });
+    $$(".step").forEach(b => {
+      const target = b.dataset.step;
+      b.classList.toggle("is-active", target === name);
+      b.setAttribute("aria-current", target === name ? "step" : "false");
+    });
+    if (name === "output") renderOutput();
+    if (name === "panel") renderPanel();
+    if (!opts.noHash && location.hash !== "#/" + name) {
+      history.replaceState(null, "", "#/" + name);
+    }
+    if (!opts.noScroll) window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function viewFromHash() {
+    const raw = (location.hash || "").replace(/^#\/?/, "");
+    setView(VIEWS.includes(raw) ? raw : "start", { noHash: true });
+  }
+
+  /* ── role & landing ──────────────────────────────────────────── */
+  function setRole(role) {
+    S.role = role;
+    $$(".role-switch button").forEach(b => b.classList.toggle("is-active", b.dataset.role === role));
+    $$(".role-panel").forEach(p => p.classList.toggle("is-active", p.dataset.panel === role));
+  }
+
+  function renderPresets() {
+    const grid = $("#preset-grid");
+    if (!grid || !DATA.presets) return;
+    grid.innerHTML = PRESET_ORDER.map(key => {
+      const p = DATA.presets[key];
+      if (!p) return "";
+      return `
+        <button class="preset" data-preset="${esc(key)}" type="button">
+          <span class="preset-top">
+            <span class="preset-sector">${esc(p.sector)}</span>
+            <span class="preset-kind">${esc(String(p.kind).toUpperCase())}</span>
+          </span>
+          <h4>${esc(p.title)}</h4>
+          <span class="preset-org">${esc(p.org)}</span>
+          <span class="preset-meta">${p.questions.length}문항 · 약 ${esc(p.minutes)}분 · ${esc(p.fee)}</span>
+          <span class="preset-go"><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></span>
+        </button>`;
+    }).join("");
+    $$(".preset", grid).forEach(btn => {
+      btn.addEventListener("click", () => startSession(DATA.presets[btn.dataset.preset]));
+    });
+  }
+
+  /* ── session ─────────────────────────────────────────────────── */
+  function startSession(session, opts = {}) {
+    S.session = clone(session);
+    S.qi = 0;
+    S.answers = {};
+    S.analysisOpen = false;
+    renderSession();
+    setView("studio", { noScroll: true });
+    if (!opts.silent) window.scrollTo({ top: 0, behavior: "auto" });
+    window.setTimeout(() => speak($("#q-text") ? $("#q-text").textContent : ""), 350);
+  }
+
+  function current() {
+    return S.session && S.session.questions ? S.session.questions[S.qi] : null;
+  }
+
+  function renderSession() {
+    const s = S.session;
+    if (!s) return;
+    const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+
+    set("#s-title", s.title);
+    set("#s-org", s.org);
+    set("#s-doc", s.docNo || "");
+    set("#s-min", s.minutes || 10);
+    const pin = (DATA.shared && DATA.shared.pin) || "482913";
+    set("#pin", pin);
+
+    const parseList = $("#parse-list");
+    if (parseList) {
+      parseList.innerHTML = (s.parse || []).map(row => `
+        <div><dt>${esc(row.label)}</dt><dd>${esc(row.detail)}</dd></div>`).join("");
+    }
+    renderRail();
+    renderStream();
+    renderQuestion();
+    renderCoverage();
+  }
+
+  function renderRail() {
+    const list = $("#rail-list");
+    if (!list || !S.session) return;
+    list.innerHTML = S.session.questions.map((q, i) => {
+      const done = !!S.answers[q.id];
+      const cur = i === S.qi;
+      return `<li><button class="rail-item ${done ? "is-done" : ""} ${cur ? "is-current" : ""}" data-q="${i}" type="button">
+        <span class="n">${String(i + 1).padStart(2, "0")}</span>
+        <span>${esc(q.short || q.field)}</span>
+        <span class="dot"></span>
+      </button></li>`;
+    }).join("");
+    $$(".rail-item", list).forEach(btn => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.q);
+        if (idx <= S.qi || S.answers[S.session.questions[idx].id]) {
+          S.qi = idx;
+          renderRail(); renderQuestion(); renderCoverage();
+        } else {
+          toast("아직 답하지 않은 문항입니다.");
+        }
+      });
+    });
+  }
+
+  function renderStream() {
+    const stream = $("#stream");
+    if (!stream || !S.session) return;
+    const parts = [];
+    if (S.session.opening) {
+      parts.push(`<div class="bubble bubble--ai"><span class="b-label">AI · 오프닝</span>${esc(S.session.opening)}</div>`);
+    }
+    S.session.questions.forEach((q, i) => {
+      const a = S.answers[q.id];
+      if (!a) return;
+      parts.push(`<div class="bubble bubble--answer"><span class="b-label">Q${String(i + 1).padStart(2, "0")} 답변</span>${esc(a.text)}</div>`);
+      if (a.followup) {
+        parts.push(`<div class="bubble bubble--answer"><span class="b-label">보완</span>${esc(a.followup)}</div>`);
+      }
+      if (a.reflect) {
+        parts.push(`<div class="bubble bubble--reflect">${esc(a.reflect)}</div>`);
+      }
+    });
+    stream.innerHTML = parts.join("");
+    const last = stream.lastElementChild;
+    if (last) last.scrollIntoView({ block: "nearest" });
+  }
+
+  function renderCoverage() {
+    const track = $("#coverage-track");
+    if (!track || !S.session) return;
+    const qs = S.session.questions;
+    const done = qs.filter(q => S.answers[q.id]).length;
+    track.innerHTML = qs.map((q, i) => {
+      const cls = S.answers[q.id] ? "is-done" : (i === S.qi ? "is-current" : "");
+      return `<span class="cov-seg ${cls}"></span>`;
+    }).join("");
+    const count = $("#cov-count");
+    if (count) count.textContent = `${Math.min(S.qi + 1, qs.length)} / ${qs.length}`;
+    const pct = Math.round((done / qs.length) * 100);
+    track.setAttribute("aria-valuenow", String(pct));
+    const pctEl = $("#progress-pct");
+    if (pctEl) pctEl.textContent = String(pct);
+    const note = $("#progress-note");
+    if (note) note.textContent = `${qs.length}개 문항 · ${done}개 완료`;
+    const covNote = $("#cov-note");
+    if (covNote) {
+      covNote.textContent = done === qs.length
+        ? "모든 문항이 채워졌습니다. 회신서를 조립할 수 있습니다."
+        : `아직 ${qs.length - done}개 칸이 비어 있습니다. 대화 흐름을 따라가면 AI가 알아서 채웁니다.`;
+    }
+  }
+
+  function renderQuestion() {
+    const q = current();
+    if (!q || !S.session) return;
+    const a = S.answers[q.id];
+    const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+
+    set("#q-num", "Q." + String(S.qi + 1).padStart(2, "0"));
+    set("#q-field", q.field);
+    set("#q-brief", q.brief);
+    set("#q-text", q.q);
+    set("#guess-text", q.guess);
+    set("#intent-text", q.intent || "");
+
+    const input = $("#answer-input");
+    if (input) {
+      input.value = a ? a.text : "";
+      updateCharCount();
+    }
+
+    const refs = (q.refs || []).filter(id => S.session.refs && S.session.refs[id]);
+    const rc = $("#ref-count");
+    if (rc) rc.textContent = String(refs.length);
+    ["#btn-refs", "#btn-refs-2"].forEach(sel => {
+      const b = $(sel);
+      if (b) b.disabled = refs.length === 0;
+    });
+    const guess = $("#q-guess");
+    if (guess) guess.style.display = q.guess ? "" : "none";
+
+    renderClaims(a);
+    renderAnalysis(a, q);
+
+    const submit = $("#btn-submit");
+    if (submit) {
+      submit.textContent = a
+        ? (S.qi === S.session.questions.length - 1 ? "회신서 조립" : "다음 문항")
+        : "답변 제출";
+    }
+    const hint = $("#answer-hint");
+    if (hint) hint.textContent = a ? "답변을 저장했습니다. 보완할 내용이 있으면 고쳐 주세요." : "음성으로 편하게 말씀하세요";
+  }
+
+  function renderClaims(a) {
+    const box = $("#claims");
+    if (!box) return;
+    if (!a || !a.claims || !a.claims.length) {
+      box.innerHTML = `<li class="claims-empty">답변을 제출하면 정리됩니다.</li>`;
+      return;
+    }
+    box.innerHTML = a.claims.map(c => `<li>${esc(c)}</li>`).join("");
+  }
+
+  function probeHTML(q, saved) {
+    const probe = q.pushback || (q.followup ? { text: q.followup } : null);
+    if (!probe) return "";
+    const isPush = !!q.pushback;
+    return `
+      <div class="probe ${isPush ? "probe--pushback" : "probe--follow"}">
+        <div class="probe-head">
+          ${isPush ? "2차 반박" : "꼬리 질문"}
+          ${isPush ? `<span class="persona">${esc(q.pushback.persona)} 시선</span>` : ""}
+        </div>
+        <p>${esc(probe.text)}</p>
+        <textarea id="probe-input" placeholder="${isPush ? "이 지적에 어떻게 답하시겠습니까? (선택)" : "짧게 보완해 주세요. (선택)"}">${esc(saved || "")}</textarea>
+        <button class="probe-skip" type="button" id="probe-skip">건너뛰고 다음으로</button>
+      </div>`;
+  }
+
+  function renderAnalysis(a, q) {
+    const box = $("#analysis");
+    if (!box) return;
+    if (!a) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    box.hidden = false;
+    box.innerHTML = `
+      ${a.reflect ? `<p class="reflect">${esc(a.reflect)}</p>` : ""}
+      <div class="claims-row">${(a.claims || []).map(c => `<span class="claim-chip">${esc(c)}</span>`).join("")}</div>
+      ${probeHTML(q, a.followup)}`;
+    const skip = $("#probe-skip");
+    if (skip) skip.addEventListener("click", () => advance());
+  }
+
+  /* ── answer flow ─────────────────────────────────────────────── */
+  function updateCharCount() {
+    const input = $("#answer-input");
+    const counter = $("#char-count");
+    if (counter) counter.textContent = `${input ? input.value.trim().length : 0}자`;
+  }
+
+  function submit() {
+    const q = current();
+    if (!q) return;
+    const input = $("#answer-input");
+    if (!input) return;
+    const text = input.value.trim();
+
+    if (S.answers[q.id]) { advance(); return; }
+
+    if (text.length < 8) {
+      toast("조금 더 구체적으로 말씀해 주세요. 한두 문장이면 충분합니다.");
+      input.focus();
+      return;
+    }
+
+    S.answers[q.id] = {
+      text: text,
+      claims: (q.claims || []).slice(0, 4),
+      reflect: q.reflect || "",
+      followup: ""
+    };
+    renderRail();
+    renderStream();
+    renderQuestion();
+    renderCoverage();
+    window.setTimeout(() => {
+      const box = $("#analysis");
+      if (box) box.scrollIntoView({ behavior: "smooth", block: "center" });
+      const probe = $("#probe-input");
+      if (probe) probe.focus({ preventScroll: true });
+    }, 120);
+  }
+
+  function advance() {
+    const q = current();
+    if (!q) return;
+    const probe = $("#probe-input");
+    if (probe && S.answers[q.id]) S.answers[q.id].followup = probe.value.trim();
+
+    if (S.qi >= S.session.questions.length - 1) { finish(); return; }
+    S.qi += 1;
+    renderRail(); renderStream(); renderQuestion(); renderCoverage();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.setTimeout(() => {
+      const t = $("#q-text");
+      if (t) speak(t.textContent);
+    }, 260);
+  }
+
+  function finish(instant) {
+    if (!S.session) return;
+    const overlay = $("#assemble");
+    if (!overlay || instant) {
+      renderOutput();
+      setView("output");
+      return;
+    }
+    overlay.classList.add("is-open");
+    overlay.setAttribute("aria-hidden", "false");
+    const steps = $$("#assemble-steps li");
+    steps.forEach(li => li.classList.remove("is-done"));
+    const bar = $(".assemble-bar i");
+    if (bar) bar.style.width = "0%";
+    steps.forEach((li, i) => {
+      window.setTimeout(() => {
+        li.classList.add("is-done");
+        if (bar) bar.style.width = `${((i + 1) / steps.length) * 100}%`;
+      }, 380 * (i + 1));
+    });
+    window.setTimeout(() => {
+      overlay.classList.remove("is-open");
+      overlay.setAttribute("aria-hidden", "true");
+      renderOutput();
+      setView("output");
+    }, 380 * steps.length + 700);
+  }
+
+  /* ── output ──────────────────────────────────────────────────── */
+  function renderOutput() {
+    const doc = S.session && S.session.doc;
+    const paper = $("#paper");
+    if (!paper) return;
+    if (!doc) {
+      paper.innerHTML = `<p class="paper-lead">회신서 데이터가 없습니다.</p>`;
+      return;
+    }
+    const tagHtml = (tags) => (tags || []).map(t => {
+      let cls = "tag-ai";
+      if (t.indexOf("발언") === 0) cls = "tag-say";
+      else if (t.indexOf("문헌") === 0) cls = "tag-doc";
+      else if (t.indexOf("법령") === 0) cls = "tag-law";
+      return `<span class="tag ${cls}">${esc(t)}</span>`;
+    }).join("");
+
+    const sections = (doc.sections || []).map(sec => `
+      <section class="paper-section">
+        <h3>${esc(sec.h)}</h3>
+        <p>${esc(sec[S.tone] || convert(sec.official, S.tone))}</p>
+        <div class="tags">${tagHtml(sec.tags)}</div>
+      </section>`).join("");
+
+    paper.innerHTML = `
+      <div class="paper-docno"><span>문서번호 ${esc(doc.no)}</span><span>${esc(doc.date)}</span></div>
+      <div class="paper-seal" aria-hidden="true">자문</div>
+      <h2 class="paper-title">${esc(doc.title)}</h2>
+      <dl class="paper-meta">
+        <dt>수신</dt><dd>${esc(doc.to)}</dd>
+        <dt>발신</dt><dd>${esc(doc.from)}</dd>
+        <dt>일자</dt><dd>${esc(doc.date)}</dd>
+        <dt>비고</dt><dd>서면자문 회신 · 원본 양식 유지</dd>
+      </dl>
+      <p class="paper-lead">${esc(doc.lead)}</p>
+      ${sections}
+      <p class="paper-closing">${esc(doc.closing)}</p>
+      <div class="paper-sign">
+        <p class="sign-date">${esc(doc.date)}</p>
+        <p class="sign-name"><b>${esc((S.session.expert && S.session.expert.name) || (DATA.expert && DATA.expert.name) || "자문위원")}</b> (서명)
+          <svg class="signature" viewBox="0 0 120 40" aria-hidden="true"><path d="M4 30c9-15 17-19 23-10s1 17 9 14 13-21 21-17 4 17 12 14 15-11 23-6 11 8 20 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </p>
+      </div>
+      <div class="paper-foot"><span>${esc(S.session.org)} · ${esc(doc.no)}</span><span>1 / 1</span></div>
+      ${S.bundle ? bundleHTML() : ""}`;
+
+    const formNote = $("#form-note");
+    if (formNote) formNote.textContent = `${S.session.file} · 기입 칸 ${(S.session.questions || []).length + 3}개에 매핑 (데모)`;
+    const toneNote = $("#tone-note");
+    if (toneNote) {
+      toneNote.textContent = S.tone === "official"
+        ? "사실은 그대로 두고 문장만 공문체로 바꿉니다."
+        : S.tone === "academic"
+          ? "‘~한다/~이다’체로 바꾸고 근거와 한정을 그대로 유지합니다."
+          : "한 문장 한 논지로 줄이고, 개조식 불릿으로 정리합니다.";
+    }
+    $$("#tone-switch button").forEach(b => b.classList.toggle("is-active", b.dataset.tone === S.tone));
+    const bundleToggle = $("#bundle-toggle");
+    if (bundleToggle) bundleToggle.checked = S.bundle;
+  }
+
+  function bundleHTML() {
+    const b = (S.session && S.session.bundle) || {};
+    const career = (b.career || []).map(row => `
+      <tr><th>${esc(row[0] || "〃")}</th><td>${esc(row[1] || "")}</td></tr>`).join("");
+    const fee = b.fee || {};
+    const feeRows = (fee.rows || []).map((row, i) => `
+      <tr class="${i === (fee.rows || []).length - 1 ? "total" : ""}"><th>${esc(row[0])}</th><td>${esc(row[1])}</td></tr>`).join("");
+    return `
+      <section class="bundle">
+        <h3>붙임 · 경력 및 수당</h3>
+        <h4>1. 경력요약서</h4>
+        <table><tbody>${career}</tbody></table>
+        <h4>2. 수당지급명세서</h4>
+        <table><tbody>${feeRows}</tbody></table>
+        <p class="bundle-note">지급일 ${esc(fee.payDate || "")} · ${esc(fee.note || "")}</p>
+        <h4>3. 서명·날인</h4>
+        <div class="sign-block">
+          <div><div class="line"></div><p class="cap">자문위원 서명</p></div>
+          <div><div class="line"></div><p class="cap">의뢰기관 확인</p></div>
+        </div>
+        <p class="bundle-note">민감 정보(주민등록번호·계좌·주소)는 모델이 채우지 않고 전문가가 직접 기입합니다.</p>
+      </section>`;
+  }
+
+  function paperText() {
+    const paper = $("#paper");
+    return paper ? paper.innerText.replace(/\n{3,}/g, "\n\n") : "";
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(
+        () => toast("복사했습니다."),
+        () => fallbackCopy(text)
+      );
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); toast("복사했습니다."); }
+    catch (e) { toast("복사가 차단되었습니다. 직접 선택해 주세요."); }
+    document.body.removeChild(ta);
+  }
+
+  function downloadPaper() {
+    const doc = S.session && S.session.doc;
+    const name = "voxconsult_회신서_" + (doc && doc.no ? doc.no.replace(/[^\w가-힣-]+/g, "_") : "demo") + ".html";
+    const css = `
+      body{font-family:"Noto Serif KR",serif;background:#FAF9F6;margin:0;padding:40px;color:#141824}
+      .paper{max-width:760px;margin:0 auto;background:#fff;padding:56px 64px;border:1px solid #E4DFD3}
+      .paper-title{text-align:center;font-size:26px;margin:24px 0}
+      .paper-docno{display:flex;justify-content:space-between;font-family:sans-serif;font-size:11px;color:#6F7482}
+      .paper-meta{display:grid;grid-template-columns:70px 1fr;gap:4px 14px;font-size:12px;border-top:1px solid #E9E5DA;border-bottom:1px solid #E9E5DA;padding:12px 0}
+      .paper-meta dt{font-family:sans-serif;font-size:10px;color:#6F7482;margin:0}
+      .paper-meta dd{margin:0}
+      .paper-section{margin-top:24px}.paper-section h3{font-size:15px}
+      .paper-section p{font-size:14px;line-height:2;white-space:pre-line;text-align:justify}
+      .paper-section .tags{margin-top:8px}.tag{font-family:sans-serif;font-size:9px;border:1px solid #ddd;border-radius:3px;padding:1px 4px;margin-right:4px;color:#555}
+      .paper-sign{text-align:right;margin-top:30px}.signature{width:80px;height:34px;color:#2B4C7E}
+      .paper-foot{margin-top:36px;border-top:1px solid #E9E5DA;padding-top:10px;font-family:sans-serif;font-size:10px;color:#969BA6;display:flex;justify-content:space-between}
+      .bundle{margin-top:36px;border-top:2px solid #141824;padding-top:22px}
+      .bundle table{width:100%;border-collapse:collapse;font-family:sans-serif;font-size:12px;margin-top:8px}
+      .bundle th,.bundle td{border:1px solid #DAD5C8;padding:7px;text-align:left}
+      .bundle-note{font-family:sans-serif;font-size:10px;color:#969BA6}
+      .sign-block{display:flex;gap:24px;margin-top:16px;font-family:sans-serif;font-size:12px}
+      .sign-block>div{flex:1}.line{border-bottom:1px solid #141824;height:32px}.cap{font-size:10px;color:#6F7482}
+    `;
+    const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc((doc && doc.title) || "회신서")}</title><style>${css}</style></head><body>${$("#paper").outerHTML}</body></html>`;
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast("데모에서는 HTML로 내려받습니다. 스킬은 .hwpx/.docx를 만듭니다.");
+  }
+
+  /* ── panel ───────────────────────────────────────────────────── */
+  function renderPanel() {
+    const p = DATA.panel;
+    if (!p) return;
+    const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+    set("#panel-title", p.title);
+    set("#panel-org", `${p.org} · 전문가 ${p.invited}명 초대 · ${p.responded}명 응답`);
+    set("#panel-response", `${p.responded} / ${p.invited}`);
+    const agree = p.issues.filter(i => i.consensus).length;
+    set("#panel-agree", String(agree));
+    set("#panel-disagree", String(p.issues.length - agree));
+    set("#panel-conclusion", p.conclusion);
+    set("#panel-opinion", p.opinion);
+
+    const members = $("#panel-members");
+    if (members) {
+      members.innerHTML = p.members.map(m => `
+        <span class="member">
+          <span class="avatar">${esc(m.name.slice(0, 1))}</span>
+          <span>${esc(m.name)}</span>
+          <span class="m-affil">${esc(m.affil)}</span>
+          <span class="m-stance">${esc(m.stance)}</span>
+        </span>`).join("");
+    }
+
+    const issues = $("#panel-issues");
+    if (issues) {
+      issues.innerHTML = p.issues.map(issue => {
+        const pct = Math.round((issue.agree / issue.total) * 100);
+        const rows = issue.rows.map(r => `
+          <tr><td>${esc(r.who)}</td><td><span class="stance-pill">${esc(r.stance)}</span></td><td>${esc(r.text)}</td></tr>`).join("");
+        return `
+          <article class="issue">
+            <div class="issue-head">
+              <h3>${esc(issue.h)}</h3>
+              <span class="badge ${issue.consensus ? "badge-agree" : "badge-dis"}">${issue.consensus ? "합의" : "이견"}</span>
+              <div class="issue-bar"><span>${issue.agree} / ${issue.total}</span><i style="--w:${pct}%"></i></div>
+            </div>
+            <table>
+              <thead><tr><th>전문가</th><th>입장</th><th>근거 발췌</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </article>`;
+      }).join("");
+    }
+  }
+
+  function panelText() {
+    const p = DATA.panel;
+    if (!p) return "";
+    const lines = [`패널 취합 · ${p.title}`, `${p.org} · ${p.responded}/${p.invited} 응답`, ""];
+    p.issues.forEach(i => {
+      lines.push(`[${i.h}] ${i.consensus ? "합의" : "이견"} ${i.agree}/${i.total}`);
+      i.rows.forEach(r => lines.push(`- ${r.who} (${r.stance}): ${r.text}`));
+      lines.push("");
+    });
+    lines.push("취합 의견", p.opinion);
+    return lines.join("\n");
+  }
+
+  /* ── reference drawer ────────────────────────────────────────── */
+  function openDrawer() {
+    const q = current();
+    if (!q) return;
+    const refs = (q.refs || []).map(id => S.session.refs && S.session.refs[id]).filter(Boolean);
+    if (!refs.length) { toast("이 문항에는 연결된 참고자료가 없습니다."); return; }
+    S.refList = refs;
+    S.refTab = 0;
+    renderDrawerTabs();
+    renderDrawerBody();
+    const drawer = $("#drawer");
+    drawer.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+  function closeDrawer() {
+    const drawer = $("#drawer");
+    if (drawer) drawer.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+  function renderDrawerTabs() {
+    const tabs = $("#drawer-tabs");
+    if (!tabs) return;
+    tabs.innerHTML = S.refList.map((r, i) => `
+      <button type="button" data-tab="${i}" class="${i === S.refTab ? "is-active" : ""}" role="tab">${esc(r.kind)} · ${esc(r.label)}</button>`).join("");
+    $$("button", tabs).forEach(b => b.addEventListener("click", () => {
+      S.refTab = Number(b.dataset.tab);
+      renderDrawerTabs(); renderDrawerBody();
+    }));
+  }
+  function renderDrawerBody() {
+    const body = $("#drawer-body");
+    const r = S.refList && S.refList[S.refTab];
+    if (!body || !r) return;
+    let text = esc(r.body || "");
+    if (r.highlight) {
+      text = text.replace(esc(r.highlight), `<mark>${esc(r.highlight)}</mark>`);
+    }
+    body.innerHTML = `
+      <p class="ref-kind">${esc(r.kind)}</p>
+      <p class="ref-cite">${esc(r.label)}</p>
+      <p class="ref-head">${esc(r.head || "")}</p>
+      <div class="ref-body">${text}</div>
+      <p class="ref-note">${esc(r.note || "")}</p>
+      <p class="ref-demo">※ 데모용 예시 자료입니다. 스킬은 실제 법령·지침 원문을 확인해 연결합니다.</p>`;
+  }
+
+  /* ── speech & mic ────────────────────────────────────────────── */
+  function speak(text) {
+    if (!text) return;
+    const btn = $("#btn-speak");
+    if (btn) {
+      btn.classList.add("is-speaking");
+      window.setTimeout(() => btn.classList.remove("is-speaking"), 2600);
+    }
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ko-KR";
+      u.rate = 0.98;
+      const ko = (window.speechSynthesis.getVoices() || []).find(v => (v.lang || "").toLowerCase().startsWith("ko"));
+      if (ko) u.voice = ko;
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      /* TTS is optional; the session stays usable */
+    }
+  }
+
+  function toggleMic() {
+    const btn = $("#btn-mic");
+    const label = $("#mic-label");
+    if (!btn || !label) return;
+    if (S.recording) { stopMic(); return; }
+    if (S.typeTimer) return;
+
+    S.recording = true;
+    btn.classList.add("is-recording");
+    btn.setAttribute("aria-pressed", "true");
+    const input = $("#answer-input");
+    if (input) input.value = "";
+    let secs = 0;
+    label.textContent = "듣는 중… 0:00";
+    S.recClock = window.setInterval(() => {
+      secs += 1;
+      label.textContent = `듣는 중… 0:${String(secs).padStart(2, "0")}`;
+    }, 1000);
+    S.recTimer = window.setTimeout(stopMic, 3600);
+  }
+
+  function stopMic() {
+    if (!S.recording) return;
+    S.recording = false;
+    clearTimeout(S.recTimer);
+    clearInterval(S.recClock);
+    const btn = $("#btn-mic");
+    const label = $("#mic-label");
+    if (btn) { btn.classList.remove("is-recording"); btn.setAttribute("aria-pressed", "false"); }
+    if (label) label.textContent = "말로 답하기";
+    typeTranscript(current() ? current().transcript : "");
+  }
+
+  function typeTranscript(text) {
+    const input = $("#answer-input");
+    if (!input || !text) return;
+    input.value = "";
+    let i = 0;
+    clearInterval(S.typeTimer);
+    S.typeTimer = window.setInterval(() => {
+      i += 2;
+      input.value = text.slice(0, i);
+      updateCharCount();
+      if (i >= text.length) {
+        clearInterval(S.typeTimer);
+        S.typeTimer = null;
+        input.focus();
+      }
+    }, 18);
+  }
+
+  /* ── upload & pin ────────────────────────────────────────────── */
+  function handleFile(file) {
+    if (!file) return;
+    const ext = (file.name.split(".").pop() || "").toUpperCase();
+    S.uploaded = file;
+    const box = $("#parse-result");
+    if (!box) return;
+    box.hidden = false;
+    const kind = $("#file-kind");
+    const name = $("#file-name");
+    const meta = $("#file-meta");
+    if (kind) kind.textContent = ext;
+    if (name) name.textContent = file.name;
+    const preset = DATA.presets && DATA.presets.policy;
+    if (meta) meta.textContent = preset ? `${(preset.parse || []).map(p => p.detail).slice(0, 1).join("")}` : "요청서를 읽었습니다";
+    const steps = $("#parse-steps");
+    const rows = (preset && preset.parse) || [
+      { label: "문서 구조 해석", detail: "" },
+      { label: "문항·기입 항목 정규화", detail: "" },
+      { label: "배경 자료 연결", detail: "" }
+    ];
+    if (steps) {
+      steps.innerHTML = rows.map(r => `
+        <li><span class="tick"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></span>
+        <span><strong>${esc(r.label)}</strong> · ${esc(r.detail)}</span></li>`).join("");
+      $$("li", steps).forEach((li, i) => window.setTimeout(() => li.classList.add("is-done"), 260 * (i + 1)));
+    }
+    const start = $("#btn-start-interview");
+    if (start) start.disabled = false;
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function bootPresets() {
+    renderPresets();
+    const fileInput = $("#file-input");
+    const drop = $("#dropzone");
+    if (drop && fileInput) {
+      const open = () => fileInput.click();
+      drop.addEventListener("click", open);
+      drop.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+      });
+      ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => {
+        e.preventDefault(); drop.classList.add("is-over");
+      }));
+      ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => {
+        e.preventDefault(); drop.classList.remove("is-over");
+      }));
+      drop.addEventListener("drop", e => {
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        handleFile(f);
+      });
+      fileInput.addEventListener("change", () => handleFile(fileInput.files && fileInput.files[0]));
+    }
+
+    const clear = $("#btn-clear-file");
+    if (clear) clear.addEventListener("click", () => {
+      const box = $("#parse-result");
+      if (box) box.hidden = true;
+      if (fileInput) fileInput.value = "";
+      S.uploaded = null;
+      S.pendingSession = null;
+    });
+
+    const start = $("#btn-start-interview");
+    if (start) start.addEventListener("click", () => {
+      if (S.pendingSession) { startSession(S.pendingSession); return; }
+      if (DATA.presets && DATA.presets.policy) {
+        const session = clone(DATA.presets.policy);
+        if (S.uploaded) session.file = S.uploaded.name;
+        startSession(session);
+      }
+    });
+
+    const pasteBtn = $("#btn-paste");
+    if (pasteBtn) pasteBtn.addEventListener("click", () => {
+      const ta = $("#paste-input");
+      const text = ta ? ta.value.trim() : "";
+      if (text.length < 20) { toast("요청문을 20자 이상 붙여넣어 주세요."); return; }
+      const session = clone(DATA.generic);
+      session.title = text.split("\n")[0].slice(0, 60);
+      const box = $("#parse-result");
+      if (box) box.hidden = false;
+      const kind = $("#file-kind");
+      const name = $("#file-name");
+      if (kind) kind.textContent = "TEXT";
+      if (name) name.textContent = "붙여넣은 요청문";
+      const meta = $("#file-meta");
+      if (meta) meta.textContent = `문항 ${session.questions.length}개 추출`;
+      const steps = $("#parse-steps");
+      if (steps) {
+        steps.innerHTML = session.parse.map(r => `
+          <li><span class="tick"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></span>
+          <span><strong>${esc(r.label)}</strong> · ${esc(r.detail)}</span></li>`).join("");
+        $$("li", steps).forEach((li, i) => window.setTimeout(() => li.classList.add("is-done"), 220 * (i + 1)));
+      }
+      S.pendingSession = session;
+      const startBtn = $("#btn-start-interview");
+      if (startBtn) startBtn.disabled = false;
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    const pins = $$("#pin-inputs input");
+    pins.forEach((inp, i) => {
+      inp.addEventListener("input", () => {
+        inp.value = inp.value.replace(/\D/g, "").slice(0, 1);
+        if (inp.value && pins[i + 1]) pins[i + 1].focus();
+      });
+      inp.addEventListener("keydown", e => {
+        if (e.key === "Backspace" && !inp.value && pins[i - 1]) pins[i - 1].focus();
+      });
+      inp.addEventListener("paste", e => {
+        const digits = (e.clipboardData ? e.clipboardData.getData("text") : "").replace(/\D/g, "").slice(0, 6);
+        if (!digits) return;
+        e.preventDefault();
+        pins.forEach((p, j) => { if (digits[j]) p.value = digits[j]; });
+        pins[Math.min(digits.length, 5)].focus();
+      });
+    });
+    const pinBtn = $("#btn-pin");
+    if (pinBtn) pinBtn.addEventListener("click", () => {
+      const code = pins.map(p => p.value).join("");
+      if (code.length !== 6) { toast("6자리 초대 코드를 입력해 주세요. 데모 코드는 482913입니다."); return; }
+      toast("초대 코드 확인 · 세션을 엽니다.");
+      window.setTimeout(() => startSession(DATA.presets.policy), 400);
+    });
+  }
+
+  function generateInvite() {
+    const btn = $("#btn-invite");
+    if (!btn) return;
+    const pin = String(Math.floor(100000 + Math.random() * 900000));
+    const code = $("#invite-pin");
+    const link = $("#invite-link");
+    if (code) code.textContent = pin;
+    if (link) link.textContent = `vox.consult/i/${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    btn.textContent = "새 링크 만들기";
+    toast("초대 링크를 만들었습니다. 72시간 동안 유효합니다.");
+  }
+
+  /* ── wiring ──────────────────────────────────────────────────── */
+  function wire() {
+    $$(".role-switch button").forEach(b => b.addEventListener("click", () => setRole(b.dataset.role)));
+    $$("[data-demo]").forEach(b => b.addEventListener("click", () => {
+      const key = b.dataset.demo;
+      if (DATA.presets && DATA.presets[key]) startSession(DATA.presets[key]);
+    }));
+    $$(".step").forEach(b => b.addEventListener("click", () => setView(b.dataset.step)));
+    window.addEventListener("hashchange", viewFromHash);
+
+    const input = $("#answer-input");
+    if (input) {
+      input.addEventListener("input", updateCharCount);
+      input.addEventListener("keydown", e => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); submit(); }
+      });
+    }
+    const submitBtn = $("#btn-submit");
+    if (submitBtn) submitBtn.addEventListener("click", submit);
+    const mic = $("#btn-mic");
+    if (mic) mic.addEventListener("click", toggleMic);
+    const speakBtn = $("#btn-speak");
+    if (speakBtn) speakBtn.addEventListener("click", () => speak($("#q-text") ? $("#q-text").textContent : ""));
+
+    ["#btn-refs", "#btn-refs-2"].forEach(sel => {
+      const b = $(sel);
+      if (b) b.addEventListener("click", openDrawer);
+    });
+    $$("[data-close]").forEach(b => b.addEventListener("click", closeDrawer));
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeDrawer();
+    });
+    const cite = $("#btn-cite");
+    if (cite) cite.addEventListener("click", () => {
+      const r = S.refList && S.refList[S.refTab];
+      const ta = $("#answer-input");
+      if (!r || !ta) return;
+      const citation = ` (${r.label})`;
+      const start = ta.selectionStart || ta.value.length;
+      ta.value = ta.value.slice(0, start) + citation + ta.value.slice(start);
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = start + citation.length;
+      updateCharCount();
+      closeDrawer();
+      toast("인용을 답변에 넣었습니다.");
+    });
+
+    const pause = $("#btn-pause");
+    if (pause) pause.addEventListener("click", () => toast("세션을 저장했습니다. 같은 링크로 다시 열면 이어집니다."));
+    const fin = $("#btn-finish");
+    if (fin) fin.addEventListener("click", () => finish());
+
+    $$("#tone-switch button").forEach(b => b.addEventListener("click", () => {
+      S.tone = b.dataset.tone;
+      renderOutput();
+    }));
+    const bundle = $("#bundle-toggle");
+    if (bundle) bundle.addEventListener("change", () => {
+      S.bundle = bundle.checked;
+      renderOutput();
+    });
+    const copy = $("#btn-copy");
+    if (copy) copy.addEventListener("click", () => copyText(paperText()));
+    const dl = $("#btn-download");
+    if (dl) dl.addEventListener("click", downloadPaper);
+    const pr = $("#btn-print");
+    if (pr) pr.addEventListener("click", () => window.print());
+
+    const pc = $("#btn-panel-copy");
+    if (pc) pc.addEventListener("click", () => copyText(panelText()));
+    const pd = $("#btn-panel-download");
+    if (pd) pd.addEventListener("click", () => {
+      const blob = new Blob([panelText()], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "panel_compare.txt";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      toast("취합본을 내려받았습니다.");
+    });
+
+    const invite = $("#btn-invite");
+    if (invite) invite.addEventListener("click", generateInvite);
+  }
+
+  function boot() {
+    wire();
+    bootPresets();
+    if (DATA.session) {
+      startSession(DATA.session, { silent: true });
+      setView("studio", { noScroll: true });
+      return;
+    }
+    viewFromHash();
+    if (!location.hash) setView("start", { noScroll: true });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();

@@ -1,0 +1,75 @@
+# voxconsult — QA 검수 기록
+
+- **일자**: 2026-12-11
+- **대상**: `web/` (개발 원본) = `docs/` (GitHub Pages 배포본)
+- **방법**: 로컬 HTTP 서버 + Playwright Chromium, 실제 클릭·입력으로 전 화면 통과
+- **재현**: `python3 qa/run_qa.py` (Chromium 라이브러리 경로가 필요한 환경은 `LD_LIBRARY_PATH` 지정)
+
+## 1. 검수 항목과 결과
+
+| 항목 | 기준 | 결과 |
+|---|---|---|
+| 콘솔 에러 | 0건 | **0건** |
+| 실패한 네트워크 요청 | 0건 | **0건** (Pretendard·Noto Serif KR CDN 포함) |
+| 데스크톱 1440×900 | 시작·스튜디오·서랍·분석·회신서·패널 렌더 | **통과** |
+| 모바일 390×844 | 시작·스튜디오·서랍·회신서 렌더 | **통과** |
+| 가로 스크롤 | 0px | **0px** |
+| 폰트 적용 | 질문=Noto Serif KR, UI=Pretendard | 확인 (`hero font` = Noto Serif KR …) |
+| 역할 전환 | 의뢰자 ↔ 전문가 패널 전환 | 통과 |
+| 5종 입력 UI | HWP·HWPX·DOCX·PDF·TEXT 안내 + 드래그&드롭 | 통과 |
+| 샘플 1클릭 | 3개 프리셋 → 스튜디오 진입 | 통과 |
+| 음성 읽기(🔊) | Web Speech API, 미지원 시 무해 | 통과 (무음 환경에서 예외 없음) |
+| 음성 입력 시뮬레이션 | 녹음 상태 → 전사 → 텍스트 입력 | 통과 |
+| 꼬리질문/반박 | 답변 제출 후 프로브 표시 | 통과 (2차 반박 · 페르소나 표기) |
+| Coverage Map | 문항별 진행·퍼센트 갱신 | 통과 (1/6 → 17% → …) |
+| 참고자료 서랍 | 닫힘 기본, 열기·탭·하이라이트·인용 삽입 | 통과 |
+| 톤 전환 | 공문/학술/개조식 3종 | 통과 (의미 유지, 문장만 변경) |
+| 묶음 토글 | 경력·수당·서명 3종 표시 | 통과 (표 2개 + 서명란) |
+| 복사/내려받기/인쇄 | 클립보드·HTML 저장·`window.print()` | 통과 (데모 한계는 화면에 명시) |
+| 패널 취합 | 합의/이견·응답률·귀속 인용 | 통과 (4개 쟁점) |
+
+## 2. 스크린샷
+
+| 파일 | 화면 |
+|---|---|
+| `qa/desktop-01-start.png` | 시작 · 의뢰자 (1440) |
+| `qa/desktop-01b-expert.png` | 시작 · 전문가 PIN 입장 (1440) |
+| `qa/desktop-02-studio.png` | 인터뷰 스튜디오 (1440) |
+| `qa/desktop-03-drawer.png` | 참고자료 서랍 펼침 (1440) |
+| `qa/desktop-04-analysis.png` | 답변 제출 · 논지 추출 · 꼬리질문 (1440) |
+| `qa/desktop-05-output.png` | 회신서 · 공문체 (1440) |
+| `qa/desktop-06-output-bundle.png` | 회신서 · 개조식 + 경력·수당·서명 묶음 (1440) |
+| `qa/desktop-07-panel.png` | 패널 취합 (1440) |
+| `qa/mobile-01-start.png` | 시작 (390) |
+| `qa/mobile-02-studio.png` | 스튜디오 (390) |
+| `qa/mobile-03-drawer.png` | 서랍 (390) |
+| `qa/mobile-04-output.png` | 회신서 (390) |
+
+배포본 README용 이미지: `docs/assets/landing-desktop.png`, `studio-desktop.png`, `output-desktop.png`, `landing-mobile.png`, `studio-mobile.png`.
+
+## 3. 스킬 스크립트 검증
+
+| 스크립트 | 입력 | 결과 |
+|---|---|---|
+| `ingest.py` | `.txt` · `.docx` · `.hwpx` · `.pdf` 4종 동시 | 4/4 판독 (PDF `partial`), 기한·자문료 추출, 문항 5개 구조화, `confirm_required` 3건 |
+| `build_session.py` | `02_scenario.json` + `03_answers.json` | `data.js` 생성, 6문항, PIN 135790 반영 |
+| 세션 앱 | 생성된 `data.js`로 `web/` 실행 | 스튜디오 자동 진입, 제목·PIN·질문 일치, 콘솔 에러 0 |
+| `assemble.py` | 공문체·개조식, `--bundle` | `회신서.md` + `회신서.docx` (+ 붙임 표 2개) |
+| `assemble.py --form` | `{{f1}}` 토큰이 든 `.hwpx` | 토큰 0개 잔존, ZIP 구조 유지 |
+| `assemble.py --panel` | 응답 3건 | 쟁점별 합의/이견 + 귀속 인용 표 |
+
+테스트 산출물은 저장소 밖(`scratch/voxconsult-test/`)에서 만들었으며 저장소에는 포함하지 않았다.
+
+## 4. 알려진 한계 (데모)
+
+- 웹 데모는 **실제 파일을 파싱하지 않는다.** 업로드 UI는 예시 시나리오로 이어지며, 화면에 그 사실을 표시한다. 실제 파싱은 스킬의 `ingest.py`가 담당한다.
+- 음성은 **브라우저 Web Speech API**에 의존한다. 음성이 없는 환경에서는 텍스트 입력으로 동일하게 진행된다.
+- 복사/내려받기는 데모에서 HTML·텍스트로 동작한다. 실제 `.hwpx`/`.docx` 생성은 `assemble.py`가 수행한다.
+- 법령 발췌는 **데모용 요약**이며, 스킬은 실행 시 원문을 확인해 `verified` 표시를 남긴다.
+- 인물·기관은 모두 가상이다.
+
+## 5. 결론
+
+- 데스크톱·모바일에서 레이아웃 깨짐 없음, 콘솔 에러 0건, 실패 요청 0건.
+- 시작 → 인터뷰 → 서랍 → 분석 → 회신서 → 패널까지 **한 흐름으로 실제 조작 검수 완료**.
+- GitHub Pages 배포본(`docs/`)은 `web/`과 동일 파일이며, 배포 후 라이브 URL에서 재확인한다.

@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/beanalogue/voxconsult/main/skills/voxconsult/assets/consultation_schema.json",
+  "title": "voxconsult consultation",
+  "description": "One normalized consultation object for every input format (.hwp, .hwpx, .docx, .pdf, plain text).",
+  "type": "object",
+  "required": ["consultation_id", "source", "request", "fields"],
+  "additionalProperties": false,
+  "properties": {
+    "consultation_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "description": "Slug used for .voxconsult/<slug>/ and the invite link."
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "source": {
+      "type": "object",
+      "required": ["files", "language"],
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["path", "type", "status"],
+            "additionalProperties": false,
+            "properties": {
+              "path": { "type": "string" },
+              "type": { "enum": ["hwp", "hwpx", "docx", "doc", "pdf", "text", "email"] },
+              "status": { "enum": ["parsed", "partial", "unparsed"] },
+              "pages": { "type": ["integer", "null"] },
+              "sha256": { "type": "string" },
+              "reason": { "type": "string", "description": "Why the file is partial/unparsed (install hint, scan, encryption)." }
+            }
+          }
+        },
+        "language": { "type": "string", "default": "ko" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "requester": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "org": { "type": "string" },
+        "dept": { "type": "string" },
+        "contact_name": { "type": "string" },
+        "contact_email": { "type": "string" },
+        "doc_no": { "type": "string" },
+        "received_at": { "type": "string", "format": "date" }
+      }
+    },
+    "request": {
+      "type": "object",
+      "required": ["title"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "purpose": { "type": "string" },
+        "background_summary": { "type": "string" },
+        "deadline": { "type": ["string", "null"], "format": "date" },
+        "fee": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "amount": { "type": ["integer", "null"], "minimum": 0 },
+            "currency": { "type": "string", "default": "KRW" },
+            "vat": { "enum": ["included", "excluded", "none", "unknown"] },
+            "withholding": { "type": "number", "minimum": 0, "maximum": 1 },
+            "note": { "type": "string" }
+          }
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "role": { "enum": ["reference", "form", "exhibit", "other"] }
+            }
+          }
+        },
+        "requested_items": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["field_id", "label", "kind", "required"],
+        "additionalProperties": false,
+        "properties": {
+          "field_id": { "type": "string", "pattern": "^f[0-9]+$" },
+          "label": { "type": "string" },
+          "kind": { "enum": ["narrative", "choice", "choice+narrative", "table", "date", "number"] },
+          "required": { "type": "boolean" },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "max_chars": { "type": ["integer", "null"] },
+          "placeholder": { "type": ["string", "null"], "description": "Token inserted into the original form, e.g. {{f2}}." },
+          "source_locator": {
+            "type": ["object", "null"],
+            "additionalProperties": true,
+            "description": "Where the answer goes back: {part, table, row, cell} for OOXML/OWPML, {page, x, y, w, h} for PDFs.",
+            "properties": {
+              "part": { "type": "string" },
+              "table": { "type": "integer" },
+              "row": { "type": "integer" },
+              "cell": { "type": "integer" },
+              "paragraph": { "type": "integer" }
+            }
+          },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref_id", "kind", "citation"],
+        "additionalProperties": false,
+        "properties": {
+          "ref_id": { "type": "string", "pattern": "^r[0-9]+$" },
+          "kind": { "enum": ["statute", "guideline", "precedent", "paper", "exhibit", "other"] },
+          "citation": { "type": "string" },
+          "url": { "type": ["string", "null"] },
+          "accessed_at": { "type": ["string", "null"], "format": "date" },
+          "excerpt": { "type": "string" },
+          "highlight": { "type": "string", "description": "Phrase to emphasize in the drawer." },
+          "note": { "type": "string", "description": "One line on why this source matters." },
+          "verified": { "type": "boolean" }
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_pages": { "type": ["integer", "null"] },
+        "tone": { "enum": ["official", "academic", "brief"] },
+        "must_include": { "type": "array", "items": { "type": "string" } },
+        "must_not_include": { "type": "array", "items": { "type": "string" } },
+        "form_language": { "type": "string", "default": "ko" }
+      }
+    },
+    "signer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "affiliation": { "type": "string" },
+        "position": { "type": "string" },
+        "signature_asset": { "type": ["string", "null"], "description": "Path to a signature image; null means the expert signs by hand." },
+        "signature_required": { "type": "boolean" }
+      }
+    },
+    "output_mode": {
+      "enum": ["fill_original", "standalone", "both"],
+      "default": "fill_original"
+    },
+    "confirm_required": {
+      "type": "array",
+      "description": "Values the parser could not establish. Never fill these by assumption.",
+      "items": {
+        "type": "object",
+        "required": ["path", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "path": { "type": "string", "description": "JSON path in this object, e.g. request.fee.amount" },
+          "reason": { "type": "string" },
+          "suggested_value": { "type": ["string", "number", "null"] }
+        }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

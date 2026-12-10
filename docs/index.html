@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>voxconsult — 서면자문을 10분의 인터뷰로</title>
+<meta name="description" content="요청서와 참고자료를 먼저 읽고 배경을 짚어 주는 음성 인터뷰. 답은 원본 양식 그대로 회신서가 됩니다.">
+<meta name="theme-color" content="#FAF9F6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141824'/%3E%3Crect x='27' y='16' width='10' height='22' rx='5' fill='%23FAF9F6'/%3E%3Cpath d='M21 34a11 11 0 0 0 22 0M32 45v7' stroke='%239A6B32' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<a class="skip" href="#main">본문으로</a>
+
+<header class="topbar">
+  <a class="brand" href="#/start" aria-label="voxconsult 홈">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><use href="#i-mic"/></svg>
+    </span>
+    <span class="brand-word">voxconsult</span>
+    <span class="brand-badge">PROTOTYPE</span>
+  </a>
+  <nav class="steps" aria-label="진행 단계">
+    <button class="step is-active" data-step="start"><span>01</span> 준비</button>
+    <button class="step" data-step="studio"><span>02</span> 인터뷰</button>
+    <button class="step" data-step="output"><span>03</span> 회신서</button>
+  </nav>
+  <div class="topbar-right">
+    <div class="role-switch" role="group" aria-label="역할 전환">
+      <button class="is-active" data-role="requester">의뢰자</button>
+      <button data-role="expert">전문가</button>
+    </div>
+    <a class="topbar-link" href="#/panel">패널 취합</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ═══════════════════════════ 01 · START ═══════════════════════════ -->
+  <section class="view is-active" id="view-start">
+    <div class="wrap">
+
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span>WRITTEN CONSULTATION, REIMAGINED</p>
+          <h1>서면자문을,<br><em>10분의 인터뷰</em>로.</h1>
+          <p class="lede">요청서와 참고자료를 먼저 읽고, 대면 인터뷰처럼 배경을 짚어 드린 뒤 질문합니다. 전문가는 말로 답하고, 회신서는 원본 양식 그대로 완성됩니다.</p>
+          <ul class="format-chips" aria-label="지원 형식">
+            <li>HWP</li><li>HWPX</li><li>DOCX</li><li>PDF</li><li>TEXT</li>
+          </ul>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#prepare">자문 요청서 올리기 <svg><use href="#i-arrow"/></svg></a>
+            <button class="btn btn-ghost" data-demo="policy">10분 데모 체험</button>
+          </div>
+          <ul class="trust">
+            <li><svg><use href="#i-lock"/></svg>무로그인 PIN 초대</li>
+            <li><svg><use href="#i-check"/></svg>원본 양식 유지</li>
+            <li><svg><use href="#i-check"/></svg>전문가 최종 검수</li>
+          </ul>
+        </div>
+
+        <figure class="request-preview" aria-label="자문 요청서 예시">
+          <div class="preview-paper">
+            <div class="preview-head">
+              <p class="preview-kicker">자문 요청서</p>
+              <span class="preview-docno">정책자문 2026-118</span>
+            </div>
+            <p class="preview-to">수신 &nbsp;한국보건정책연구원장</p>
+            <p class="preview-body">「지역보건의료계획 수립 지침」 개정안과 관련하여 아래와 같이 자문을 요청드립니다.</p>
+            <ol class="preview-list">
+              <li>계획 수립 과정에서 한의약 부문 참여의 법적 성격</li>
+              <li>계획 수립 단계별 참여 시점</li>
+              <li>한의약 인력이 없는 지자체의 역량 격차 보완</li>
+            </ol>
+            <p class="preview-deadline">회신기한 &nbsp;2026. 12. 19.</p>
+            <div class="preview-seal" aria-hidden="true"><span>요청</span></div>
+          </div>
+          <figcaption class="preview-note">
+            <span class="note-line" aria-hidden="true"></span>
+            AI가 <strong>3개 쟁점 · 6개 문항</strong>으로 해부했습니다
+          </figcaption>
+          <div class="preview-steps" aria-hidden="true">
+            <div><span>01</span><p>요청서 해부</p><b>6문항</b></div>
+            <div><span>02</span><p>음성 인터뷰</p><b>약 10분</b></div>
+            <div><span>03</span><p>회신서 조립</p><b>3종 톤</b></div>
+          </div>
+        </figure>
+      </div>
+
+      <div class="prepare" id="prepare">
+
+        <!-- requester -->
+        <div class="role-panel is-active" data-panel="requester">
+          <div class="panel-head">
+            <p class="eyebrow">01 · REQUEST</p>
+            <h2>요청서를 올리면, 인터뷰가 만들어집니다</h2>
+            <p>양식은 그대로 두고 문항·기입 칸만 읽습니다. 5종 입력 모두 같은 표준 스키마로 정규화합니다.</p>
+          </div>
+
+          <div class="upload-grid">
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="파일 선택">
+              <input type="file" id="file-input" multiple accept=".hwp,.hwpx,.doc,.docx,.pdf,.txt,.md,.eml" hidden>
+              <svg class="drop-icon"><use href="#i-upload"/></svg>
+              <p class="drop-title">파일을 끌어 놓거나 클릭해 선택하세요</p>
+              <p class="drop-sub">HWP · HWPX · DOCX · PDF · TXT · 최대 20MB</p>
+              <div class="drop-foot">
+                <span>스캔 PDF는 OCR로 읽습니다</span>
+                <span>로컬 처리 · 외부 전송 없음</span>
+              </div>
+            </div>
+
+            <div class="paste">
+              <label for="paste-input">또는 메일 본문을 붙여넣기</label>
+              <textarea id="paste-input" rows="6" placeholder="안녕하세요. 아래 사항에 대한 자문을 요청드립니다. 1. … 2. …"></textarea>
+              <div class="paste-foot">
+                <span class="paste-hint">번호·요청 문형으로 문항을 자동 구조화합니다</span>
+                <button class="btn btn-ghost" id="btn-paste">텍스트로 시작</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="parse-result" id="parse-result" hidden>
+            <div class="parse-file">
+              <span class="file-kind" id="file-kind">HWPX</span>
+              <div>
+                <p class="file-name" id="file-name">자문요청서.hwpx</p>
+                <p class="file-meta" id="file-meta">표 3개 · 빈칸 12개</p>
+              </div>
+              <button class="icon-btn" id="btn-clear-file" aria-label="파일 지우기"><svg><use href="#i-close"/></svg></button>
+            </div>
+            <ol class="parse-steps" id="parse-steps"></ol>
+            <p class="parse-note">프로토타입은 실제 파싱 대신 <strong>예시 시나리오</strong>로 진행합니다. 스킬은 같은 자리에서 실제 문서를 읽습니다.</p>
+            <button class="btn btn-primary" id="btn-start-interview">인터뷰 시작 <svg><use href="#i-arrow"/></svg></button>
+          </div>
+
+          <div class="presets">
+            <div class="presets-head">
+              <h3>바로 체험할 샘플 자문</h3>
+              <span>1클릭으로 인터뷰 화면까지</span>
+            </div>
+            <div class="preset-grid" id="preset-grid"></div>
+          </div>
+
+          <div class="invite">
+            <div class="invite-copy">
+              <p class="eyebrow">INVITE</p>
+              <h3>전문가에게 보낼 링크 만들기</h3>
+              <p>가입도 로그인도 없이, 6자리 PIN만으로. 링크는 72시간 뒤 만료됩니다.</p>
+            </div>
+            <div class="invite-code">
+              <p class="invite-link" id="invite-link">vox.consult/i/7K2-9QP</p>
+              <p class="invite-pin">PIN <strong id="invite-pin">482913</strong></p>
+            </div>
+            <button class="btn btn-ghost" id="btn-invite" type="button">새 링크 만들기</button>
+          </div>
+        </div>
+
+        <!-- expert -->
+        <div class="role-panel" data-panel="expert">
+          <div class="panel-head">
+            <p class="eyebrow">01 · RESPOND</p>
+            <h2>초대 링크로 들어오면, 바로 시작됩니다</h2>
+            <p>가입도 로그인도 없습니다. 6자리 PIN 하나면 충분하고, 답변은 이 기기에만 저장됩니다.</p>
+          </div>
+
+          <div class="expert-grid">
+            <div class="pin-card">
+              <div class="pin-head">
+                <svg><use href="#i-lock"/></svg>
+                <div>
+                  <p class="pin-title">자문 요청이 도착했습니다</p>
+                  <p class="pin-org">한국보건정책연구원 · 정책자문 2026-118</p>
+                </div>
+              </div>
+              <p class="pin-label">초대 코드 6자리</p>
+              <div class="pin-inputs" id="pin-inputs">
+                <input inputmode="numeric" maxlength="1" aria-label="PIN 1"><input inputmode="numeric" maxlength="1" aria-label="PIN 2"><input inputmode="numeric" maxlength="1" aria-label="PIN 3"><input inputmode="numeric" maxlength="1" aria-label="PIN 4"><input inputmode="numeric" maxlength="1" aria-label="PIN 5"><input inputmode="numeric" maxlength="1" aria-label="PIN 6">
+              </div>
+              <p class="pin-hint">데모 코드 <strong>482913</strong> · 72시간 만료</p>
+              <button class="btn btn-primary btn-block" id="btn-pin">인터뷰 입장</button>
+              <button class="btn btn-ghost btn-block" data-demo="policy">코드 없이 샘플로 보기</button>
+            </div>
+
+            <div class="expert-brief">
+              <p class="eyebrow">BEFORE YOU START</p>
+              <ul>
+                <li><strong>약 10분</strong> · 6개 문항 · 한 번에 하나씩</li>
+                <li>배경을 2~3문장으로 먼저 짚어 드립니다</li>
+                <li>AI 가설이 틀리면 한 문장으로 고치면 됩니다</li>
+                <li>법령 원문은 <strong>필요할 때만</strong> 서랍에서 열립니다</li>
+                <li>마지막에 원본 양식 회신서를 확인·서명합니다</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="flow">
+        <div class="flow-head">
+          <p class="eyebrow">HOW IT WORKS</p>
+          <h2>묻는 사람도, 답하는 사람도<br>빈칸을 보지 않습니다</h2>
+        </div>
+        <ol class="flow-list">
+          <li>
+            <span class="flow-num">01</span>
+            <h3>해부</h3>
+            <p>요청서·법령·선례를 읽고, 양식의 기입 칸을 기준으로 질문을 역산합니다.</p>
+          </li>
+          <li>
+            <span class="flow-num">02</span>
+            <h3>인터뷰</h3>
+            <p>배경 브리핑 → Q + AI 가설 → 음성 답변 → 꼬리질문. 설문지를 읽지 않습니다.</p>
+          </li>
+          <li>
+            <span class="flow-num">03</span>
+            <h3>조립</h3>
+            <p>말한 내용을 공문체로 다듬어 원본 양식 칸에 넣고, 경력·수당·서명까지 묶습니다.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="panel-teaser">
+        <div class="teaser-copy">
+          <p class="eyebrow">PANEL</p>
+          <h2>한 기관이 5~10명에게 보낼 때</h2>
+          <p>응답마다 다른 PIN 링크를 만들고, 결과는 공통 합의와 쟁점별 이견으로 자동 취합됩니다. 이견은 발언자 귀속 인용으로 남습니다.</p>
+          <a class="btn btn-ghost" href="#/panel">취합 미리보기 <svg><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="teaser-card">
+          <div class="teaser-row">
+            <span class="avatar">이</span><span class="avatar">박</span><span class="avatar">정</span><span class="avatar">최</span>
+            <span class="teaser-count">4 / 5 응답</span>
+          </div>
+          <div class="teaser-bars">
+            <div><span>참여 시점</span><i style="--w:100%"></i><b>합의</b></div>
+            <div><span>법적 성격</span><i style="--w:50%"></i><b class="dis">이견</b></div>
+            <div><span>재정 부담</span><i style="--w:75%"></i><b>합의</b></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ 02 · STUDIO ═══════════════════════════ -->
+  <section class="view" id="view-studio">
+    <div class="studio">
+      <header class="session-bar">
+        <div class="session-id">
+          <p class="eyebrow">INTERVIEW SESSION</p>
+          <h2 id="s-title">자문 요청서</h2>
+          <p class="session-meta"><span id="s-org"></span><span class="dot">·</span><span id="s-doc"></span><span class="dot">·</span><span class="nowrap">약 <span id="s-min">10</span>분</span></p>
+        </div>
+        <div class="session-actions">
+          <button class="btn btn-ghost btn-sm" id="btn-pause">일시정지</button>
+          <button class="btn btn-ghost btn-sm" id="btn-refs">
+            <svg><use href="#i-book"/></svg>참고자료 <span class="count" id="ref-count">0</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="coverage">
+        <div class="coverage-head">
+          <span class="eyebrow">COVERAGE MAP</span>
+          <span id="cov-count">1 / 6</span>
+        </div>
+        <div class="coverage-track" id="coverage-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+        <p class="coverage-note" id="cov-note">아직 채워지지 않은 칸이 있습니다. 대화 흐름을 따라가면 AI가 알아서 채웁니다.</p>
+      </div>
+
+      <div class="studio-grid">
+        <aside class="rail">
+          <p class="rail-title">자문 항목</p>
+          <ol class="rail-list" id="rail-list"></ol>
+          <div class="rail-card">
+            <p class="rail-card-title">AI가 읽은 요청서</p>
+            <dl class="parse-list" id="parse-list"></dl>
+          </div>
+          <div class="rail-card rail-card--quiet">
+            <p class="rail-card-title">세션 정보</p>
+            <p class="rail-small">무로그인 · PIN <strong id="pin">482913</strong><br>답변은 이 기기에만 저장됩니다.</p>
+          </div>
+        </aside>
+
+        <div class="stage">
+          <div class="stream" id="stream"></div>
+
+          <article class="question-card" id="question-card">
+            <div class="q-head">
+              <span class="q-num" id="q-num">Q.01</span>
+              <span class="q-field" id="q-field">자문 배경 및 핵심 쟁점</span>
+              <button class="icon-btn q-speak" id="btn-speak" aria-label="질문 읽기" title="질문 읽기">
+                <svg><use href="#i-volume"/></svg>
+              </button>
+            </div>
+            <p class="q-brief" id="q-brief"></p>
+            <h3 class="q-text" id="q-text"></h3>
+            <div class="q-guess" id="q-guess">
+              <span class="guess-label"><svg><use href="#i-spark"/></svg>AI 가설</span>
+              <p id="guess-text"></p>
+            </div>
+            <details class="q-why">
+              <summary>왜 이 질문인가</summary>
+              <p id="intent-text"></p>
+            </details>
+          </article>
+
+          <div class="answer" id="answer-box">
+            <div class="answer-head">
+              <span>답변</span>
+              <span class="answer-hint" id="answer-hint">음성으로 편하게 말씀하세요</span>
+            </div>
+            <textarea id="answer-input" rows="5" placeholder="말로 답하거나, 여기에 적어 주세요."></textarea>
+            <div class="answer-tools">
+              <button class="mic" id="btn-mic">
+                <svg><use href="#i-mic"/></svg><span id="mic-label">말로 답하기</span>
+                <span class="wave" id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              </button>
+              <button class="btn btn-ghost btn-sm refs-inline" id="btn-refs-2"><svg><use href="#i-book"/></svg>원문 보기</button>
+              <button class="btn btn-primary" id="btn-submit">답변 제출</button>
+            </div>
+            <p class="answer-foot"><span id="char-count">0자</span><span>·</span><span>Ctrl + Enter로 제출</span></p>
+          </div>
+
+          <div class="analysis" id="analysis" hidden></div>
+        </div>
+
+        <aside class="aside">
+          <div class="aside-card">
+            <p class="aside-title">이 답변에서 잡힌 논지</p>
+            <ul class="claims" id="claims"><li class="claims-empty">답변을 제출하면 정리됩니다.</li></ul>
+          </div>
+          <div class="aside-card">
+            <p class="aside-title">출처 구분</p>
+            <ul class="legend">
+              <li><span class="tag tag-say">발언</span>전문가가 말한 내용</li>
+              <li><span class="tag tag-doc">문헌</span>확인한 자료</li>
+              <li><span class="tag tag-law">법령</span>조문·지침</li>
+              <li><span class="tag tag-ai">AI 보완</span>모델의 추론</li>
+            </ul>
+          </div>
+          <div class="aside-card aside-card--progress">
+            <p class="aside-title">진행</p>
+            <div class="big-progress"><strong id="progress-pct">0</strong><span>%</span></div>
+            <p class="aside-small" id="progress-note">6개 문항 · 약 10분</p>
+            <button class="btn btn-ghost btn-block" id="btn-finish">지금 마무리하기</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ 03 · OUTPUT ═══════════════════════════ -->
+  <section class="view" id="view-output">
+    <div class="wrap wrap--wide">
+      <header class="output-head">
+        <div>
+          <p class="eyebrow">ASSEMBLED REPLY</p>
+          <h2>회신서가 완성되었습니다</h2>
+          <p class="output-sub">원본 양식의 칸과 서체를 유지한 채 조립했습니다. 톤을 바꿔 비교해 보세요.</p>
+        </div>
+        <div class="output-actions">
+          <a class="btn btn-ghost btn-sm" href="#/panel">패널 취합</a>
+          <button class="btn btn-ghost btn-sm" id="btn-copy"><svg><use href="#i-copy"/></svg>복사</button>
+          <button class="btn btn-ghost btn-sm" id="btn-print"><svg><use href="#i-print"/></svg>인쇄 / PDF</button>
+          <button class="btn btn-primary btn-sm" id="btn-download"><svg><use href="#i-download"/></svg>내려받기</button>
+        </div>
+      </header>
+
+      <div class="output-toolbar">
+        <div class="seg" id="tone-switch" role="group" aria-label="문체 선택">
+          <button data-tone="official" class="is-active">공문 · 보고서체</button>
+          <button data-tone="academic">학술 · 자문 의견체</button>
+          <button data-tone="brief">핵심 개조식</button>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="bundle-toggle">
+          <span class="switch-track" aria-hidden="true"><i></i></span>
+          <span class="switch-label">경력 · 수당명세서 · 서명 묶음</span>
+        </label>
+      </div>
+
+      <div class="output-grid">
+        <article class="paper" id="paper" aria-label="완성된 회신서"></article>
+        <aside class="output-aside">
+          <div class="aside-card">
+            <p class="aside-title">검수 체크</p>
+            <ul class="checks">
+              <li><svg><use href="#i-check"/></svg>6개 문항 모두 답변 또는 ‘해당 없음’</li>
+              <li><svg><use href="#i-check"/></svg>인용·수치는 발언 또는 출처에 연결</li>
+              <li><svg><use href="#i-check"/></svg>원본 표·서체·여백 유지</li>
+              <li class="checks-todo"><svg><use href="#i-check"/></svg>전문가 최종 확인 · 서명</li>
+            </ul>
+          </div>
+          <div class="aside-card">
+            <p class="aside-title">원본 양식</p>
+            <p class="aside-small" id="form-note">자문요청서_지역보건계획.hwpx · 기입 칸 9개에 매핑</p>
+          </div>
+          <div class="aside-card">
+            <p class="aside-title">톤 가이드</p>
+            <p class="aside-small" id="tone-note">사실은 그대로 두고 문장만 공문체로 바꿉니다.</p>
+          </div>
+          <div class="aside-card aside-card--quiet">
+            <p class="aside-title">프로토타입 안내</p>
+            <p class="aside-small">화면의 문서는 예시 데이터입니다. 스킬은 같은 구조로 실제 .hwpx/.docx 칸에 기입합니다.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ 04 · PANEL ═══════════════════════════ -->
+  <section class="view" id="view-panel">
+    <div class="wrap wrap--wide">
+      <header class="panel-head">
+        <a class="back" href="#/start">← 돌아가기</a>
+        <p class="eyebrow">PANEL SYNTHESIS</p>
+        <h2 id="panel-title">패널 취합</h2>
+        <p class="panel-org" id="panel-org"></p>
+      </header>
+
+      <div class="panel-summary">
+        <div class="summary-card">
+          <p class="summary-label">응답</p>
+          <p class="summary-value" id="panel-response">4 / 5</p>
+          <p class="summary-sub">72시간 내 · 재촉 없이</p>
+        </div>
+        <div class="summary-card">
+          <p class="summary-label">합의</p>
+          <p class="summary-value" id="panel-agree">2</p>
+          <p class="summary-sub">쟁점 기준</p>
+        </div>
+        <div class="summary-card">
+          <p class="summary-label">이견</p>
+          <p class="summary-value" id="panel-disagree">1</p>
+          <p class="summary-sub">귀속 인용 유지</p>
+        </div>
+        <div class="summary-card summary-card--quiet">
+          <p class="summary-label">권고</p>
+          <p class="summary-text" id="panel-conclusion"></p>
+        </div>
+      </div>
+
+      <div class="panel-members" id="panel-members"></div>
+      <div class="panel-issues" id="panel-issues"></div>
+
+      <div class="panel-synth">
+        <p class="eyebrow">SYNTHESIS</p>
+        <h3>취합 의견</h3>
+        <p id="panel-opinion"></p>
+        <div class="panel-actions">
+          <button class="btn btn-ghost btn-sm" id="btn-panel-copy">취합본 복사</button>
+          <button class="btn btn-primary btn-sm" id="btn-panel-download">취합본 내려받기</button>
+        </div>
+        <p class="panel-note">합의가 없는 항목은 2차 라운드 대상으로 남깁니다. 평균으로 뭉개지 않습니다.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-mic"/></svg></span>
+      <span>voxconsult</span>
+      <span class="footer-ver">v0.1.0 · prototype</span>
+    </div>
+    <p>서면자문을 인터뷰로. 모든 기관·인물·법령 인용은 데모용 예시입니다.</p>
+    <div class="footer-links">
+      <a href="https://github.com/beanalogue/voxconsult" rel="noopener">GitHub</a>
+      <span>MIT</span>
+      <a href="#/start">처음으로</a>
+    </div>
+  </div>
+</footer>
+
+<!-- reference drawer -->
+<div class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="참고 자료">
+  <div class="drawer-scrim" data-close></div>
+  <aside class="drawer-panel">
+    <header class="drawer-head">
+      <div>
+        <p class="eyebrow">REFERENCE</p>
+        <h3>참고 자료</h3>
+      </div>
+      <button class="icon-btn" data-close aria-label="닫기"><svg><use href="#i-close"/></svg></button>
+    </header>
+    <p class="drawer-note">평소에는 닫아 두고, 원문이 필요할 때만 엽니다. 인용은 짧게.</p>
+    <div class="drawer-tabs" id="drawer-tabs" role="tablist"></div>
+    <div class="drawer-body" id="drawer-body"></div>
+    <footer class="drawer-foot">
+      <button class="btn btn-primary btn-sm" id="btn-cite">답변에 인용</button>
+      <button class="btn btn-ghost btn-sm" data-close>닫기</button>
+    </footer>
+  </aside>
+</div>
+
+<!-- assembly overlay -->
+<div class="assemble" id="assemble" aria-hidden="true">
+  <div class="assemble-panel">
+    <p class="eyebrow">ASSEMBLING</p>
+    <h3>말한 내용을 회신서로 옮기는 중입니다</h3>
+    <ol class="assemble-steps" id="assemble-steps">
+      <li data-step="1"><span class="tick"><svg><use href="#i-check"/></svg></span>답변 정리 · 6개 문항</li>
+      <li data-step="2"><span class="tick"><svg><use href="#i-check"/></svg></span>톤 변환 · 공문/보고서체</li>
+      <li data-step="3"><span class="tick"><svg><use href="#i-check"/></svg></span>원본 양식 칸 매핑 · 9개</li>
+      <li data-step="4"><span class="tick"><svg><use href="#i-check"/></svg></span>경력 · 수당명세서 · 서명</li>
+    </ol>
+    <div class="assemble-bar"><i></i></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

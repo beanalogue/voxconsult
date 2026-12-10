@@ -1,0 +1,7 @@
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.voxconsult/
+node_modules/
+qa/*.tmp

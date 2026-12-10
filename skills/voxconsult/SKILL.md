@@ -1,0 +1,164 @@
+---
+name: voxconsult
+description: Turn a written consultation request (.hwp, .hwpx, .docx, .pdf, or pasted text) into a short, background-briefed voice interview, then assemble the expert's answers back into the requester's original form — reply letter, career summary, fee statement and signature block. Use when handling a 서면자문 / written advisory request, filling a consultation reply form, collecting several experts' opinions into one comparison, or converting a stiff questionnaire into an interview.
+argument-hint: "[파일경로 또는 요청서 텍스트] [--role requester|expert] [--out 회신서.hwpx]"
+user-invocable: true
+allowed-tools: Read Write Edit Bash Glob Grep WebSearch WebFetch AskUserQuestion
+---
+
+# voxconsult
+
+A written consultation request is a document, but answering it is an interview. `voxconsult` reads the request and its references first, opens with two or three sentences of context, then asks one question at a time with a tentative hypothesis attached. When the expert stops talking, it puts the answers back into the requester's own form — reply letter, career summary, fee statement and signature block.
+
+The point is not to summarize the request. The point is that a busy expert can answer in ten minutes of speech and receive a finished document, and that a requester receives an answer that covers the form instead of a half-filled one.
+
+## The one rule
+
+**Never read the form back to the expert.** The request document is evidence about what the requester needs; it is not a script. If a question could be answered by copying a line of the request, rewrite it until it cannot. See `references/interview-design.md` for the rewrite test and worked examples.
+
+## When to use
+
+Use when the task includes any of these:
+
+- A `.hwp` / `.hwpx` / `.docx` / `.pdf` / email-body consultation request that must be answered in a specific form.
+- A consultation reply that needs a career summary, fee statement, or signature.
+- Several experts answering the same request, needing one comparison (공통 합의 vs 쟁점별 이견).
+- A long questionnaire that would be better conducted as a conversation with a domain expert.
+
+Do not use for ordinary Q&A, for writing a paper from scratch, or when there is no source document and no output form — a plain conversation is cheaper.
+
+## Pipeline
+
+Four stages. Each writes a file that the next stage reads; never carry the whole request in context alone.
+
+| Stage | What happens | Output |
+|---|---|---|
+| 0. Intake | Identify role, request file(s), output form, deadline, fee, and who signs | `manifest.json` |
+| 1. Parse | 5 input types → one normalized schema | `01_parsed.json`, `01_parsed.md` |
+| 2. Research & scenario | Verify legal/reference basis; generate Q + GUESS, briefing, pushback | `02_scenario.json` |
+| 3. Interview | Serve a no-login voice session; save answers | `03_session/`, `03_answers.json` |
+| 4. Assemble | Tone conversion, form filling, bundle, panel comparison | `04_output/` |
+
+Working directory for one consultation:
+
+```
+.voxconsult/<slug>/
+├── manifest.json          # role, requester, form, deadline, fee, signer, tone
+├── manifest.json
+├── 00_input/              # untouched originals
+├── 01_parsed.json         # normalized (consultation_schema.json)
+├── 01_parsed.md           # human-readable questions/fields for confirmation
+├── 02_scenario.json       # interview scenario + reference drawer
+├── 03_session/            # standalone interview app (data.js replaced)
+├── 03_answers.json        # answers, follow-ups, per-question seconds
+└── 04_output/             # 회신서, 경력요약서, 수당명세서, panel_compare.md
+```
+
+### Stage 0 — Intake
+
+Ask only what the document cannot tell you, in one `AskUserQuestion` batch:
+
+- Role: requester (create the request and collect answers) or expert (answer it).
+- Signer identity, affiliation as it must appear, and whether a saved signature image exists.
+- Output form: fill the original file, or produce a clean DOCX/PDF when the input was a PDF or plain text.
+- Tone: 공문/보고서체, 학술/자문 의견체, 핵심 개조식.
+
+Never invent an affiliation, credential, fee, or registration number. Leave personal identifiers (주민등록번호, 계좌, 주소) blank for the expert to fill.
+
+### Stage 1 — Parse five input types into one schema
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/voxconsult/scripts/ingest.py" \
+  --input 00_input/*.hwp 00_input/*.hwpx 00_input/*.docx 00_input/*.pdf 00_input/request.txt \
+  --out 01_parsed.json
+```
+
+The parser extracts text, tables, empty form cells, headings, deadlines and attachments from each format. `.hwp` (binary) needs `hwp5txt` (pyhwp) or a LibreOffice/Hangul conversion; when neither is available the parser stops with an explicit message instead of guessing — ask for a `.hwpx` or `.pdf` copy.
+
+Then normalize into `consultation_schema.json` (see `references/schema-and-parsers.md`). Fields you are unsure about go into `confirm_required[]` instead of being filled by assumption. Show `01_parsed.md` to the requester and confirm the field list before generating questions.
+
+### Stage 2 — Research and build the scenario
+
+Read the request's claims against primary sources with `WebSearch` / `WebFetch`: the cited statute, the current guideline, the earlier consultation it refers to. Record every source with a URL and access date in `refs`. A source you could not open is not a source — drop the claim or mark it `unverified`.
+
+Write `02_scenario.json`:
+
+- `meta`: requester, title, deadline, fee, attachments, expected minutes.
+- `questions[]`: 5–7 items, each with `field` (the form cell it fills), `short`, `brief` (2–3 sentences), `q`, `guess` (a falsifiable hypothesis), `intent`, `refs[]`, `claims[]` (what to extract), `followup` when the answer is likely thin, and `pushback` with a real reviewer persona.
+- `refs{}`: the drawer contents — statute article, guideline excerpt, precedent — each with a highlighted phrase and one line on why it matters.
+- `doc`: the reply letter skeleton the model will fill from answers in Stage 4.
+- `bundle`: career rows and fee rows.
+
+Order questions by conversational logic, not by form order. Every form field must be reachable from at least one question; keep a field→question map in the scenario.
+
+### Stage 3 — Build and run the interview session
+
+```bash
+cp -r "${CLAUDE_PLUGIN_ROOT}/skills/voxconsult/assets/session" 03_session
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/voxconsult/scripts/build_session.py" \
+  --scenario 02_scenario.json --out 03_session/data.js
+python3 -m http.server 8787 --directory 03_session
+```
+
+- The session is a static app: no account, no server-side transcript. A PIN in the invite link is the only gate.
+- Speech output uses the browser's Web Speech API; speech input uses the mic plus the browser recognizer when available, otherwise the expert types. Both paths write the same answer field.
+- The reference drawer stays closed until the expert asks for a citation.
+- Answers autosave to `localStorage`; the expert can download `03_answers.json` at the end, or the requester can collect it from the same device.
+
+For a requester running a panel, generate one `data.js` per expert with a distinct PIN and the same `refs`, then collect each `03_answers.json`.
+
+### Stage 4 — Assemble the reply
+
+After the interview, the model writes `doc.sections` from the answers (not from the request), then runs:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/voxconsult/scripts/assemble.py" \
+  --scenario 02_scenario.json --answers 03_answers.json \
+  --tone official --form 00_input/request.hwpx --placeholders 04_output/map.json \
+  --out 04_output/
+```
+
+- `--tone official|academic|brief` converts the same content. Keep meaning identical; change sentence endings, connectives and structure only.
+- `--form` fills the original `.hwpx`/`.docx` in place via `{{token}}` placeholders, preserving fonts, tables and page setup. Never reflow a form the user must submit.
+- `--bundle` appends 경력요약서, 수당지급명세서 and a signature block.
+- With several `03_answers.json` files, add `--panel a.json b.json c.json` to produce `panel_compare.md`: agreement by issue, dissent table with attributed quotes, and a neutral synthesis that does not force consensus.
+
+## Quality gates — check before delivering
+
+1. **Coverage**: every required form field is answered or explicitly `해당 없음`; the coverage map shows 100% or a written waiver.
+2. **Not a form read-out**: no question is a verbatim copy of a request line. If one is, rewrite it.
+3. **Guess is falsifiable**: each `guess` states its basis and can be rejected in one sentence.
+4. **Sources separated**: every claim in the output carries `[발언]`, `[문헌]`, `[법령]` or `[AI 보완]`. Numbers, proper nouns and citations are traceable to an answer or an opened source.
+5. **Tone matches the requester's world**: plain official Korean, no promotional or emotive filler, no English jargon the requester did not use.
+6. **Form untouched**: original fonts, table widths, page setup and field positions survive; print output checked for physical page count and odd/even page numbers.
+7. **Signature and identifiers**: only the expert's saved signature is placed; personal identifiers remain blank until the expert fills them.
+8. **Human final check**: the expert confirms the assembled document before it is sent. State this in the hand-off.
+
+## Failure modes
+
+| Symptom | Cause | Do this |
+|---|---|---|
+| `.hwp` parse fails | binary HWP, no `hwp5txt`/office suite | ask for `.hwpx` or `.pdf`; try LibreOffice `--convert-to hwpx` |
+| PDF has no text | scanned images | OCR (`ocrmypdf`, `tesseract -l kor`), keep page images for the drawer |
+| Form cells not found | merged cells, content controls | read `01_parsed.md` with the requester and mark cells manually |
+| Mic or TTS unavailable | browser permission, no voices | fall back to typing; the session must remain usable without audio |
+| Answer too thin to fill the cell | expert gave a one-liner | use the follow-up question once, then record `미응답` rather than inventing |
+| Tone sounds like AI | long noun phrases, three-item parallelism, no agent | shorten, name the actor, cut adjectives; see `references/interview-design.md` |
+
+## What ships in this skill
+
+```
+skills/voxconsult/
+├── SKILL.md
+├── references/
+│   ├── schema-and-parsers.md      # 5 formats → one schema; form filling; outputs
+│   └── interview-design.md        # briefing, Q+GUESS, pushback, tone, panel
+├── assets/
+│   ├── consultation_schema.json   # JSON Schema for 01_parsed.json
+│   └── session/                   # standalone voice interview app (reference implementation)
+└── scripts/
+    ├── ingest.py                  # parse 5 input types
+    ├── build_session.py           # scenario → session data.js
+    ├── assemble.py                # tone + form + bundle + panel → 04_output/
+    └── sync_session_assets.sh     # refresh assets/session from the repo's web/
+```
