@@ -1,0 +1,264 @@
+{
+  "url": "https://beanalogue.github.io/voxconsult/?lang=ko#/studio",
+  "mode": "live",
+  "desktop": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow_before": {
+      "sw": 1440,
+      "cw": 1440,
+      "offenders": []
+    },
+    "voice_panel_open": true,
+    "at_switch": {
+      "prep": {
+        "code": "id",
+        "state": "loading",
+        "done": 0,
+        "total": 7,
+        "lines": 0,
+        "sample": true
+      },
+      "strip_shown": true,
+      "strip_text": "인도네시아어 번역 준비 중… (0/7)",
+      "strip_bar": "0%",
+      "strip_spinner": true,
+      "strip_indeterminate": true,
+      "strip_done": false,
+      "badge_shown": true,
+      "badge_text": "인도네시아어 번역 준비 중… (0/7)",
+      "badge_bar": "0%",
+      "preview_label": "준비 중…",
+      "preview_loading": true,
+      "listen_label": "준비 중…",
+      "listen_loading": true,
+      "dock_listen_label": "준비 중…",
+      "chip": "준비 중…",
+      "chip_engine": "loading",
+      "bubble": "자문위원님, 안녕하십니까. 오늘 자문을 함께 정리할 AI 인터뷰어입니다. 질문부터 드리기 전에, 이 자문이 왜 요청되었고 제가 무엇을 읽어 두었는지 먼저 짚어 드리겠습니다.",
+      "bubble_orig": "",
+      "voice_lang": "id",
+      "last_engine": null
+    },
+    "progress_peak": 0,
+    "progress_samples": [],
+    "progress_counted": false,
+    "at_done": {
+      "prep": {
+        "code": "id",
+        "state": "idle",
+        "done": 0,
+        "total": 0,
+        "lines": 0,
+        "sample": false
+      },
+      "strip_shown": false,
+      "strip_text": "인도네시아어 번역 불러오는 중… · 보통 1~2초",
+      "strip_bar": "0%",
+      "strip_spinner": true,
+      "strip_indeterminate": false,
+      "strip_done": false,
+      "badge_shown": false,
+      "badge_text": "인도네시아어 번역 불러오는 중… · 보통 1~2초",
+      "badge_bar": "0%",
+      "preview_label": "미리듣기",
+      "preview_loading": false,
+      "listen_label": "배경 설명 듣기",
+      "listen_loading": false,
+      "dock_listen_label": "배경 설명 듣기",
+      "chip": "실시간 번역 · 인도네시아어",
+      "chip_engine": "translated",
+      "bubble": "Halo, ini Seojin. Hari ini saya akan mengajukan pertanyaan satu per satu",
+      "bubble_orig": "원문: 안녕하십니까, 서진입니다. 오늘은 제가 질문을 하나씩 여쭐 테니 편하게 말씀해 주세요.",
+      "voice_lang": "id",
+      "last_engine": "google"
+    },
+    "question": {
+      "q": "이번 개정안에서 가장 견해가 갈릴 지점은 무엇이라고 보십니까?",
+      "translated": "Menurut Anda, apa yang menjadi poin di mana pendapat paling berbeda mengenai amandemen ini?",
+      "translated_hidden": false,
+      "pending": false
+    },
+    "overflow_after": {
+      "sw": 1440,
+      "cw": 1440,
+      "offenders": []
+    }
+  },
+  "mobile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "overflow_before": {
+      "sw": 390,
+      "cw": 390,
+      "offenders": []
+    },
+    "voice_panel_open": true,
+    "at_switch": {
+      "prep": {
+        "code": "id",
+        "state": "loading",
+        "done": 0,
+        "total": 7,
+        "lines": 0,
+        "sample": true
+      },
+      "strip_shown": true,
+      "strip_text": "인도네시아어 번역 준비 중… (0/7)",
+      "strip_bar": "0%",
+      "strip_spinner": true,
+      "strip_indeterminate": true,
+      "strip_done": false,
+      "badge_shown": true,
+      "badge_text": "인도네시아어 번역 준비 중… (0/7)",
+      "badge_bar": "0%",
+      "preview_label": "준비 중…",
+      "preview_loading": true,
+      "listen_label": "준비 중…",
+      "listen_loading": true,
+      "dock_listen_label": "준비 중…",
+      "chip": "준비 중…",
+      "chip_engine": "loading",
+      "bubble": "자문위원님, 안녕하십니까. 오늘 자문을 함께 정리할 AI 인터뷰어입니다. 질문부터 드리기 전에, 이 자문이 왜 요청되었고 제가 무엇을 읽어 두었는지 먼저 짚어 드리겠습니다.",
+      "bubble_orig": "",
+      "voice_lang": "id",
+      "last_engine": null
+    },
+    "progress_peak": 0,
+    "progress_samples": [],
+    "progress_counted": false,
+    "at_done": {
+      "prep": {
+        "code": "id",
+        "state": "idle",
+        "done": 0,
+        "total": 0,
+        "lines": 0,
+        "sample": false
+      },
+      "strip_shown": false,
+      "strip_text": "인도네시아어 번역 불러오는 중… · 보통 1~2초",
+      "strip_bar": "0%",
+      "strip_spinner": true,
+      "strip_indeterminate": false,
+      "strip_done": false,
+      "badge_shown": false,
+      "badge_text": "인도네시아어 번역 불러오는 중… · 보통 1~2초",
+      "badge_bar": "0%",
+      "preview_label": "미리듣기",
+      "preview_loading": false,
+      "listen_label": "배경 설명 듣기",
+      "listen_loading": false,
+      "dock_listen_label": "배경 설명 듣기",
+      "chip": "실시간 번역 · 인도네시아어",
+      "chip_engine": "translated",
+      "bubble": "Halo, ini Seojin. Hari ini saya akan mengajukan pertanyaan satu per satu kep",
+      "bubble_orig": "원문: 안녕하십니까, 서진입니다. 오늘은 제가 질문을 하나씩 여쭐 테니 편하게 말씀해 주세요.",
+      "voice_lang": "id",
+      "last_engine": "google"
+    },
+    "question": {
+      "q": "이번 개정안에서 가장 견해가 갈릴 지점은 무엇이라고 보십니까?",
+      "translated": "Menurut Anda, apa yang menjadi poin di mana pendapat paling berbeda mengenai amandemen ini?",
+      "translated_hidden": false,
+      "pending": false
+    },
+    "overflow_after": {
+      "sw": 390,
+      "cw": 390,
+      "offenders": []
+    }
+  },
+  "slow": {
+    "delay_s": 1.0,
+    "done_values_seen": [
+      0,
+      3,
+      6
+    ],
+    "count_in_text": true,
+    "text_samples": [
+      "인도네시아어 번역 준비 중… (0/7)",
+      "인도네시아어 번역 준비 중… (0/7)",
+      "인도네시아어 번역 준비 중… (0/7)",
+      "인도네시아어 번역 준비 중… (0/7)",
+      "인도네시아어 번역 준비 중… (0/7)",
+      "인도네시아어 번역 준비 중… (0/7)",
+      "인도네시아어 번역 준비 중… (0/7)",
+      "인도네시아어 번역 준비 중… (0/7)"
+    ],
+    "bar_samples": [
+      "0%",
+      "0%",
+      "0%",
+      "0%",
+      "0%",
+      "0%",
+      "0%",
+      "0%"
+    ],
+    "button_preparing_seen": false,
+    "finished": true,
+    "translated": true,
+    "shot": true
+  },
+  "console_errors": [],
+  "translate_request_failures": [],
+  "checks": {
+    "desktop": {
+      "strip_visible_at_switch": true,
+      "strip_text_has_lang_and_count": true,
+      "strip_spinner": true,
+      "badge_visible_at_switch": true,
+      "badge_text_same": true,
+      "preview_loading_at_switch": true,
+      "preview_label_preparing": true,
+      "listen_loading_at_switch": true,
+      "progress_moved": true,
+      "batch_counted": true,
+      "strip_hidden_after": true,
+      "translated_line": true,
+      "original_kept": true,
+      "preview_restored": true,
+      "listen_restored": true,
+      "chip_translated": true,
+      "question_translated": true,
+      "no_overflow": true,
+      "no_overflow_at_switch": true
+    },
+    "mobile": {
+      "strip_visible_at_switch": true,
+      "strip_text_has_lang_and_count": true,
+      "strip_spinner": true,
+      "badge_visible_at_switch": true,
+      "badge_text_same": true,
+      "preview_loading_at_switch": true,
+      "preview_label_preparing": true,
+      "listen_loading_at_switch": true,
+      "progress_moved": true,
+      "batch_counted": true,
+      "strip_hidden_after": true,
+      "translated_line": true,
+      "original_kept": true,
+      "preview_restored": true,
+      "listen_restored": true,
+      "chip_translated": true,
+      "question_translated": true,
+      "no_overflow": true,
+      "no_overflow_at_switch": true
+    },
+    "slow_network": {
+      "count_in_text": true,
+      "count_advanced": true,
+      "bar_advanced": true,
+      "finished": true,
+      "translated": true
+    }
+  },
+  "console_error_count": 0,
+  "ok": true
+}
