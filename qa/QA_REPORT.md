@@ -101,9 +101,9 @@
 사용자 피드백: "교수님이라고 하니까 좀 그렇다, 범용성이 떨어지잖아. 꼭 교수님만 자문을 받는 것도 아니잖아."
 
 - **문제 위치**: STEP 0 배경 브리핑의 첫 줄 `greet`가 세 샘플 모두 "교수님, 안녕하십니까"로 고정돼 있었다. 자문위원의 직군이 학계로 전제된 문구.
-- **수정**: `web/data.js` · `docs/data.js` · `skills/voxconsult/assets/session/data.js`의 3개 프리셋(공공정책·학술/연구·산업/규제) 인사를 **"자문위원님, 안녕하십니까"**로 교체. `sync_session_assets.sh`로 스킬 자산 동기화.
+- **수정**: `web/data.js` · `docs/data.js` · `skills/voxconsult/assets/session/data.js`의 3개 프리셋(공공정책·학술/연구·산업/규제) 인사를 **"자문위원님, 안녕하십니까"**로 교체. 호칭이 없던 붙여넣기(자료 없음) 시나리오도 "자문위원님, 안녕하십니까"로 맞췄다. `sync_session_assets.sh`로 스킬 자산 동기화.
 - **규칙 명문화**: 자문위원의 직군(학계·의료·법조·산업·공공)이 다양하므로 '교수님' 등 특정 직군 호칭을 기본값으로 쓰지 않는다. 요청서·전문가 프로필에 지정된 호칭이 있으면 그것을, 없으면 '자문위원님' 또는 '선생님'을 쓴다. — `SKILL.md`(Stage 2 `briefing` · 품질 게이트 8), `references/interview-design.md` §2, `README.md`(인터뷰 설계 원칙)에 반영.
 - **전수 검색**: `교수님` 잔존 0건. 남은 "교수"는 샘플 인물의 직위(이하준 교수·경력요약서)와 예시 본문(학회지·한의약)으로, 예시 사례로서 유지.
 - **라이브 확인** (https://beanalogue.github.io/voxconsult/, 배포 커밋 `7d5d09c`): 세 프리셋 모두 STEP 0 인사가 "자문위원님, 안녕하십니까"로 표시됨. 증거: `qa/live-greeting-honorific.png`(공공정책), `qa/live-greeting-industry.png`(산업/규제).
 - **검수**: `qa/run_opening_qa.py`를 로컬 Chromium(`LD_LIBRARY_PATH=/workspace/work/chromedeps/root/usr/lib/x86_64-linux-gnu`)으로 재실행 — 데스크톱 1440·모바일 390에서 STEP 0 진입 시 Q.01 비노출, 후속 질문·Q.01 전환·프리셋 3종 모두 통과. 콘솔 에러 **0건**, 실패 요청 **0건**, 모바일 가로 스크롤 **0px**. 증거: `qa/universal-desktop-01-opening.png`(인사 "자문위원님, 안녕하십니까"), `qa/universal-mobile-01-opening.png`, `qa/universal-desktop-opening-{research,industry}.png`.
-- **data.js 문법**: esprima 파싱 통과(3개 사본 동일).
+- **data.js 문법**: esprima 파싱 통과(3개 사본 동일). 붙여넣기 경로는 로컬 Playwright로 `#btn-paste` → `#btn-start-interview` 실조작 후 인사 문구 확인(에러 0).
