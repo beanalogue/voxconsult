@@ -107,3 +107,46 @@
 - **라이브 확인** (https://beanalogue.github.io/voxconsult/, 배포 커밋 `7d5d09c` → 최종 `66b49b1`): 세 프리셋과 붙여넣기(자료 없음) 경로 모두 STEP 0 인사가 "자문위원님, 안녕하십니까"로 표시됨 — 캐시 없는 새 브라우저 컨텍스트로 실측, 페이지 에러 0건. 증거: `qa/live-greeting-honorific.png`(공공정책), `qa/live-greeting-industry.png`(산업/규제), `qa/universal-desktop-01-opening.png`(로컬 1440 전체 화면).
 - **검수**: `qa/run_opening_qa.py`를 로컬 Chromium(`LD_LIBRARY_PATH=/workspace/work/chromedeps/root/usr/lib/x86_64-linux-gnu`)으로 재실행 — 데스크톱 1440·모바일 390에서 STEP 0 진입 시 Q.01 비노출, 후속 질문·Q.01 전환·프리셋 3종 모두 통과. 콘솔 에러 **0건**, 실패 요청 **0건**, 모바일 가로 스크롤 **0px**. 증거: `qa/universal-desktop-01-opening.png`(인사 "자문위원님, 안녕하십니까"), `qa/universal-mobile-01-opening.png`, `qa/universal-desktop-opening-{research,industry}.png`.
 - **data.js 문법**: esprima 파싱 통과(3개 사본 동일). 붙여넣기 경로는 로컬 Playwright로 `#btn-paste` → `#btn-start-interview` 실조작 후 인사 문구 확인(에러 0).
+
+## 9. 의뢰자·응답자 독립 워크플로우 개편 검수 (2026-12-11)
+
+사용자 피드백: "지금은 사용성이 떨어지는 것 같아. 전문가 모드면 뭘 해야 하는지, 뭘 얻을 수 있는지… 의뢰자용 기능과 응답자용 기능을 구분하되 모두 제공해야지."
+
+### 9.1 바뀐 구조
+
+| 구분 | 의뢰자 모드 `#/send` | 응답자 모드 `#/reply` |
+|---|---|---|
+| 첫 화면 | 두 모드 카드에 `1 무엇을 넣는지 → 2 무엇을 하는지 → 3 무엇을 얻는지` + 결과물 미리보기 | 동일 |
+| 1단계 | 요청서 업로드/붙여넣기 + 샘플 3종 | 6자리 PIN 입장(`482913`) **또는** 요청서 직접 업로드/붙여넣기 (동등한 두 진입점) |
+| 2단계 | STEP 0 브리핑 미리보기(첫 인사말 편집) + 질문 6개 편집·삭제·추가 → `이 질문으로 초대 링크 발급` | STEP 0 배경 브리핑(🔊 듣기·추가 질문) → Q.01~ 인터뷰 |
+| 3단계 | `#/inbox` — 응답자별 **회신서(원본 양식) + 인터뷰 정리본**, 복사·내려받기, 미응답 표시, 패널 취합 연결 | 회신서 조립 → 3종 톤·묶음 → 검수·인쇄/PDF·내려받기 |
+
+- 의뢰자가 고친 인사말·질문이 응답자 STEP 0과 Q.01, 최종 회신서 문항에 그대로 반영된다(검수에서 인사말 문장·Q.01 문구 일치 확인).
+- 인터뷰를 마치면 같은 브라우저 세션에서 `방금 도착` 회신서가 의뢰자 수신함·수신 결과 목록에 올라온다.
+
+### 9.2 검수 결과 (라이브 `https://beanalogue.github.io/voxconsult/`, 커밋 `cbe6539`)
+
+로컬(`file://`)+라이브 양쪽에서 같은 스크립트로 클릭 검수.
+
+| 항목 | 결과 |
+|---|---|
+| 콘솔 에러 | **0건** (데스크톱·모바일) |
+| 실패한 네트워크 요청 | **0건** (Pretendard·Noto Serif KR CDN 포함) |
+| 가로 스크롤 | **0px** — 문서 `scrollWidth == clientWidth` (1440/1440, 390/390), 넘침 요소 0 |
+| 의뢰자: 요청서 → 검수 | 리뷰 노출, 질문 6→7개(추가 1), 인사말 96자 + 편집 문장 |
+| 의뢰자: 초대 발급 | 링크 `vox.consult/i/GBQ-947`, PIN `482913`, 72시간 표기 |
+| 의뢰자: 응답자 미리보기 | STEP 0으로 이동, 편집한 인사말 그대로 표시, `← 의뢰자 모드`로 복귀 시 질문 7개 유지 |
+| 의뢰자: 수신 결과 | `4 / 5` 응답, 회신서 4부, `방금 도착` 1건, 회신서·정리본 펼침, 패널 이동 |
+| 내려받기 | `voxconsult_자문요청서_지역보건계획_이하준.html`, `voxconsult_인터뷰정리본_이하준.txt` |
+| 응답자: PIN 입장 | `#/studio` STEP 0, 세션 PIN 482913, `← 응답자 모드` |
+| 응답자: 직접 업로드 | 파일 선택 → `인터뷰 준비` 활성 → `#/studio`, 레일에 파일 정보 |
+| 응답자: 붙여넣기 | 요청문 20자 이상 → `#/studio`, 제목이 첫 줄로 설정 |
+| 응답자: 회신서 | 답변 제출 → 조립 → 공문/학술/개조식·경력·수당·서명·내려받기 |
+| 폰트 | 질문·제목 `Noto Serif KR`, UI `Pretendard Variable` |
+
+### 9.3 증거 파일
+
+- 라이브 데스크톱(1440×900): `qa/live-two-desktop-01-start.png`, `…-02-send.png`, `…-03-review.png`, `…-04-review-edited.png`, `…-05-invite.png`, `…-06-opening.png`, `…-07-ask.png`, `…-08-q1.png`, `…-09-output.png`, `…-10-inbox.png`, `…-11-panel.png`, `…-12-reply.png`, `…-13-output-from-pin.png`, `…-14-reply-upload.png`
+- 라이브 모바일(390×844): `qa/live-two-mobile-01-start.png` ~ `…-09-panel.png`
+- 로컬 동일 세트: `qa/two-desktop-*.png`, `qa/two-mobile-*.png`
+- 재현 스크립트: `qa/two_track_check.py`(로컬), `qa/live_two_track_check.py`(라이브), `qa/nav_check.py`(탭 이동·상태 유지)
