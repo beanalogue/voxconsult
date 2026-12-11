@@ -73,3 +73,15 @@
 - 데스크톱·모바일에서 레이아웃 깨짐 없음, 콘솔 에러 0건, 실패 요청 0건.
 - 시작 → 인터뷰 → 서랍 → 분석 → 회신서 → 패널까지 **한 흐름으로 실제 조작 검수 완료**.
 - GitHub Pages 배포본(`docs/`)은 `web/`과 동일 파일이며, 배포 후 라이브 URL에서 재확인한다.
+
+## 6. 라이브 배포 검증 (GitHub Pages)
+
+- **URL**: https://beanalogue.github.io/voxconsult/ — **HTTP 200**
+- **저장소**: https://github.com/beanalogue/voxconsult (public, `main` / `docs`)
+- **Pages**: Deploy from a branch · `main` · `/docs` · HTTPS 적용
+- **배포본 재검수** (Playwright, 실제 네트워크):
+  - 1440×900: 시작 → 샘플 프리셋 → 스튜디오 → 답변 제출 → 회신서
+  - 390×844: 시작 → 스튜디오
+  - 콘솔 에러 **0건**, 실패 요청 **0건**, 가로 스크롤 0px
+  - 폰트 확인: `Noto Serif KR` ✓, `Pretendard Variable` ✓ (CDN 로드)
+- **증거**: `qa/live-desktop-start.png`, `qa/live-desktop-studio.png`, `qa/live-desktop-analysis.png`, `qa/live-desktop-output.png`, `qa/live-mobile-start.png`, `qa/live-mobile-studio.png`
