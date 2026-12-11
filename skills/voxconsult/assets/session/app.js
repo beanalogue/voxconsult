@@ -32,7 +32,17 @@
     askOpen: false,
     askThread: [],
     briefSpeaking: false,
-    askRec: null
+    askRec: null,
+    hostChar: "seojin",
+    hostVoice: "",
+    hostRate: null,
+    hostState: "idle",
+    hostToken: 0,
+    hostTyping: null,
+    hostTimer: null,
+    hostWatchdog: null,
+    hostSpeaking: false,
+    bubbleText: ""
   };
 
   const PRESET_ORDER = ["policy", "research", "industry"];
@@ -421,6 +431,7 @@
   function renderSession() {
     const s = S.session;
     if (!s) return;
+    renderHost();
     const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
 
     set("#s-title", s.title);
@@ -531,6 +542,13 @@
     const toggle = $("#btn-ask-toggle");
     if (toggle) toggle.setAttribute("aria-expanded", S.askOpen ? "true" : "false");
     renderAskThread();
+
+    // 첫 인사는 캐릭터가 말풍선으로 건넨다(카드 안 같은 문장은 인쇄용으로 남긴다).
+    if (!S.hostSpeaking && S.hostState !== "listening" && S.hostState !== "thinking") {
+      const greet = b.greet || "질문에 들어가기 전에, 이 자문의 배경을 먼저 설명드리겠습니다.";
+      if (S.bubbleText !== greet) setHostLine(greet, { typing: true });
+      setHostState("idle");
+    }
   }
 
   function renderAskThread() {
@@ -564,7 +582,7 @@
     window.setTimeout(() => {
       item.a = answerFor(q);
       renderAskThread();
-      if (spoken) speak(item.a);
+      hostSay(item.a);
     }, 460);
   }
 
@@ -582,8 +600,12 @@
   }
 
   function briefingText() {
+    return briefParts().join(" ");
+  }
+
+  function briefParts() {
     const s = S.session;
-    if (!s) return "";
+    if (!s) return [];
     const b = s.briefing || {};
     const parts = [];
     if (b.greet) parts.push(b.greet);
@@ -597,40 +619,24 @@
     }
     if (b.timeNote) parts.push(b.timeNote);
     parts.push("준비되시면 첫 질문으로 넘어가겠습니다.");
-    return parts.join(" ");
+    return parts;
   }
 
   function toggleBriefingSpeech() {
     const btn = $("#btn-listen");
     const label = $("#listen-label");
     if (S.briefSpeaking) { stopBriefing(); return; }
-    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
-      toast("이 브라우저에서는 음성 읽기를 지원하지 않습니다. 화면의 설명을 읽어 주세요.");
-      return;
-    }
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(briefingText());
-      u.lang = "ko-KR";
-      u.rate = 0.98;
-      const ko = (window.speechSynthesis.getVoices() || []).find(v => (v.lang || "").toLowerCase().startsWith("ko"));
-      if (ko) u.voice = ko;
-      u.onend = stopBriefing;
-      u.onerror = stopBriefing;
-      S.briefUtter = u;
-      S.briefSpeaking = true;
-      if (btn) btn.classList.add("is-speaking");
-      if (label) label.textContent = "읽기 멈추기";
-      window.speechSynthesis.speak(u);
-    } catch (e) {
-      stopBriefing();
-    }
+    S.briefSpeaking = true;
+    if (btn) btn.classList.add("is-speaking");
+    if (label) label.textContent = "읽기 멈추기";
+    hostSay(briefParts(), { onDone: stopBriefing });
   }
 
   function stopBriefing() {
     if (!S.briefSpeaking) return;
     S.briefSpeaking = false;
-    try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
+    hostStop();
+    setHostState("idle");
     const btn = $("#btn-listen");
     const label = $("#listen-label");
     if (btn) btn.classList.remove("is-speaking");
@@ -772,6 +778,12 @@
     }
     const hint = $("#answer-hint");
     if (hint) hint.textContent = a ? "답변을 저장했습니다. 보완할 내용이 있으면 고쳐 주세요." : "음성으로 편하게 말씀하세요";
+
+    if (S.stage === "interview" && !S.hostSpeaking && S.hostState !== "listening" && S.hostState !== "thinking") {
+      const line = a ? (a.reflect || "") : q.q;
+      if (line && S.bubbleText !== line) setHostLine(line, { typing: false });
+      setHostState("idle");
+    }
   }
 
   function renderClaims(a) {
@@ -845,6 +857,7 @@
       reflect: q.reflect || "",
       followup: ""
     };
+    const qid = q.id;
     renderRail();
     renderStream();
     renderQuestion();
@@ -855,6 +868,16 @@
       const probe = $("#probe-input");
       if (probe) probe.focus({ preventScroll: true });
     }, 120);
+
+    // 답변을 읽고 논지를 정리하는 동안 생각하는 모션 → 논지·반박 피드백을 말풍선으로
+    const stillHere = () => S.session && current() && current().id === qid;
+    hostStop();
+    setHostState("thinking");
+    setHostLine("이 답변에서 잡힌 논지를 정리해 보겠습니다.", { typing: true });
+    window.setTimeout(() => {
+      if (!stillHere()) return;
+      hostSay([q.reflect || "", q.pushback ? q.pushback.text : (q.followup || "")]);
+    }, 1000);
   }
 
   function advance() {
@@ -875,6 +898,7 @@
 
   function finish(instant) {
     if (!S.session) return;
+    hostStop();
     S.localResponse = buildLocalResponse();
     renderInbox();
     const overlay = $("#assemble");
@@ -1399,26 +1423,453 @@
       <p class="ref-demo">※ 데모용 예시 자료입니다. 스킬은 실제 법령·지침 원문을 확인해 연결합니다.</p>`;
   }
 
+  /* ── 인터뷰어 캐릭터 · 말풍선 · 목소리 ──────────────────────── */
+  const HOST_KEY = "voxconsult.host.v1";
+  const HOST_ORDER = ["seojin", "haeun", "doyun"];
+  const HOST_STATES = { idle: "대기", speaking: "말하는 중", listening: "듣는 중", thinking: "생각 중" };
+  const HOST_RATES = [
+    { v: 0.85, label: "0.85× · 아주 차분" },
+    { v: 0.95, label: "0.95× · 차분" },
+    { v: 1, label: "1.00× · 보통" },
+    { v: 1.05, label: "1.05× · 또렷" },
+    { v: 1.15, label: "1.15× · 빠르게" }
+  ];
+
+  function hostSVG(o) {
+    return `<svg viewBox="0 0 120 120" role="img" aria-label="${esc(o.name)} 인터뷰어 캐릭터">
+  <ellipse class="hc-halo" cx="60" cy="58" rx="35" ry="37"/>
+  <g class="hc-body">
+    <path class="hc-neck" d="M53.6 64h12.8v26H53.6z"/>
+    <path class="hc-cloth" style="fill:${o.cloth}" d="M11 120c2-17 14-27 31-31l7-2.5 11 9 11-9 7 2.5c17 4 29 14 31 31z"/>
+    ${o.clothDetail || ""}
+  </g>
+  <g class="hc-head">
+    <ellipse class="hc-ear" cx="36.9" cy="56.4" rx="3.9" ry="5.6"/>
+    <ellipse class="hc-ear" cx="83.1" cy="56.4" rx="3.9" ry="5.6"/>
+    ${o.hairBack || ""}
+    <ellipse class="hc-skin" cx="60" cy="52.5" rx="22.6" ry="26"/>
+    ${o.hairFront || ""}
+    ${o.beard || ""}
+    <g class="hc-brows">
+      <path class="hc-brow" style="stroke-width:${o.browW || 1.6}" d="${o.browL}"/>
+      <path class="hc-brow" style="stroke-width:${o.browW || 1.6}" d="${o.browR}"/>
+    </g>
+    <g class="hc-eyes">
+      <ellipse class="hc-eye" cx="50.5" cy="56.2" rx="2.25" ry="2.9"/>
+      <ellipse class="hc-eye" cx="69.5" cy="56.2" rx="2.25" ry="2.9"/>
+    </g>
+    ${o.glasses || ""}
+    <path class="hc-nose" d="M60.6 59.2v5.4c0 1.4.9 2.2 2.3 2.5"/>
+    <path class="hc-mouth-line" d="M55.2 69.6c3.1 2.3 6.5 2.3 9.6 0"/>
+    <path class="hc-mouth-listen" d="M55.6 69.3c2.8 2.7 6 2.7 8.8 0"/>
+    <ellipse class="hc-mouth-open" cx="60" cy="69.9" rx="4.2" ry="2.2"/>
+    <g class="hc-wave">
+      <path d="M86 64c2.4 3.4 2.4 7.2 0 10.6"/>
+      <path d="M90.6 60.4c4 5.4 4 11.2 0 16.6"/>
+      <path d="M95.2 56.8c5.8 7.4 5.8 15 0 22.4"/>
+    </g>
+    ${o.extra || ""}
+  </g>
+  <g class="hc-think-dots">
+    <circle cx="46" cy="18.5" r="1.5"/><circle cx="52.4" cy="14" r="1.9"/><circle cx="59.6" cy="9.6" r="2.3"/>
+  </g>
+</svg>`;
+  }
+
+  const HOSTS = {
+    seojin: {
+      id: "seojin",
+      name: "서진",
+      role: "차분한 진행자",
+      desc: "차분하게 짚고, 답을 재촉하지 않습니다.",
+      accent: "#2B4C7E",
+      cloth: "#E9EEF6",
+      pitch: 0.95,
+      rate: 0.95,
+      prefer: ["yuna", "유나", "sunhi", "선희", "heami", "혜미", "google 한국의"],
+      sample: "안녕하십니까, 서진입니다. 오늘은 제가 질문을 하나씩 여쭐 테니 편하게 말씀해 주세요.",
+      browL: "M46.4 48.6c2.7-2 5.7-1.9 8 .4",
+      browR: "M65.6 49c2.3-2.3 5.3-2.4 8-.4",
+      hairBack: `<path class="hc-hair" d="M34.8 54c0-16 11.4-26.8 25.2-26.8S85.2 38 85.2 54v13c0 3.6-2.8 6.2-6.2 6.2h-3.4c1.6-3 2.4-6.6 2.4-10.6V52H42v10.6c0 4 .8 7.6 2.4 10.6h-3.4c-3.4 0-6.2-2.6-6.2-6.2z"/>`,
+      hairFront: `<path class="hc-hair" d="M35.8 52.6C35.8 36.4 46.2 25.4 60 25.4s24.2 11 24.2 27.2C79.4 46 71.6 43 60 43S40.6 46 35.8 52.6z"/><path d="M58.2 28.6c-.6 4.6-.4 8.6.6 12" stroke="rgba(255,255,255,.2)" stroke-width="1.2" fill="none" stroke-linecap="round"/>`,
+      clothDetail: `<path class="hc-cloth-line" d="M46.6 94.5 60 106l13.4-11.5"/><path class="hc-cloth-line" d="M60 106v14"/><circle class="hc-pin" cx="46.8" cy="104.4" r="2"/>`
+    },
+    haeun: {
+      id: "haeun",
+      name: "하은",
+      role: "명쾌한 분석가",
+      desc: "쟁점을 짧게 정리하고, 근거를 되묻습니다.",
+      accent: "#9A6B32",
+      cloth: "#F4E8D4",
+      pitch: 1.12,
+      rate: 1.05,
+      prefer: ["seoyeon", "서연", "jimin", "지민", "gowoon", "고운", "narae", "나래"],
+      sample: "반갑습니다, 하은입니다. 답변에서 쟁점을 바로 뽑아 드리고, 근거를 한 번 더 확인하겠습니다.",
+      browL: "M46.2 47.9l8.4-1",
+      browR: "M65.4 46.9l8.4 1",
+      browW: 1.5,
+      hairBack: `<circle class="hc-hair" cx="72.6" cy="24.8" r="7.4"/><path d="M67 26.6c2.4-2.4 5.2-3 7.8-1.8" stroke="rgba(255,255,255,.32)" stroke-width="1.4" fill="none" stroke-linecap="round"/>`,
+      hairFront: `<path class="hc-hair" d="M35.8 52.6C35.8 36.4 46.2 25.4 60 25.4s24.2 11 24.2 27.2C79.4 46 71.6 43 60 43S40.6 46 35.8 52.6z"/><path class="hc-hair" d="M36.8 48.2c-1.2 5.2-.9 9.8.7 13.8.9-.8 1.2-1.8 1.2-3.2.1-3.8.2-7.4.3-10.6z"/><path class="hc-hair" d="M83.2 48.2c1.2 5.2.9 9.8-.7 13.8-.9-.8-1.2-1.8-1.2-3.2-.1-3.8-.2-7.4-.3-10.6z"/>`,
+      glasses: `<g class="hc-glasses"><rect x="42.8" y="50.4" width="13.4" height="11.2" rx="5.2"/><rect x="63.8" y="50.4" width="13.4" height="11.2" rx="5.2"/><path d="M56.2 54.6h7.6M42.8 53.6l-4.4-1M77.2 53.6l4.4-1"/></g>`,
+      clothDetail: `<path class="hc-cloth-line" d="M45.6 93.6 60 105.4l14.4-11.8"/><path class="hc-cloth-line" d="M67.6 103.8l6.2 3.2"/>`
+    },
+    doyun: {
+      id: "doyun",
+      name: "도윤",
+      role: "친근한 대담자",
+      desc: "편하게 받아 주고, 반대편 시선도 꺼냅니다.",
+      accent: "#5F6B57",
+      cloth: "#E8EAE3",
+      pitch: 0.82,
+      rate: 1,
+      prefer: ["injoon", "인준", "minsu", "민수", "hyunsu", "현수", "male", "남성"],
+      sample: "안녕하세요, 도윤입니다. 편하게 말씀해 주시면 제가 반대편 시선까지 같이 꺼내 볼게요.",
+      browL: "M45.8 47.4c3-1.6 6.2-1.4 8.8.6",
+      browR: "M65.4 48c2.6-2 5.8-2.2 8.8-.6",
+      browW: 2,
+      hairFront: `<path class="hc-hair" d="M35.8 52.6C35.8 36.4 46.2 25.4 60 25.4s24.2 11 24.2 27.2C79.4 48.4 71.6 46.2 60 46.2S40.6 48.4 35.8 52.6z"/><path class="hc-hair" d="M37.4 48.6c-.6 4.6-.4 8.8.8 12.4.9-.2 1.3-1 1.4-2.2.2-3.4.2-6.8.1-9.8z"/><path class="hc-hair" d="M82.6 48.6c.6 4.6.4 8.8-.8 12.4-.9-.2-1.3-1-1.4-2.2-.2-3.4-.2-6.8-.1-9.8z"/>`,
+      clothDetail: `<path class="hc-cloth-line" d="M48.2 92.4c3 6.4 7 9.6 11.8 9.6s8.8-3.2 11.8-9.6"/><path class="hc-cloth-line" d="M60 102v18"/>`
+    }
+  };
+
+  HOST_ORDER.forEach(id => { HOSTS[id].svg = hostSVG(HOSTS[id]); });
+
+  function reducedMotion() {
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
+  }
+
+  function hostChar() { return HOSTS[S.hostChar] || HOSTS.seojin; }
+
+  function loadHostPrefs() {
+    try {
+      const raw = window.localStorage.getItem(HOST_KEY);
+      if (!raw) return;
+      const prefs = JSON.parse(raw) || {};
+      if (HOSTS[prefs.id]) S.hostChar = prefs.id;
+      if (typeof prefs.voiceURI === "string") S.hostVoice = prefs.voiceURI;
+      if (typeof prefs.rate === "number") S.hostRate = prefs.rate;
+    } catch (e) { /* storage is optional */ }
+  }
+
+  function saveHostPrefs() {
+    try {
+      window.localStorage.setItem(HOST_KEY, JSON.stringify({ id: S.hostChar, voiceURI: S.hostVoice, rate: S.hostRate }));
+    } catch (e) { /* storage is optional */ }
+  }
+
+  function hostVoiceList() {
+    try { return ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []) : []; } catch (e) { return []; }
+  }
+
+  function resolveHostVoice() {
+    const vs = hostVoiceList();
+    if (!vs.length) return null;
+    if (S.hostVoice) {
+      const saved = vs.find(v => v.voiceURI === S.hostVoice);
+      if (saved) return saved;
+    }
+    const ko = vs.filter(v => /^ko/i.test(v.lang || ""));
+    const pool = ko.length ? ko : vs;
+    const pref = hostChar().prefer || [];
+    for (let i = 0; i < pref.length; i += 1) {
+      const hit = pool.find(v => String(v.name || "").toLowerCase().indexOf(pref[i]) >= 0);
+      if (hit) return hit;
+    }
+    return pool[Math.max(0, HOST_ORDER.indexOf(S.hostChar)) % pool.length];
+  }
+
+  function hostRate() {
+    const r = Number(S.hostRate);
+    if (isFinite(r) && r >= 0.5 && r <= 1.6) return r;
+    return hostChar().rate;
+  }
+
+  function setHostText(sel, text) { const el = $(sel); if (el) el.textContent = text; }
+
+  function setHostState(state) {
+    S.hostState = state;
+    const host = $("#host");
+    if (!host) return;
+    host.dataset.state = state;
+    setHostText("#host-state-label", HOST_STATES[state] || HOST_STATES.idle);
+    const bubble = $("#host-bubble");
+    if (bubble) bubble.classList.toggle("is-speaking", state === "speaking");
+  }
+
+  function setHostFlow(ratio) {
+    const bar = $("#host-flow-bar");
+    if (bar) bar.style.width = `${Math.round(Math.max(0, Math.min(1, ratio)) * 100)}%`;
+  }
+
+  function setHostLine(text, opts = {}) {
+    const line = $("#host-line");
+    const live = $("#host-live");
+    const full = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+    S.bubbleText = full;
+    if (live) live.textContent = full;
+    if (!line) return;
+    clearInterval(S.hostTyping);
+    S.hostTyping = null;
+    if (!full) {
+      line.textContent = "";
+      line.classList.add("is-empty");
+      setHostFlow(0);
+      return;
+    }
+    line.classList.remove("is-empty");
+    if (opts.typing === false || reducedMotion()) {
+      line.textContent = full;
+      setHostFlow(1);
+      return;
+    }
+    const total = full.length;
+    const step = Math.max(1, Math.ceil(total / 80));
+    let i = 0;
+    line.textContent = "";
+    setHostFlow(0);
+    S.hostTyping = window.setInterval(() => {
+      i = Math.min(total, i + step);
+      line.textContent = full.slice(0, i);
+      setHostFlow(i / total);
+      if (i >= total) {
+        clearInterval(S.hostTyping);
+        S.hostTyping = null;
+      }
+    }, 24);
+  }
+
+  function finishHostLine() {
+    const line = $("#host-line");
+    if (!line || !S.bubbleText) return;
+    clearInterval(S.hostTyping);
+    S.hostTyping = null;
+    if (line.textContent !== S.bubbleText) line.textContent = S.bubbleText;
+    setHostFlow(1);
+  }
+
+  function estimateSpeech(text) {
+    const len = String(text || "").length;
+    return Math.max(1600, Math.min(9000, Math.round((len * 110) / Math.max(0.85, hostRate()))));
+  }
+
+  function speechWatchdog(text) {
+    const len = String(text || "").length;
+    return Math.round((len * 260) / Math.max(0.85, hostRate())) + 3000;
+  }
+
+  function hostStop() {
+    S.hostToken += 1;
+    clearInterval(S.hostTyping);
+    S.hostTyping = null;
+    clearTimeout(S.hostTimer);
+    S.hostTimer = null;
+    clearTimeout(S.hostWatchdog);
+    S.hostWatchdog = null;
+    S.hostSpeaking = false;
+    if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
+    }
+  }
+
+  function hostSay(partsIn, opts = {}) {
+    const parts = (Array.isArray(partsIn) ? partsIn : [partsIn])
+      .map(t => String(t == null ? "" : t).trim()).filter(Boolean);
+    if (!parts.length) return;
+    hostStop();
+    const token = S.hostToken;
+    const spoken = opts.tts !== false && ("speechSynthesis" in window) && typeof SpeechSynthesisUtterance !== "undefined";
+    const quiet = opts.bubble === false;
+    setHostState(opts.state || "speaking");
+    if (!quiet) setHostLine(parts[0], { typing: opts.typing !== false });
+    let idx = 0;
+
+    const done = () => {
+      if (token !== S.hostToken) return;
+      finishHostLine();
+      S.hostSpeaking = false;
+      if (typeof opts.onDone === "function") { opts.onDone(); return; }
+      window.setTimeout(() => {
+        if (token === S.hostToken && S.hostState === "speaking") setHostState("idle");
+      }, 380);
+    };
+
+    const next = () => {
+      if (token !== S.hostToken) return;
+      if (idx >= parts.length) { done(); return; }
+      const text = parts[idx];
+      idx += 1;
+      if (idx > 1 && !quiet) setHostLine(text, { typing: true });
+      const est = estimateSpeech(text);
+      if (!spoken) {
+        S.hostTimer = window.setTimeout(next, est);
+        return;
+      }
+      let settled = false;
+      const advance = (keepPace) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(S.hostWatchdog);
+        S.hostWatchdog = null;
+        if (token !== S.hostToken) return;
+        // 음성이 아예 나오지 않는 환경(voice 없음·합성 실패)에서는 말풍선 흐름 속도로 이어 간다
+        if (keepPace) { S.hostTimer = window.setTimeout(next, est); return; }
+        next();
+      };
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "ko-KR";
+        const v = resolveHostVoice();
+        if (v) u.voice = v;
+        u.pitch = hostChar().pitch;
+        u.rate = hostRate();
+        let started = false;
+        u.onstart = () => { started = true; };
+        u.onend = () => advance(false);
+        u.onerror = e => {
+          const err = e && e.error ? String(e.error) : "";
+          advance(err !== "interrupted" && err !== "canceled");
+        };
+        S.hostSpeaking = true;
+        S.hostWatchdog = window.setTimeout(() => advance(true), speechWatchdog(text));
+        // 음성 엔진이 시작 신호조차 주지 않는 환경(보이스 없음)이면 말풍선 속도로 넘어간다
+        window.setTimeout(() => {
+          if (started || settled) return;
+          try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
+          advance(true);
+        }, 900);
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        advance(true);
+      }
+    };
+    next();
+  }
+
+  function renderHostVoiceNote() {
+    const note = $("#host-voice-note");
+    if (!note) return;
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      note.textContent = "이 브라우저는 음성 합성을 지원하지 않아, 말풍선 타이핑과 캐릭터 모션으로 진행합니다.";
+      return;
+    }
+    const v = resolveHostVoice();
+    const name = v ? `${v.name} (${v.lang})` : "브라우저 기본 음성";
+    note.textContent = `지금 목소리: ${name} · 피치 ${hostChar().pitch} · 속도 ${hostRate().toFixed(2)}×`;
+  }
+
+  function fillHostVoiceSelect() {
+    const sel = $("#host-voice-select");
+    if (!sel) return;
+    const vs = hostVoiceList();
+    const opts = [`<option value="">캐릭터 기본 음성</option>`].concat(
+      vs.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} · ${esc(v.lang)}</option>`)
+    );
+    sel.innerHTML = opts.join("");
+    sel.value = (S.hostVoice && vs.some(v => v.voiceURI === S.hostVoice)) ? S.hostVoice : "";
+    sel.disabled = vs.length === 0;
+    const rate = $("#host-rate-select");
+    if (rate) rate.value = String(hostRate());
+    renderHostVoiceNote();
+  }
+
+  function renderHost() {
+    const host = $("#host");
+    if (!host) return;
+    const c = hostChar();
+    host.dataset.char = c.id;
+    host.style.setProperty("--host-accent", c.accent);
+    const fig = $("#host-figure");
+    if (fig && fig.dataset.char !== c.id) {
+      fig.innerHTML = c.svg;
+      fig.dataset.char = c.id;
+    }
+    setHostText("#host-name", c.name);
+    setHostText("#host-role", c.role);
+    setHostText("#host-desc", c.desc);
+    $$(".host-pick").forEach(b => b.setAttribute("aria-pressed", b.dataset.host === c.id ? "true" : "false"));
+    fillHostVoiceSelect();
+    setHostState(S.hostState);
+  }
+
+  function selectHost(id) {
+    if (!HOSTS[id]) return;
+    const same = id === S.hostChar;
+    S.hostChar = id;
+    S.hostVoice = "";
+    S.hostRate = null;
+    saveHostPrefs();
+    renderHost();
+    const c = hostChar();
+    if (!same) toast(`${c.name} · ${c.role}로 바꿨습니다.`);
+    hostSay(c.sample);
+  }
+
+  function previewHostVoice() {
+    const c = hostChar();
+    hostSay(c.sample);
+  }
+
+  function initHost() {
+    loadHostPrefs();
+    const picker = $("#host-picker");
+    if (picker) {
+      picker.innerHTML = HOST_ORDER.map(id => {
+        const c = HOSTS[id];
+        return `<button class="host-pick" type="button" data-host="${c.id}" aria-pressed="false" title="${esc(c.name)} · ${esc(c.role)}"><b style="--mono-accent:${c.accent}">${esc(c.name.charAt(0))}</b><span>${esc(c.name)}</span></button>`;
+      }).join("");
+      picker.addEventListener("click", e => {
+        const btn = e.target.closest(".host-pick");
+        if (btn) selectHost(btn.dataset.host);
+      });
+    }
+
+    const rate = $("#host-rate-select");
+    if (rate) {
+      rate.innerHTML = HOST_RATES.map(r => `<option value="${r.v}">${r.label}</option>`).join("");
+      rate.addEventListener("change", () => {
+        S.hostRate = Number(rate.value);
+        saveHostPrefs();
+        renderHostVoiceNote();
+      });
+    }
+    const voice = $("#host-voice-select");
+    if (voice) {
+      voice.addEventListener("change", () => {
+        S.hostVoice = voice.value;
+        saveHostPrefs();
+        renderHostVoiceNote();
+        previewHostVoice();
+      });
+    }
+    const toggle = $("#btn-voice");
+    if (toggle) {
+      toggle.addEventListener("click", () => {
+        const panel = $("#host-voice");
+        if (!panel) return;
+        panel.hidden = !panel.hidden;
+        toggle.classList.toggle("is-on", !panel.hidden);
+        toggle.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+        if (!panel.hidden) fillHostVoiceSelect();
+      });
+    }
+    const preview = $("#btn-host-preview");
+    if (preview) preview.addEventListener("click", previewHostVoice);
+
+    if ("speechSynthesis" in window) {
+      const refresh = () => fillHostVoiceSelect();
+      try { window.speechSynthesis.addEventListener("voiceschanged", refresh); } catch (e) {
+        window.speechSynthesis.onvoiceschanged = refresh;
+      }
+      window.setTimeout(refresh, 300);
+      window.setTimeout(refresh, 1200);
+    }
+    renderHost();
+  }
+
   /* ── speech & mic ────────────────────────────────────────────── */
   function speak(text) {
     if (!text) return;
-    const btn = $("#btn-speak");
-    if (btn) {
-      btn.classList.add("is-speaking");
-      window.setTimeout(() => btn.classList.remove("is-speaking"), 2600);
-    }
-    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "ko-KR";
-      u.rate = 0.98;
-      const ko = (window.speechSynthesis.getVoices() || []).find(v => (v.lang || "").toLowerCase().startsWith("ko"));
-      if (ko) u.voice = ko;
-      window.speechSynthesis.speak(u);
-    } catch (e) {
-      /* TTS is optional; the session stays usable */
-    }
+    hostSay(text);
   }
 
   function toggleAskMic() {
@@ -1432,8 +1883,12 @@
       try { S.askRec.stop(); } catch (e) { /* noop */ }
       S.askRec = null;
       if (btn) btn.classList.remove("is-recording");
+      setHostState("idle");
       return;
     }
+    hostStop();
+    setHostState("listening");
+    setHostLine("무엇이든 물어보세요. 듣고 있습니다.", { typing: true });
     const rec = new SR();
     rec.lang = "ko-KR";
     rec.interimResults = false;
@@ -1448,6 +1903,7 @@
     rec.onend = () => {
       S.askRec = null;
       if (btn) btn.classList.remove("is-recording");
+      if (S.hostState === "listening") setHostState("idle");
     };
     try { rec.start(); } catch (e) {
       S.askRec = null;
@@ -1462,6 +1918,9 @@
     if (S.recording) { stopMic(); return; }
     if (S.typeTimer) return;
 
+    hostStop();
+    setHostState("listening");
+    setHostLine("네, 말씀하세요. 듣고 있습니다.", { typing: true });
     S.recording = true;
     btn.classList.add("is-recording");
     btn.setAttribute("aria-pressed", "true");
@@ -1486,6 +1945,8 @@
     if (btn) { btn.classList.remove("is-recording"); btn.setAttribute("aria-pressed", "false"); }
     if (label) label.textContent = "말로 답하기";
     typeTranscript(current() ? current().transcript : "");
+    setHostState("idle");
+    setHostLine("말씀하신 내용을 답변 칸에 옮겼습니다. 고칠 부분이 있으면 다듬어 주세요.", { typing: true });
   }
 
   function typeTranscript(text) {
@@ -1688,6 +2149,7 @@
   function wire() {
     $$(".mode-tabs button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
     window.addEventListener("hashchange", viewFromHash);
+    initHost();
 
     const input = $("#answer-input");
     if (input) {

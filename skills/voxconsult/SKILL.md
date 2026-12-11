@@ -36,6 +36,8 @@ The web session ships both sides as separate screens. In the skill, the role dec
 | **Requester** — 자문 보내기 · 취합 | request file (`.hwp`/`.hwpx`/`.docx`/`.pdf`/text) | review the briefing and questions the responder will receive, adjust them, issue an invite link with a 6-digit PIN, collect replies | **회신서 (original form) + 인터뷰 정리본** per responder; `panel_compare.md` when several |
 | **Responder** — 자문 답하기 · 회신 | invite link/PIN, or the request file directly | STEP 0 background briefing (listen / ask more), then the interview | the request's **original form** filled in, reviewed, downloadable |
 
+**On-screen interviewer** — the session stage gives the AI interviewer a face: three selectable SVG characters (서진 차분한 진행자 · 하은 명쾌한 분석가 · 도윤 친근한 대담자), each with a Web Speech voice preset (voice match, pitch, rate) that the responder can override and preview inside the studio. The greeting, each question, the follow-up and the pushback appear as the character's `“ … ”` speech bubble, and the figure moves through `idle` (breathing, blinking), `speaking` (mouth, voice wave), `listening` (nod) and `thinking` (glance, dots). Preferences persist in `localStorage`; when `speechSynthesis` is unavailable the bubble typing, progress highlight and motions still run.
+
 The requester must be able to change the greeting and the question list before the link is sent; those edits are what the responder sees and what the reply letter answers. The responder's answers plus the per-question follow-ups and claims become `04_output/interview_summary.md`, which travels with the reply letter.
 
 ## Pipeline
@@ -47,7 +49,7 @@ Four stages. Each writes a file that the next stage reads; never carry the whole
 | 0. Intake | Identify role, request file(s), output form, deadline, fee, and who signs | `manifest.json` |
 | 1. Parse | 5 input types → one normalized schema | `01_parsed.json`, `01_parsed.md` |
 | 2. Research & scenario | Verify legal/reference basis; generate the opening briefing, Q + GUESS, pushback | `02_scenario.json` |
-| 3. Interview | Serve a no-login voice session — Step 0 briefing, then Q.01…Q.N; save answers | `03_session/`, `03_answers.json` |
+| 3. Interview | Serve a no-login voice session — Step 0 briefing, then Q.01…Q.N, spoken by the on-screen interviewer; save answers | `03_session/`, `03_answers.json` |
 | 4. Assemble | Tone conversion, form filling, bundle, panel comparison, interview summary | `04_output/` |
 
 Working directory for one consultation:

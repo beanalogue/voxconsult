@@ -522,6 +522,39 @@
         </aside>
 
         <div class="stage">
+          <!-- 인터뷰어 캐릭터 · 말풍선 · 목소리 (대사는 스크립트가 채운다) -->
+          <section class="host" id="host" data-char="seojin" data-state="idle" aria-label="AI 인터뷰어">
+            <div class="host-bar">
+              <p class="host-eyebrow"><span></span>INTERVIEWER</p>
+              <div class="host-picker" id="host-picker" role="group" aria-label="인터뷰어 캐릭터 선택"></div>
+            </div>
+
+            <blockquote class="host-bubble" id="host-bubble">
+              <p class="host-line is-empty" id="host-line" aria-hidden="true"></p>
+              <span class="host-flow" aria-hidden="true"><i id="host-flow-bar"></i></span>
+            </blockquote>
+            <p class="visually-hidden" id="host-live" aria-live="polite"></p>
+
+            <div class="host-stage">
+              <div class="host-figure" id="host-figure" aria-hidden="true"></div>
+              <div class="host-id">
+                <p class="host-name"><b id="host-name">서진</b><span class="host-role" id="host-role">차분한 진행자</span></p>
+                <p class="host-desc" id="host-desc"></p>
+                <div class="host-tools">
+                  <span class="host-state-chip" id="host-state-chip"><i></i><span id="host-state-label">대기</span></span>
+                  <button class="host-btn" type="button" id="btn-voice" aria-expanded="false" aria-controls="host-voice">목소리 · 속도</button>
+                  <button class="host-btn" type="button" id="btn-host-preview"><svg><use href="#i-volume"/></svg><span>미리듣기</span></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="host-voice" id="host-voice" hidden>
+              <label class="host-field"><span>음성</span><select id="host-voice-select"></select></label>
+              <label class="host-field"><span>속도</span><select id="host-rate-select"></select></label>
+              <p class="host-voice-note" id="host-voice-note"></p>
+            </div>
+          </section>
+
           <div class="stream" id="stream"></div>
 
           <!-- STEP 0 · AI 인터뷰어 배경·취지 브리핑 -->
@@ -810,7 +843,7 @@
     <div class="footer-brand">
       <span class="brand-mark brand-mark--sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-mic"/></svg></span>
       <span>voxconsult</span>
-      <span class="footer-ver">v0.2.0 · prototype</span>
+      <span class="footer-ver">v0.2.1 · prototype</span>
     </div>
     <p>서면자문을 인터뷰로. 모든 기관·인물·법령 인용은 데모용 예시입니다.</p>
     <div class="footer-links">
