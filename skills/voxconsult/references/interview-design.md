@@ -31,6 +31,7 @@ Step 0 carries four blocks and nothing else:
 
 Rules:
 
+- **A neutral form of address.** The expert is not always a professor: the same request goes to 학계, 의료, 법조, 산업 and 공공. Do not make "교수님" the default honorific. Use the title named in the request or the expert profile ("이하준 교수님", "김 변호사님", "박 실장님"); when none is given, say "자문위원님" or "선생님". Keep the same address in the greeting, the follow-ups and the closing — a session that shifts from 자문위원님 to 교수님 mid-way reads as a template.
 - **Everything traces back.** Every fact in the briefing comes from `meta`, `refs` or the parsed request. The briefing is a reading of the file, not an essay; no new claim is introduced here.
 - **The expert can interrupt.** `배경·자료 더 물어보기` answers follow-up questions from the same verified material, and says what it has read. If the question reaches past the material, say so and leave it `확인 필요` — do not improvise a citation.
 - **Q.01 waits.** The first question appears only after `네, 이해했습니다 · 첫 질문 시작`. A briefing that already shows the question behind it is not a briefing.

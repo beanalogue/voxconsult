@@ -1,7 +1,7 @@
 {
   "name": "voxconsult",
   "displayName": "voxconsult",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Turn a written consultation request (.hwp, .hwpx, .docx, .pdf, or pasted text) into a short, background-briefed voice interview, then assemble the expert's answers back into the requester's original form — reply letter, career summary, fee statement and signature block.",
   "author": {
     "name": "beanalogue",

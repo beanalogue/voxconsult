@@ -86,6 +86,7 @@ Read the request's claims against primary sources with `WebSearch` / `WebFetch`:
 Write `02_scenario.json`:
 
 - `meta`: requester, title, deadline, fee, attachments, expected minutes.
+- `briefing` 호칭: the expert's sector ranges across 학계·의료·법조·산업·공공, and only some of them are called 교수. Do not use a sector-bound title such as "교수님" as the default greeting. If the request or expert profile gives a title, use it (`"이하준 교수님"`, `"김 변호사님"`, `"박 실장님"`); if not, open with `"자문위원님"` or `"선생님"`. The same rule applies to every line the session says out loud — greeting, follow-ups and closing.
 - `briefing`: what the AI interviewer says **before Q.01** — `greet` (one line, sitting down), `why[]` (two short paragraphs: why this request now, the decision behind it, the deadline), `context[]` (2–3 points already verified, each `{kind, title, text}`), `agenda[]` (the three things the session settles, each `{field, hint}`), `timeNote`, `after` (the line that opens Q.01), `chips[]` (suggested follow-ups), `qa[]` (`{keys[], a}` answers for `배경·자료 더 물어보기`) and `fallback` (what to say when the question runs past the material). Every fact in it must come from `meta`/`refs`/the parsed request — see `references/interview-design.md` §2.
 - `questions[]`: 5–7 items, each with `field` (the form cell it fills), `short`, `brief` (2–3 sentences), `q`, `guess` (a falsifiable hypothesis), `intent`, `refs[]`, `claims[]` (what to extract), `followup` when the answer is likely thin, and `pushback` with a real reviewer persona.
 - `refs{}`: the drawer contents — statute article, guideline excerpt, precedent — each with a highlighted phrase and one line on why it matters.
@@ -136,7 +137,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/voxconsult/scripts/assemble.py" \
 5. **Tone matches the requester's world**: plain official Korean, no promotional or emotive filler, no English jargon the requester did not use.
 6. **Form untouched**: original fonts, table widths, page setup and field positions survive; print output checked for physical page count and odd/even page numbers.
 7. **Signature and identifiers**: only the expert's saved signature is placed; personal identifiers remain blank until the expert fills them.
-8. **Opening briefing grounded**: every line in Step 0 traces to `meta`, `refs` or the parsed request; `배경·자료 더 물어보기` answers from the same material and says `확인` when it runs out; Q.01 does not appear until the expert starts it.
+8. **Opening briefing grounded**: every line in Step 0 traces to `meta`, `refs` or the parsed request, and the greeting addresses the expert by the title the material gives or by a sector-neutral "자문위원님"/"선생님" — never a default "교수님"; `배경·자료 더 물어보기` answers from the same material and says `확인` when it runs out; Q.01 does not appear until the expert starts it.
 9. **Human final check**: the expert confirms the assembled document before it is sent. State this in the hand-off.
 
 ## Failure modes
