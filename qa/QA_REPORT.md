@@ -273,8 +273,8 @@
 
 ### 12.2 수정
 
-- `web/index.html` — 첫 화면 텍스트 55곳에 `data-i18n` / `data-i18n-html`(강조·`<br>` 포함 문장) / `data-i18n-aria`(지원 형식·다이어그램 설명) 부여. 아이콘(`<svg>`)이 든 버튼은 라벨을 `<span>`으로 감싸 `textContent` 교체가 아이콘을 지우지 않게 했다.
-- `web/i18n.js` — EN·JA 완역 60키(`start.*` 59 + `foot.line`) 추가. KO는 원문 유지(키가 없으면 원문으로 복원). KO `doc.title`도 추가해 EN/JA에서 KO로 돌아올 때 탭 제목이 영어로 남던 문제를 없앴다.
+- `web/index.html` — 첫 화면 텍스트 68곳에 `data-i18n` / `data-i18n-html`(강조·`<br>` 포함 문장) / `data-i18n-aria`(지원 형식·다이어그램 설명) 부여. 아이콘(`<svg>`)이 든 버튼은 라벨을 `<span>`으로 감싸 `textContent` 교체가 아이콘을 지우지 않게 했다.
+- `web/i18n.js` — EN·JA 완역 62키(`start.*` 61 + `foot.line`) 추가(UI 사전 238 → 300키). KO는 원문 유지(키가 없으면 원문으로 복원). KO `doc.title`도 추가해 EN/JA에서 KO로 돌아올 때 탭 제목이 영어로 남던 문제를 없앴다.
 - `web/styles.css` — 언어별 타이포그래피: EN 헤드라인 `clamp(30px,3vw,43px)`, JA `clamp(31px,3.86vw,50px)`로 한국어와 같은 2줄에 앉게 했고, 모바일(≤860px)은 별도 값. HOW IT WORKS 소제목 열을 EN·JA에서 `48px 128px 1fr`로 넓혀 `Intervi ew`처럼 단어 중간이 끊기던 문제를 고쳤다. JA 소제목은 33px 상한으로 줄여 `ません` 한 글자만 다음 줄로 떨어지던 현상을 없앴다.
 - 버전 `v0.2.3`, 에셋 캐시버스터 `?v=0.2.3.1`(`docs/`, `skills/voxconsult/assets/session/` 동기화).
 
@@ -292,7 +292,7 @@
 | 가로 스크롤 (1440·390) | 0 | 0 | 0 |
 | 콘솔 에러·실패 요청 | 0 | 0 | 0 |
 
-- 번역·키 전수 검사(`qa/lang_logic_check.py`): 번역 누락 0, EN/JA 패리티 100%, HTML 183키·JS 73키 전부 존재.
+- 번역·키 전수 검사(`qa/lang_logic_check.py`): 번역 누락 0, EN/JA 패리티 100%(각 300키), HTML 184키·JS 76키 전부 존재.
 - 재현: `python3 qa/landing_check.py` (로컬) · `python3 qa/landing_check.py --live` (라이브). 리포트 `qa/landing_report.json`.
 - 이 환경은 Playwright Chromium이 `libnspr4`/`libnss3` 부재로 실행되지 않아, Debian trixie `main`의 의존 라이브러리를 `/workspace/.chromelibs/root`에 풀어 `LD_LIBRARY_PATH`로 실행했다(저장소 밖 작업, 커밋 대상 아님).
 
