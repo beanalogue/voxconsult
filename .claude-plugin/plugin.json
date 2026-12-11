@@ -1,8 +1,8 @@
 {
   "name": "voxconsult",
   "displayName": "voxconsult",
-  "version": "0.1.1",
-  "description": "Turn a written consultation request (.hwp, .hwpx, .docx, .pdf, or pasted text) into a short, background-briefed voice interview, then assemble the expert's answers back into the requester's original form — reply letter, career summary, fee statement and signature block.",
+  "version": "0.2.0",
+  "description": "Two tracks for a written consultation: a requester uploads the request, reviews the AI briefing and questions the responder will get, sends a 6-digit invite, then receives the reply letter in the original form plus an interview summary (panel comparison when several). A responder enters by PIN or uploads the request, hears the background briefing, answers by voice, and leaves with the original form filled in.",
   "author": {
     "name": "beanalogue",
     "url": "https://github.com/beanalogue"

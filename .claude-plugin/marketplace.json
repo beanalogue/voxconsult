@@ -4,12 +4,12 @@
     "name": "beanalogue",
     "url": "https://github.com/beanalogue"
   },
-  "description": "voxconsult — 서면자문을 배경 브리핑이 있는 음성 인터뷰로 바꾸고, 답변을 원본 양식의 회신서로 조립하는 Claude Code 플러그인",
+  "description": "voxconsult — 의뢰자(자문 보내기·취합)와 응답자(자문 답하기·회신) 두 트랙으로 서면자문을 배경 브리핑이 있는 인터뷰로 바꾸고, 원본 양식 회신서와 인터뷰 정리본을 조립하는 Claude Code 플러그인",
   "plugins": [
     {
       "name": "voxconsult",
       "source": "./",
-      "description": "서면자문 요청서(HWP·HWPX·DOCX·PDF·텍스트)를 읽고 10분 음성 인터뷰를 만들었다가, 원본 양식에 맞춘 회신서·경력요약서·수당명세서까지 조립합니다.",
+      "description": "의뢰자는 요청서를 넣고 응답자가 받을 AI 브리핑·질문을 확인해 6자리 PIN으로 초대한 뒤 회신서·인터뷰 정리본을 받고, 응답자는 PIN이나 요청서로 들어와 10분 인터뷰 후 원본 양식 회신서를 완성합니다.",
       "author": {
         "name": "beanalogue",
         "url": "https://github.com/beanalogue"

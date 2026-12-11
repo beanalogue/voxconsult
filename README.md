@@ -2,7 +2,7 @@
 
 **서면자문을, 10분의 대면 인터뷰로.**
 
-> Written consultation, reimagined as a voice interview. `voxconsult` reads the request and its references, briefs the expert in two or three sentences, asks one question at a time with a tentative hypothesis attached, then assembles the answers back into the requester's own form — reply letter, career summary, fee statement and signature block.
+> Written consultation, reimagined as a voice interview — with the two sides kept apart. The requester uploads the request, reviews the briefing and questions the responder will hear, and sends a six-digit invite. The responder hears the background first, answers one question at a time, and gets the requester's own form back, filled in. The requester receives that reply letter together with an interview summary.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-2B4C7E.svg)](LICENSE)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-9A6B32.svg)](https://code.claude.com/docs/en/plugins)

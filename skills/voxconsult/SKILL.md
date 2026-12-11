@@ -1,6 +1,6 @@
 ---
 name: voxconsult
-description: Turn a written consultation request (.hwp, .hwpx, .docx, .pdf, or pasted text) into a short, background-briefed voice interview, then assemble the expert's answers back into the requester's original form — reply letter, career summary, fee statement and signature block. Use when handling a 서면자문 / written advisory request, filling a consultation reply form, collecting several experts' opinions into one comparison, or converting a stiff questionnaire into an interview.
+description: Run a written consultation as two independent tracks. A requester parses the request (.hwp, .hwpx, .docx, .pdf, or pasted text), reviews the AI background briefing and questions the responder will receive, sends a 6-digit invite, then collects the reply letter in the original form plus an interview summary and panels. A responder enters by invite PIN or by uploading the request, hears the briefing, answers by voice, and reviews the filled original form. Use when handling a 서면자문 / written advisory request, filling a consultation reply form, inviting experts, collecting several opinions into one comparison, or converting a stiff questionnaire into an interview.
 argument-hint: "[파일경로 또는 요청서 텍스트] [--role requester|responder] [--out 회신서.hwpx]"
 user-invocable: true
 allowed-tools: Read Write Edit Bash Glob Grep WebSearch WebFetch AskUserQuestion
