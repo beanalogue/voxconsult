@@ -264,3 +264,40 @@
 - 이 실행 환경의 원격 브라우저 뷰포트가 **384×189**로 고정되어 있어(Chromium 로컬 실행은 `libnspr4` 부재로 불가) **1440px 데스크톱 전체 화면 스크린샷은 새로 만들지 못했다.** 가로 스크롤은 위 표처럼 384px 폭에서 실측했고, 1440px 레이아웃은 새 요소가 모두 `minmax(0,1fr)`·flex-wrap 기반이라 넘침 요인이 없으나 **실측은 아니다.**
 - 헤드리스/원격 브라우저에 한국어·일본어 음성이 설치되어 있지 않아 **실제 소리**는 확인하지 못했다. 검증한 것은 발화 요청의 `lang`(en-US/ja-JP/ko-KR)과 캐릭터 피치·속도 유지 여부다.
 - 라이브 KO 화면에서 `샘플 자문` 4종(공공정책·학술연구·산업규제·붙여넣은 요청문)의 EN/JA 번역은 데이터·렌더 경로로 검증했고, 개별 프리셋을 라이브에서 클릭해 확인하지는 않았다.
+
+## 12. 첫 화면(랜딩) 전면 다국어화 (v0.2.3)
+
+### 12.1 원인
+
+상단 `KO · EN · JA` 스위치는 `data-i18n` 속성이 붙은 노드만 바꾼다. 첫 화면(`#view-start`)의 히어로·모드 카드·HOW IT WORKS·패널 안내는 **`data-i18n`이 하나도 없어** 어떤 언어에서도 `index.html`의 한국어 원문이 그대로 남았다(히어로 헤드라인 "서면자문을, 10분의 인터뷰로." 포함). 번역 사전에도 `start.*` 키가 없었다.
+
+### 12.2 수정
+
+- `web/index.html` — 첫 화면 텍스트 55곳에 `data-i18n` / `data-i18n-html`(강조·`<br>` 포함 문장) / `data-i18n-aria`(지원 형식·다이어그램 설명) 부여. 아이콘(`<svg>`)이 든 버튼은 라벨을 `<span>`으로 감싸 `textContent` 교체가 아이콘을 지우지 않게 했다.
+- `web/i18n.js` — EN·JA 완역 60키(`start.*` 59 + `foot.line`) 추가. KO는 원문 유지(키가 없으면 원문으로 복원). KO `doc.title`도 추가해 EN/JA에서 KO로 돌아올 때 탭 제목이 영어로 남던 문제를 없앴다.
+- `web/styles.css` — 언어별 타이포그래피: EN 헤드라인 `clamp(30px,3vw,43px)`, JA `clamp(31px,3.86vw,50px)`로 한국어와 같은 2줄에 앉게 했고, 모바일(≤860px)은 별도 값. HOW IT WORKS 소제목 열을 EN·JA에서 `48px 128px 1fr`로 넓혀 `Intervi ew`처럼 단어 중간이 끊기던 문제를 고쳤다. JA 소제목은 33px 상한으로 줄여 `ません` 한 글자만 다음 줄로 떨어지던 현상을 없앴다.
+- 버전 `v0.2.3`, 에셋 캐시버스터 `?v=0.2.3.1`(`docs/`, `skills/voxconsult/assets/session/` 동기화).
+
+### 12.3 실측 결과 (로컬 HTTP 없이 `file://` + Playwright Chromium 1440×900 / 390×844)
+
+| 항목 | KO | EN | JA |
+|---|---|---|---|
+| 헤드라인 | 서면자문을, / 10분의 인터뷰로. | A written consultation, / in a ten-minute interview. | 書面諮問を、 / 10分のインタビューへ。 |
+| 모드 카드 1 | 자문 보내기 · 취합 | Send · collect | 諮問を送る・集約 |
+| 모드 카드 2 | 자문 답하기 · 회신 | Answer · reply | 諮問に答える・返信 |
+| HOW IT WORKS | 묻는 사람도, 답하는 사람도 / 빈칸을 보지 않습니다 | Neither the asker nor the answerer / ever faces a blank | 尋ねる人も、答える人も、/ 空欄を見ることはありません |
+| 패널 안내 | 한 기관이 5~10명에게 보낼 때 | When one institution asks five to ten people | 一つの機関が5〜10人に送るとき |
+| 랜딩에 남은 한국어 | (원문) | **0자** (이름 아바타 이·박·정·최 제외) | **0자** |
+| `<html lang>` / 활성 버튼 | ko / KO | en / EN | ja / JA |
+| 가로 스크롤 (1440·390) | 0 | 0 | 0 |
+| 콘솔 에러·실패 요청 | 0 | 0 | 0 |
+
+- 번역·키 전수 검사(`qa/lang_logic_check.py`): 번역 누락 0, EN/JA 패리티 100%, HTML 183키·JS 73키 전부 존재.
+- 재현: `python3 qa/landing_check.py` (로컬) · `python3 qa/landing_check.py --live` (라이브). 리포트 `qa/landing_report.json`.
+- 이 환경은 Playwright Chromium이 `libnspr4`/`libnss3` 부재로 실행되지 않아, Debian trixie `main`의 의존 라이브러리를 `/workspace/.chromelibs/root`에 풀어 `LD_LIBRARY_PATH`로 실행했다(저장소 밖 작업, 커밋 대상 아님).
+
+### 12.4 증거 파일
+
+- `qa/landing-ko-desktop.png` · `qa/landing-en-desktop.png` · `qa/landing-ja-desktop.png` (1440 전체 페이지)
+- `qa/landing-ko-mobile.png` · `qa/landing-en-mobile.png` · `qa/landing-ja-mobile.png` (390 전체 페이지)
+- `qa/landing_report.json` — 언어별 렌더 텍스트·남은 한글 수·가로 스크롤·콘솔 에러

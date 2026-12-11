@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<!-- v0.2.2 — 다국어 인터뷰(KO·EN·JA): STEP 0·질문·말풍선·TTS/STT 언어 전환, 요청서 원문 언어 회신서 -->
+<!-- v0.2.3 — 첫 화면(랜딩)까지 KO·EN·JA 완역: 히어로·모드 카드·HOW IT WORKS·패널 안내 · 다국어 인터뷰(TTS/STT) · 요청서 원문 언어 회신서 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>voxconsult — 서면자문을 10분의 인터뷰로</title>
 <meta name="description" content="의뢰자는 요청서를 넣고 응답자가 받을 AI 브리핑·질문을 확인해 초대하고, 응답자는 인터뷰어(서진·하은·도윤)의 배경 브리핑과 질문에 한국어·English·日本語로 말로 답해, 요청서 원문 언어 그대로의 회신서를 받습니다.">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=0.2.2.6">
+<link rel="stylesheet" href="styles.css?v=0.2.3.1">
 </head>
 <body>
 
@@ -68,44 +68,44 @@
 
       <div class="hero">
         <div class="hero-copy">
-          <p class="eyebrow"><span></span>WRITTEN CONSULTATION, TWO SIDES</p>
-          <h1>서면자문을,<br><em>10분의 인터뷰</em>로.</h1>
-          <p class="lede">요청서를 넣는 사람과 답하는 사람의 화면을 나눴습니다. 의뢰자는 응답자가 받을 AI 브리핑과 질문을 먼저 확인해 초대하고, 응답자는 배경 설명을 들은 뒤 말로 답합니다. 돌아오는 것은 원본 양식 그대로의 회신서입니다.</p>
-          <ul class="format-chips" aria-label="지원 형식">
+          <p class="eyebrow" data-i18n-html="start.eyebrow"><span></span>WRITTEN CONSULTATION, TWO SIDES</p>
+          <h1 data-i18n-html="start.h1">서면자문을,<br><em>10분의 인터뷰</em>로.</h1>
+          <p class="lede" data-i18n="start.lede">요청서를 넣는 사람과 답하는 사람의 화면을 나눴습니다. 의뢰자는 응답자가 받을 AI 브리핑과 질문을 먼저 확인해 초대하고, 응답자는 배경 설명을 들은 뒤 말로 답합니다. 돌아오는 것은 원본 양식 그대로의 회신서입니다.</p>
+          <ul class="format-chips" aria-label="지원 형식" data-i18n-aria="start.formatsAria">
             <li>HWP</li><li>HWPX</li><li>DOCX</li><li>PDF</li><li>TEXT</li>
           </ul>
           <div class="hero-cta">
-            <a class="btn btn-primary" href="#/send">의뢰자로 시작 <svg><use href="#i-arrow"/></svg></a>
-            <a class="btn btn-ghost" href="#/reply">응답자로 시작 <svg><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-primary" href="#/send"><span data-i18n="start.ctaRequester">의뢰자로 시작</span> <svg><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-ghost" href="#/reply"><span data-i18n="start.ctaResponder">응답자로 시작</span> <svg><use href="#i-arrow"/></svg></a>
           </div>
-          <p class="hero-lang"><b>인터뷰 언어</b> 한국어 · English · 日本語 — 외국인 전문가도 자국어로 답하고, 회신서는 요청서 원문 언어로 조립됩니다</p>
+          <p class="hero-lang" data-i18n-html="start.heroLang"><b>인터뷰 언어</b> 한국어 · English · 日本語 — 외국인 전문가도 자국어로 답하고, 회신서는 요청서 원문 언어로 조립됩니다</p>
           <ul class="trust">
-            <li><svg><use href="#i-lock"/></svg>무로그인 PIN 초대</li>
-            <li><svg><use href="#i-check"/></svg>원본 양식 유지</li>
-            <li><svg><use href="#i-check"/></svg>전문가 최종 검수</li>
+            <li><svg><use href="#i-lock"/></svg><span data-i18n="start.trust1">무로그인 PIN 초대</span></li>
+            <li><svg><use href="#i-check"/></svg><span data-i18n="start.trust2">원본 양식 유지</span></li>
+            <li><svg><use href="#i-check"/></svg><span data-i18n="start.trust3">전문가 최종 검수</span></li>
           </ul>
         </div>
 
-        <figure class="mode-diagram" aria-label="의뢰자와 응답자의 관계">
+        <figure class="mode-diagram" aria-label="의뢰자와 응답자의 관계" data-i18n-aria="start.diagAria">
           <div class="diagram-col">
-            <p class="diagram-label"><span>의뢰자 모드</span>자문 보내기</p>
+            <p class="diagram-label" data-i18n-html="start.diagReqLabel"><span>의뢰자 모드</span>자문 보내기</p>
             <div class="diagram-card">
-              <span class="diagram-step"><b>01</b>요청서 넣기</span>
-              <span class="diagram-step"><b>02</b>브리핑·질문 확인</span>
-              <span class="diagram-step"><b>03</b>회신서·정리본 수신</span>
+              <span class="diagram-step" data-i18n-html="start.diagReq1"><b>01</b>요청서 넣기</span>
+              <span class="diagram-step" data-i18n-html="start.diagReq2"><b>02</b>브리핑·질문 확인</span>
+              <span class="diagram-step" data-i18n-html="start.diagReq3"><b>03</b>회신서·정리본 수신</span>
             </div>
           </div>
           <div class="diagram-link" aria-hidden="true">
             <svg><use href="#i-link"/></svg>
-            <span>초대 링크</span>
+            <span data-i18n="start.diagLink">초대 링크</span>
             <b>PIN 482913</b>
           </div>
           <div class="diagram-col">
-            <p class="diagram-label"><span>응답자 모드</span>자문 답하기</p>
+            <p class="diagram-label" data-i18n-html="start.diagResLabel"><span>응답자 모드</span>자문 답하기</p>
             <div class="diagram-card">
-              <span class="diagram-step"><b>01</b>PIN 입장·서류 넣기</span>
-              <span class="diagram-step"><b>02</b>배경 브리핑·인터뷰</span>
-              <span class="diagram-step"><b>03</b>원본 양식 회신서</span>
+              <span class="diagram-step" data-i18n-html="start.diagRes1"><b>01</b>PIN 입장·서류 넣기</span>
+              <span class="diagram-step" data-i18n-html="start.diagRes2"><b>02</b>배경 브리핑·인터뷰</span>
+              <span class="diagram-step" data-i18n-html="start.diagRes3"><b>03</b>원본 양식 회신서</span>
             </div>
           </div>
         </figure>
@@ -114,72 +114,72 @@
       <div class="mode-deck">
         <article class="mode-card" data-mode-card="requester">
           <header class="mode-card-head">
-            <p class="mode-tag">의뢰자 모드</p>
-            <h2>자문 보내기 · 취합</h2>
-            <p>요청서를 넣고, 응답자가 받을 인터뷰를 확인한 뒤 링크를 보냅니다. 답이 도착하면 회신서와 인터뷰 정리본을 받습니다.</p>
+            <p class="mode-tag" data-i18n="start.reqTag">의뢰자 모드</p>
+            <h2 data-i18n="start.reqH2">자문 보내기 · 취합</h2>
+            <p data-i18n="start.reqP">요청서를 넣고, 응답자가 받을 인터뷰를 확인한 뒤 링크를 보냅니다. 답이 도착하면 회신서와 인터뷰 정리본을 받습니다.</p>
           </header>
           <ol class="mode-steps">
             <li>
               <span class="ms-num">1</span>
-              <div><b>무엇을 넣는지</b><p>자문요청 서류 — .hwp · .hwpx · .docx · .pdf · 텍스트 붙여넣기</p></div>
+              <div><b data-i18n="start.stepAdd">무엇을 넣는지</b><p data-i18n="start.reqS1">자문요청 서류 — .hwp · .hwpx · .docx · .pdf · 텍스트 붙여넣기</p></div>
             </li>
             <li>
               <span class="ms-num">2</span>
-              <div><b>무엇을 하는지</b><p>응답자가 받을 <strong>AI 배경 브리핑과 인터뷰 질문을 미리 확인·조정</strong>하고, 6자리 PIN 초대 링크를 보냅니다</p></div>
+              <div><b data-i18n="start.stepDo">무엇을 하는지</b><p data-i18n-html="start.reqS2">응답자가 받을 <strong>AI 배경 브리핑과 인터뷰 질문을 미리 확인·조정</strong>하고, 6자리 PIN 초대 링크를 보냅니다</p></div>
             </li>
             <li>
               <span class="ms-num">3</span>
-              <div><b>무엇을 얻는지</b><p><strong>원본 양식 그대로의 회신서 + 인터뷰 정리본</strong>을 수신합니다. 여러 명이면 패널 취합까지</p></div>
+              <div><b data-i18n="start.stepGet">무엇을 얻는지</b><p data-i18n-html="start.reqS3"><strong>원본 양식 그대로의 회신서 + 인터뷰 정리본</strong>을 수신합니다. 여러 명이면 패널 취합까지</p></div>
             </li>
           </ol>
           <div class="mode-get">
-            <p class="mode-get-label">받는 결과물</p>
+            <p class="mode-get-label" data-i18n="start.getLabel">받는 결과물</p>
             <div class="mini-docs" aria-hidden="true">
               <div class="mini-doc">
-                <span class="mini-doc-mark">문</span>
-                <b>회신서</b>
-                <i>원본 양식 · 9칸 기입</i>
+                <span class="mini-doc-mark" data-i18n="start.docLetterMark">문</span>
+                <b data-i18n="start.docLetterB">회신서</b>
+                <i data-i18n="start.docLetterI">원본 양식 · 9칸 기입</i>
               </div>
               <div class="mini-doc">
-                <span class="mini-doc-mark mini-doc-mark--alt">정</span>
-                <b>인터뷰 정리본</b>
-                <i>6문항 · 11분</i>
+                <span class="mini-doc-mark mini-doc-mark--alt" data-i18n="start.docSummaryMark">정</span>
+                <b data-i18n="start.docSummaryB">인터뷰 정리본</b>
+                <i data-i18n="start.docSummaryI">6문항 · 11분</i>
               </div>
             </div>
-            <a class="btn btn-primary" href="#/send">의뢰자로 시작 <svg><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-primary" href="#/send"><span data-i18n="start.ctaRequester">의뢰자로 시작</span> <svg><use href="#i-arrow"/></svg></a>
           </div>
         </article>
 
         <article class="mode-card" data-mode-card="responder">
           <header class="mode-card-head">
-            <p class="mode-tag mode-tag--alt">응답자 모드</p>
-            <h2>자문 답하기 · 회신</h2>
-            <p>초대 코드로 들어오거나 받은 요청서를 직접 넣으면, 배경 브리핑을 먼저 듣고 인터뷰가 시작됩니다. 답은 원본 양식 회신서가 됩니다.</p>
+            <p class="mode-tag mode-tag--alt" data-i18n="start.resTag">응답자 모드</p>
+            <h2 data-i18n="start.resH2">자문 답하기 · 회신</h2>
+            <p data-i18n="start.resP">초대 코드로 들어오거나 받은 요청서를 직접 넣으면, 배경 브리핑을 먼저 듣고 인터뷰가 시작됩니다. 답은 원본 양식 회신서가 됩니다.</p>
           </header>
           <ol class="mode-steps">
             <li>
               <span class="ms-num">1</span>
-              <div><b>무엇을 넣는지</b><p>의뢰자가 보낸 <strong>초대 링크·6자리 PIN</strong>, 또는 받은 <strong>서면자문 요청 서류를 직접 업로드·붙여넣기</strong></p></div>
+              <div><b data-i18n="start.stepAdd">무엇을 넣는지</b><p data-i18n-html="start.resS1">의뢰자가 보낸 <strong>초대 링크·6자리 PIN</strong>, 또는 받은 <strong>서면자문 요청 서류를 직접 업로드·붙여넣기</strong></p></div>
             </li>
             <li>
               <span class="ms-num">2</span>
-              <div><b>무엇을 하는지</b><p><strong>STEP 0 배경 브리핑</strong> 확인(🔊 배경 설명 듣기 · 추가 질문) → 말이나 글로 약 10분 인터뷰</p></div>
+              <div><b data-i18n="start.stepDo">무엇을 하는지</b><p data-i18n-html="start.resS2"><strong>STEP 0 배경 브리핑</strong> 확인(🔊 배경 설명 듣기 · 추가 질문) → 말이나 글로 약 10분 인터뷰</p></div>
             </li>
             <li>
               <span class="ms-num">3</span>
-              <div><b>무엇을 얻는지</b><p>요청받은 <strong>원본 서면자문 양식 그대로</strong> 답변이 채워진 <strong>회신서</strong>를 완성·검수·내려받습니다</p></div>
+              <div><b data-i18n="start.stepGet">무엇을 얻는지</b><p data-i18n-html="start.resS3">요청받은 <strong>원본 서면자문 양식 그대로</strong> 답변이 채워진 <strong>회신서</strong>를 완성·검수·내려받습니다</p></div>
             </li>
           </ol>
           <div class="mode-get">
-            <p class="mode-get-label">받는 결과물</p>
+            <p class="mode-get-label" data-i18n="start.getLabel">받는 결과물</p>
             <div class="mini-docs" aria-hidden="true">
               <div class="mini-doc mini-doc--wide">
-                <span class="mini-doc-mark">회</span>
-                <b>원본 양식 회신서</b>
-                <i>표·서체 유지 · 3종 톤 · 서명 묶음</i>
+                <span class="mini-doc-mark" data-i18n="start.docReplyMark">회</span>
+                <b data-i18n="start.docReplyB">원본 양식 회신서</b>
+                <i data-i18n="start.docReplyI">표·서체 유지 · 3종 톤 · 서명 묶음</i>
               </div>
             </div>
-            <a class="btn btn-primary" href="#/reply">응답자로 시작 <svg><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-primary" href="#/reply"><span data-i18n="start.ctaResponder">응답자로 시작</span> <svg><use href="#i-arrow"/></svg></a>
           </div>
         </article>
       </div>
@@ -187,23 +187,23 @@
       <section class="flow">
         <div class="flow-head">
           <p class="eyebrow">HOW IT WORKS</p>
-          <h2>묻는 사람도, 답하는 사람도<br>빈칸을 보지 않습니다</h2>
+          <h2 data-i18n-html="start.flowH2">묻는 사람도, 답하는 사람도<br>빈칸을 보지 않습니다</h2>
         </div>
         <ol class="flow-list">
           <li>
             <span class="flow-num">01</span>
-            <h3>해부</h3>
-            <p>요청서·법령·선례를 읽고, 양식의 기입 칸을 기준으로 질문을 역산합니다. 의뢰자는 이 질문을 미리 보고 고칠 수 있습니다.</p>
+            <h3 data-i18n="start.flow1H">해부</h3>
+            <p data-i18n="start.flow1P">요청서·법령·선례를 읽고, 양식의 기입 칸을 기준으로 질문을 역산합니다. 의뢰자는 이 질문을 미리 보고 고칠 수 있습니다.</p>
           </li>
           <li>
             <span class="flow-num">02</span>
-            <h3>인터뷰</h3>
-            <p>배경 브리핑 → Q + AI 가설 → 음성 답변 → 꼬리질문. 응답자는 설문지를 읽지 않고, 6자리 PIN만으로 들어옵니다.</p>
+            <h3 data-i18n="start.flow2H">인터뷰</h3>
+            <p data-i18n="start.flow2P">배경 브리핑 → Q + AI 가설 → 음성 답변 → 꼬리질문. 응답자는 설문지를 읽지 않고, 6자리 PIN만으로 들어옵니다.</p>
           </li>
           <li>
             <span class="flow-num">03</span>
-            <h3>조립</h3>
-            <p>말한 내용을 공문체로 다듬어 원본 양식 칸에 넣습니다. 응답자는 검수해 내려받고, 의뢰자는 회신서와 정리본을 함께 받습니다.</p>
+            <h3 data-i18n="start.flow3H">조립</h3>
+            <p data-i18n="start.flow3P">말한 내용을 공문체로 다듬어 원본 양식 칸에 넣습니다. 응답자는 검수해 내려받고, 의뢰자는 회신서와 정리본을 함께 받습니다.</p>
           </li>
         </ol>
       </section>
@@ -211,19 +211,19 @@
       <section class="panel-teaser">
         <div class="teaser-copy">
           <p class="eyebrow">PANEL</p>
-          <h2>한 기관이 5~10명에게 보낼 때</h2>
-          <p>응답마다 다른 PIN 링크를 만들고, 결과는 공통 합의와 쟁점별 이견으로 자동 취합됩니다. 이견은 발언자 귀속 인용으로 남습니다.</p>
-          <a class="btn btn-ghost" href="#/panel">취합 미리보기 <svg><use href="#i-arrow"/></svg></a>
+          <h2 data-i18n="start.panelH2">한 기관이 5~10명에게 보낼 때</h2>
+          <p data-i18n="start.panelP">응답마다 다른 PIN 링크를 만들고, 결과는 공통 합의와 쟁점별 이견으로 자동 취합됩니다. 이견은 발언자 귀속 인용으로 남습니다.</p>
+          <a class="btn btn-ghost" href="#/panel"><span data-i18n="start.panelCta">취합 미리보기</span> <svg><use href="#i-arrow"/></svg></a>
         </div>
         <div class="teaser-card">
           <div class="teaser-row">
             <span class="avatar">이</span><span class="avatar">박</span><span class="avatar">정</span><span class="avatar">최</span>
-            <span class="teaser-count">4 / 5 응답</span>
+            <span class="teaser-count" data-i18n="start.panelCount">4 / 5 응답</span>
           </div>
           <div class="teaser-bars">
-            <div><span>참여 시점</span><i style="--w:100%"></i><b>합의</b></div>
-            <div><span>법적 성격</span><i style="--w:50%"></i><b class="dis">이견</b></div>
-            <div><span>재정 부담</span><i style="--w:75%"></i><b>합의</b></div>
+            <div><span data-i18n="start.bar1">참여 시점</span><i style="--w:100%"></i><b data-i18n="start.agree">합의</b></div>
+            <div><span data-i18n="start.bar2">법적 성격</span><i style="--w:50%"></i><b class="dis" data-i18n="start.dissent">이견</b></div>
+            <div><span data-i18n="start.bar3">재정 부담</span><i style="--w:75%"></i><b data-i18n="start.agree">합의</b></div>
           </div>
         </div>
       </section>
@@ -876,9 +876,9 @@
     <div class="footer-brand">
       <span class="brand-mark brand-mark--sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-mic"/></svg></span>
       <span>voxconsult</span>
-      <span class="footer-ver">v0.2.2 · prototype</span>
+      <span class="footer-ver">v0.2.3 · prototype</span>
     </div>
-    <p>서면자문을 인터뷰로. 모든 기관·인물·법령 인용은 데모용 예시입니다.</p>
+    <p data-i18n="foot.line">서면자문을 인터뷰로. 모든 기관·인물·법령 인용은 데모용 예시입니다.</p>
     <div class="footer-links">
       <a href="https://github.com/beanalogue/voxconsult" rel="noopener">GitHub</a>
       <span>MIT</span>
@@ -925,9 +925,9 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="i18n.js?v=0.2.2.6"></script>
-<script src="i18n-scen.js?v=0.2.2.6"></script>
-<script src="data.js?v=0.2.2.6"></script>
-<script src="app.js?v=0.2.2.6"></script>
+<script src="i18n.js?v=0.2.3.1"></script>
+<script src="i18n-scen.js?v=0.2.3.1"></script>
+<script src="data.js?v=0.2.3.1"></script>
+<script src="app.js?v=0.2.3.1"></script>
 </body>
 </html>

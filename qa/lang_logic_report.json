@@ -77,17 +77,17 @@
  },
  "missing": [],
  "uiCount": {
-  "en": 238,
-  "ja": 238
+  "en": 300,
+  "ja": 300
  },
  "ui": {
-  "en": 238,
-  "ja": 238,
+  "en": 300,
+  "ja": 300,
   "onlyEn": [],
   "onlyJa": []
  },
  "htmlKeys": {
-  "count": 121,
+  "count": 183,
   "missingEn": [],
   "missingJa": []
  },

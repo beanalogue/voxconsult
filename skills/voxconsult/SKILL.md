@@ -56,6 +56,8 @@ Rules:
 - **Assemble in the requester's language.** After an EN/JA interview, `doc.sections` are written in the request's original language from the expert's answers, and `interview_summary.md` keeps the expert's own words with an `EN`/`JA` tag per answer plus the question as the request set it. The reply letter's sentences must be traceable to that original text; never machine-translate a number, name or citation.
 - **Character tone survives the switch.** Pitch and rate belong to the character (서진 · 하은 · 도윤), the voice belongs to the language: match a voice whose `lang` starts with the selected code, keep the same pitch/rate, and fall back to the browser default rather than speaking Korean with English text.
 - **Requester edits win.** If the requester edits the greeting or a question before issuing the invite, that edited wording is used in every language; never overwrite it with the pre-translated variant.
+- **Requester edits win.** If the requester edits the greeting or a question before issuing the invite, that edited wording is used in every language; never overwrite it with the pre-translated variant.
+- **The first screen follows the language too.** The landing page (hero headline and lede, both mode cards with their three steps and output labels, HOW IT WORKS, the panel teaser, the footer) is translated for the same `ko` · `en` · `ja` switch — `index.html` marks those nodes with `data-i18n`/`data-i18n-html` on `start.*` and `foot.line` keys in `i18n.js`. The requester's workspace (send, received, panel) stays in the request's language. When you add a landing sentence, add both `en` and `ja` so the parity check (`qa/lang_logic_check.py`) passes.
 - **State the languages in the hand-off.** Tell the requester which language the expert was interviewed in and that the letter is in the request's language, so nobody signs a letter they think was written in the other language.
 
 ## Pipeline
@@ -177,7 +179,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/voxconsult/scripts/assemble.py" \
 9. **Human final check**: the expert confirms the assembled document before it is sent. State this in the hand-off.
 10. **Requester preview**: the greeting and every question shown to the requester before the invite match what the responder sees, and the edited wording reaches the assembled letter.
 11. **Two documents delivered**: the requester receives the reply letter in the original form and the interview summary; the responder receives the reply letter alone. Neither document contains a claim absent from the other.
-12. **Cross-lingual integrity**: in an EN/JA session no Korean sentence leaks into the briefing, question, bubble, drawer or TTS language; the TTS `lang` matches the selected language; the reply letter is in the request's original language with an original-text comparison, and the summary keeps the expert's own words with a language tag.
+12. **Cross-lingual integrity**: in an EN/JA session no Korean sentence leaks into the landing page, briefing, question, bubble, drawer or TTS language; the TTS `lang` matches the selected language; the reply letter is in the request's original language with an original-text comparison, and the summary keeps the expert's own words with a language tag.
 
 ## Failure modes
 
