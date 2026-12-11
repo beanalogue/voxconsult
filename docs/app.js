@@ -2607,6 +2607,7 @@
      the pre-rendered native audio. */
   function setHostVoiceLang(code) {
     const next = (LANGS[code] || MAJOR_BY[code]) ? code : langCode();
+    if (S.briefSpeaking) stopBriefing();
     S.hostVoiceLang = next;
     S.hostVoice = "";
     saveHostPrefs();
