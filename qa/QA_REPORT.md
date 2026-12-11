@@ -3,7 +3,7 @@
 - **일자**: 2026-12-11
 - **대상**: `web/` (개발 원본) = `docs/` (GitHub Pages 배포본)
 - **방법**: 로컬 HTTP 서버 + Playwright Chromium, 실제 클릭·입력으로 전 화면 통과
-- **재현**: `python3 qa/run_qa.py` (Chromium 라이브러리 경로가 필요한 환경은 `LD_LIBRARY_PATH` 지정)
+- **재현**: `python3 qa/two_track_check.py` (로컬) · `python3 qa/live_two_track_check.py` (라이브) — Chromium 라이브러리 경로가 필요한 환경은 `LD_LIBRARY_PATH` 지정. 2026-12-11 이전 기록은 그 시점의 `qa/run_qa.py`·`qa/run_opening_qa.py`로 재현한다.
 
 ## 1. 검수 항목과 결과
 
