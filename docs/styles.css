@@ -1796,3 +1796,188 @@ html[lang="en"] button, html[lang="en"] .host-line, html[lang="en"] .q-text {
   line-break: strict;
   overflow-wrap: anywhere;
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   v0.3 — text diet · one reading path per screen
+   Rule: one heading, one sentence, one action per block. Cards became
+   hairlines; the two tracks became a single comparison table.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── landing: tighter hero ─────────────────────────────────────── */
+.hero { padding: 58px 0 28px; gap: 52px; }
+.hero-copy .eyebrow { margin-bottom: 18px; }
+.lede { margin-top: 18px; max-width: 44ch; font-size: 16px; line-height: 1.75; }
+.format-chips { margin-top: 20px; gap: 6px; }
+.format-chips li { font-size: 9.5px; padding: 5px 8px; background: transparent; }
+.hero-cta { margin-top: 26px; }
+.hero-cta .btn { height: 48px; padding: 0 24px; font-size: 15px; }
+.hero-lang { margin-top: 16px; font-size: 12px; padding-left: 10px; max-width: 46ch; }
+.trust { margin-top: 22px; gap: 18px; }
+
+/* ── two tracks: one comparison table, not two brochures ───────── */
+.tracks { margin-top: 44px; }
+.tracks-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+  padding-bottom: 16px; border-bottom: 1px solid var(--ink);
+}
+.tracks-head h2 { margin-top: 10px; font-family: var(--serif); font-size: clamp(23px, 2.4vw, 30px); letter-spacing: -.03em; }
+.tracks-head > p { flex: 0 0 auto; font-size: 12.5px; color: var(--muted); padding-bottom: 3px; }
+.track-table { display: grid; }
+.track-row {
+  display: grid; grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1fr); gap: 28px;
+  align-items: baseline; padding: 15px 2px; border-bottom: 1px solid var(--line);
+  transition: background .15s ease;
+}
+.track-row:hover { background: rgba(255, 255, 255, .45); }
+.track-row--head { padding: 20px 2px 14px; }
+.track-row--cta { padding: 22px 2px 0; border-bottom: 0; }
+.track-row--cta:hover { background: none; }
+.track-row--cta .btn { width: 100%; height: 46px; }
+.track-th {
+  display: inline-flex; align-items: baseline; gap: 7px;
+  font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 700;
+}
+.track-th b { font-family: var(--serif); font-size: 11px; letter-spacing: 0; color: var(--bronze); }
+.track-col { display: grid; gap: 3px; }
+.track-col b { font-family: var(--serif); font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+.track-tag { font-size: 9.5px; letter-spacing: .14em; font-weight: 700; color: var(--navy); text-transform: uppercase; }
+.track-tag--alt { color: var(--bronze); }
+.track-row p { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+
+/* ── leaner sections ───────────────────────────────────────────── */
+.flow { margin: 76px 0 0; grid-template-columns: .86fr 1.14fr; gap: 48px; }
+.flow-head h2 { font-size: clamp(24px, 2.5vw, 32px); }
+.flow-list li { grid-template-columns: 40px 72px 1fr; padding: 18px 0; }
+.flow-list h3 { font-size: 18px; }
+.flow-list p { font-size: 13px; line-height: 1.65; max-width: 52ch; }
+.panel-teaser { margin: 68px 0 60px; padding: 40px 44px; }
+.teaser-copy p:not(.eyebrow) { font-size: 13px; line-height: 1.7; max-width: 40ch; }
+
+/* ── folds: background detail lives behind one summary line ────── */
+.fold { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.fold > summary {
+  display: inline-flex; align-items: center; gap: 7px; list-style: none; cursor: pointer;
+  font-size: 11.5px; color: var(--faint); letter-spacing: .02em;
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: "+"; font-size: 12px; color: var(--bronze); }
+.fold[open] > summary::before { content: "–"; }
+.fold[open] > summary { margin-bottom: 10px; }
+.fold:hover > summary { color: var(--ink-2); }
+.opening-block .fold { margin-top: 10px; border-top: 0; padding-top: 0; }
+.opening-block .fold[open] { margin-top: 12px; }
+.q-context { margin-top: 14px; }
+.q-context .q-brief { margin-top: 6px; }
+.q-context .q-intent { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.7; padding-left: 14px; }
+
+/* ── studio: bubble + action first, paper second ───────────────── */
+.host { margin-bottom: 16px; }
+.host-bubble { padding: 20px 24px 22px 26px; }
+.host-line { font-size: clamp(15.5px, 1.4vw, 17.5px); line-height: 1.72; }
+.host-stage { margin-top: 12px; }
+.host-engine {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px;
+  border: 1px dashed var(--line-2); font-size: 10px; letter-spacing: .02em; color: var(--muted);
+  white-space: nowrap;
+}
+.host-engine[data-engine="native"] { color: var(--bronze); border-color: #E3D1B4; background: var(--bronze-050); }
+.host-engine[data-engine="picked"] { color: var(--navy); border-color: #D8E1EF; background: var(--navy-050); }
+
+.opening-head { padding: 24px 28px 0; }
+.opening-title { font-size: clamp(19px, 1.9vw, 23px); }
+.opening-body { padding: 18px 28px 0; }
+.opening-block { margin-top: 20px; padding-top: 16px; }
+.opening-copy p { font-size: 13px; line-height: 1.8; }
+.opening-actions { margin-top: 20px; padding: 16px 28px 16px; }
+.opening-foot { padding: 0 28px 16px; }
+.question-card { padding: 26px 28px 22px; }
+.q-text { margin-top: 14px; }
+.answer { padding: 16px 18px 12px; }
+.answer textarea { min-height: 104px; }
+.aside-card { padding: 16px; }
+
+/* ── mobile thumb dock ─────────────────────────────────────────── */
+.dock { display: none; }
+@media (max-width: 860px) {
+  .dock {
+    position: fixed; left: 12px; right: 12px; z-index: 46;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    display: flex; gap: 8px; padding: 8px; border-radius: 16px;
+    background: rgba(20, 24, 36, .93);
+    box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .65);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .dock-btn {
+    flex: 1 1 0; min-width: 0; height: 46px; border-radius: 11px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    font-size: 13.5px; font-weight: 600; letter-spacing: -.01em;
+    transition: background .16s ease, color .16s ease, transform .12s ease;
+  }
+  .dock-btn:active { transform: scale(.98); }
+  .dock-btn svg { width: 16px; height: 16px; }
+  .dock-btn--primary { background: #FBF9F4; color: var(--ink); }
+  .dock-btn--ghost { border: 1px solid #3A4152; color: #EDEAE2; background: rgba(255,255,255,.03); }
+  .dock-btn--ghost.is-speaking { border-color: var(--bronze-2); color: #F3DFC0; }
+  .dock-btn.is-recording { background: var(--bronze); border-color: var(--bronze); color: #fff; }
+  #view-studio .studio { padding-bottom: 104px; }
+  .host-engine { display: none; }
+}
+
+/* ── mobile: the comparison keeps both columns ─────────────────── */
+@media (max-width: 720px) {
+  .tracks { margin-top: 34px; }
+  .tracks-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .track-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 14px; padding: 12px 2px; }
+  .track-th { grid-column: 1 / -1; font-size: 10px; }
+  .track-row--head { padding: 14px 2px 8px; }
+  .track-row--head .track-th { display: none; }
+  .track-col b { font-size: 16.5px; }
+  .track-row p { font-size: 12.5px; }
+  .track-row--cta { grid-template-columns: 1fr; gap: 8px; }
+  .track-row--cta .track-th { display: none; }
+  .hero { padding: 32px 0 26px; }
+  .lede { font-size: 15px; }
+  .flow { margin-top: 48px; grid-template-columns: 1fr; gap: 24px; }
+  .flow-head h2 { font-size: clamp(24px, 7vw, 30px); line-height: 1.45; }
+  .flow-list li { grid-template-columns: 30px minmax(0, 1fr); gap: 4px 10px; padding: 16px 0; }
+  .flow-list h3 { font-size: 16.5px; }
+  .flow-list p { grid-column: 2; font-size: 12.5px; }
+  .panel-teaser { grid-template-columns: 1fr; gap: 24px; }
+  .hero-lang { font-size: 11.5px; }
+  .panel-teaser { margin: 44px 0 40px; padding: 26px 20px; }
+}
+
+/* ── Chinese: line breaking and headline size ──────────────────── */
+html[lang="zh"] h1, html[lang="zh"] h2, html[lang="zh"] h3, html[lang="zh"] h4,
+html[lang="zh"] p, html[lang="zh"] li, html[lang="zh"] dt, html[lang="zh"] dd,
+html[lang="zh"] button, html[lang="zh"] .host-line, html[lang="zh"] .q-text {
+  word-break: normal; line-break: strict; overflow-wrap: anywhere; letter-spacing: 0;
+}
+@media (min-width: 861px) {
+  html[lang="zh"] .hero h1 { font-size: clamp(32px, 3.4vw, 48px); line-height: 1.3; letter-spacing: -.01em; }
+  html[lang="zh"] .flow-list li { grid-template-columns: 40px 84px 1fr; }
+}
+@media (max-width: 860px) {
+  html[lang="zh"] .hero h1 { font-size: clamp(28px, 8vw, 36px); }
+}
+
+/* v0.3.1 — mobile studio compaction so the question and the dock share one screen */
+@media (max-width: 720px) {
+  .session-id h2 { font-size: 18px; line-height: 1.4; }
+  .session-meta { font-size: 11px; }
+  .host-stage { grid-template-columns: 64px minmax(0, 1fr); gap: 10px; margin-top: 8px; }
+  .host-figure { width: 64px; height: 64px; }
+  .host-name b { font-size: 14px; }
+  .host-tools { margin-top: 6px; }
+  .coverage { margin-top: 14px; }
+  .coverage-note { display: none; }
+  .stream { margin-bottom: 12px; }
+  .toast { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* long control labels (EN "References", "Responder mode") must wrap, not push the page wide */
+@media (max-width: 720px) {
+  .session-actions { flex-wrap: wrap; row-gap: 6px; }
+  .session-actions .btn { flex: 1 1 auto; min-width: 0; padding: 0 10px; font-size: 12px; }
+  .session-actions .btn svg { flex: 0 0 auto; }
+}

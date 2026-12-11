@@ -91,7 +91,7 @@ JSON.stringify((function () {
       uiBubble: vox.t("studio.answerBubble", { n: "01" })
     };
   }
-  out.probes = { ko: probe("ko"), en: probe("en"), ja: probe("ja") };
+  out.probes = { ko: probe("ko"), en: probe("en"), ja: probe("ja"), zh: probe("zh") };
 
   var draft = JSON.parse(JSON.stringify(policy));
   draft.questions[0].q = "제가 직접 고친 질문입니다";
@@ -106,7 +106,7 @@ JSON.stringify((function () {
   var missing = [];
   var bases = { policy: D.presets.policy, research: D.presets.research, industry: D.presets.industry, generic: D.generic };
   Object.keys(SCEN).forEach(function (key) {
-    ["en", "ja"].forEach(function (lang) {
+    ["en", "ja", "zh"].forEach(function (lang) {
       var block = SCEN[key][lang], base = bases[key];
       if (!block) { missing.push(key + "." + lang); return; }
       if (!block.briefing || !block.briefing.greet || !block.briefing.why || !block.briefing.agenda) missing.push(key + "." + lang + ".briefing");
@@ -135,7 +135,7 @@ JSON.stringify((function () {
     });
   });
   out.missing = missing;
-  out.uiCount = { en: Object.keys(window.VOX_I18N.ui.en).length, ja: Object.keys(window.VOX_I18N.ui.ja).length };
+  out.uiCount = { en: Object.keys(window.VOX_I18N.ui.en).length, ja: Object.keys(window.VOX_I18N.ui.ja).length, zh: Object.keys(window.VOX_I18N.ui.zh || {}).length };
   return out;
 })())
 """
@@ -146,30 +146,33 @@ def main():
     ctx.set_memory_limit(256 * 1024 * 1024)
     ctx.set_max_stack_size(4 * 1024 * 1024)
     ctx.eval(PRELUDE)
-    for name in ["i18n.js", "i18n-scen.js", "data.js", "app.js"]:
+    for name in ["i18n.js", "i18n-scen.js", "i18n-zh.js", "i18n-scen-zh.js", "data.js", "app.js"]:
         ctx.eval((WEB / name).read_text(encoding="utf-8"))
     data = json.loads(ctx.eval(PROBE))
 
-    ui = json.loads(ctx.eval("JSON.stringify({en: Object.keys(window.VOX_I18N.ui.en), ja: Object.keys(window.VOX_I18N.ui.ja)})"))
+    ui = json.loads(ctx.eval("JSON.stringify({en: Object.keys(window.VOX_I18N.ui.en), ja: Object.keys(window.VOX_I18N.ui.ja), zh: Object.keys(window.VOX_I18N.ui.zh || {})})"))
     html = (WEB / "index.html").read_text(encoding="utf-8")
     app = (WEB / "app.js").read_text(encoding="utf-8")
     used = sorted(set(re.findall(r'data-i18n(?:-html|-ph|-aria)?="([^"]+)"', html)))
     js_keys = sorted(set(re.findall(r'tt\("([a-zA-Z0-9.]+)"', app)))
 
     data["ui"] = {
-        "en": len(ui["en"]), "ja": len(ui["ja"]),
+        "en": len(ui["en"]), "ja": len(ui["ja"]), "zh": len(ui["zh"]),
         "onlyEn": [k for k in ui["en"] if k not in ui["ja"]],
         "onlyJa": [k for k in ui["ja"] if k not in ui["en"]],
+        "missingZh": [k for k in ui["en"] if k not in ui["zh"]],
     }
     data["htmlKeys"] = {
         "count": len(used),
         "missingEn": [k for k in used if k not in ui["en"]],
         "missingJa": [k for k in used if k not in ui["ja"]],
+        "missingZh": [k for k in used if k not in ui["zh"]],
     }
     data["jsKeys"] = {
         "count": len(js_keys),
         "missingEn": [k for k in js_keys if k not in ui["en"]],
         "missingJa": [k for k in js_keys if k not in ui["ja"]],
+        "missingZh": [k for k in js_keys if k not in ui["zh"]],
     }
     # keys the script uses dynamically (character state, speed presets, assemble
     # steps) are referenced as plain strings, not through tt("...") — Korean needs
@@ -182,9 +185,9 @@ def main():
         json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(data, ensure_ascii=False, indent=1))
 
-    bad = data["missing"] or data["ui"]["onlyEn"] or data["ui"]["onlyJa"] \
-        or data["htmlKeys"]["missingEn"] or data["htmlKeys"]["missingJa"] \
-        or data["jsKeys"]["missingEn"] or data["jsKeys"]["missingJa"] \
+    bad = data["missing"] or data["ui"]["onlyEn"] or data["ui"]["onlyJa"] or data["ui"]["missingZh"] \
+        or data["htmlKeys"]["missingEn"] or data["htmlKeys"]["missingJa"] or data["htmlKeys"]["missingZh"] \
+        or data["jsKeys"]["missingEn"] or data["jsKeys"]["missingJa"] or data["jsKeys"]["missingZh"] \
         or data["koDynamicKeys"]["missing"]
     return 1 if bad else 0
 

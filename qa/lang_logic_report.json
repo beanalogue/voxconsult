@@ -3,7 +3,8 @@
  "langs": [
   "ko",
   "en",
-  "ja"
+  "ja",
+  "zh"
  ],
  "probes": {
   "ko": {
@@ -68,6 +69,27 @@
    "uiStage": "STEP 0 · 背景説明",
    "uiVoice": "現在の声：X · ピッチ 0.95 · 速度 0.95×",
    "uiBubble": "Q01 回答"
+  },
+  "zh": {
+   "lang": "zh",
+   "sector": "公共政策",
+   "greet": "顾问您好。我是与您一起整理本次咨询的 AI 访谈者。在提问之前，先说明这份咨询为何被委托、我读了哪些材料。",
+   "why1": "韩国保健政策研究院正在审查《地区保健医疗计划编制指南》修订案。《地区保健法》第七条规定，市、道知事与市长、郡守、区长每四",
+   "agenda1": "参与的法律性质",
+   "chips": 4,
+   "qa": 7,
+   "q1field": "1. 咨询背景与核心争点",
+   "q1q": "您认为这次修订案中，意见分歧最大的地方是哪里？",
+   "q1guess": "法律性质（劝告还是义务）与参与时点会是核心争点",
+   "q1claims": 3,
+   "q1transcript": true,
+   "q3probe": true,
+   "ref1": "《地区保健法》第七条",
+   "ref4note": "“应努力”是柔性规定，也是实效性争议的依据。",
+   "parse1": "3 张表 · 12 个空栏 · 4 个脚注",
+   "uiStage": "STEP 0 · 背景说明",
+   "uiVoice": "当前声音：X · 音调 0.95 · 速度 0.95×",
+   "uiBubble": "第01题回答"
   }
  },
  "editGuard": {
@@ -77,24 +99,29 @@
  },
  "missing": [],
  "uiCount": {
-  "en": 300,
-  "ja": 300
+  "en": 325,
+  "ja": 325,
+  "zh": 325
  },
  "ui": {
-  "en": 300,
-  "ja": 300,
+  "en": 325,
+  "ja": 325,
+  "zh": 325,
   "onlyEn": [],
-  "onlyJa": []
+  "onlyJa": [],
+  "missingZh": []
  },
  "htmlKeys": {
-  "count": 184,
+  "count": 177,
   "missingEn": [],
-  "missingJa": []
+  "missingJa": [],
+  "missingZh": []
  },
  "jsKeys": {
-  "count": 76,
+  "count": 85,
   "missingEn": [],
-  "missingJa": []
+  "missingJa": [],
+  "missingZh": []
  },
  "koDynamicKeys": {
   "missing": []

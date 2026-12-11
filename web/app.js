@@ -6,6 +6,12 @@
   const DATA = window.VOX_DATA || {};
   const I18N = window.VOX_I18N || { ui: {}, hosts: {} };
   const SCEN = window.VOX_I18N_SCEN || {};
+  /* Pre-rendered interviewer audio (edge-tts): audio/manifest.js. Each entry is
+     keyed by interview language + a hash of the exact sentence, so the demo's
+     authored lines are read by a native voice even on devices that ship no
+     en-US / ja-JP / zh-CN system voice. Anything not in the manifest still goes
+     through speechSynthesis. */
+  const VOICE = window.VOX_VOICE || { entries: {} };
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
@@ -13,9 +19,10 @@
      `ja` are overlaid from the scenario's i18n block (or the demo translations).
      speech: BCP-47 tag for speechSynthesis / SpeechRecognition. */
   const LANGS = {
-    ko: { code: "ko", speech: "ko-KR", label: "한국어", name: { ko: "한국어", en: "Korean", ja: "韓国語" } },
-    en: { code: "en", speech: "en-US", label: "English", name: { ko: "영어", en: "English", ja: "英語" } },
-    ja: { code: "ja", speech: "ja-JP", label: "日本語", name: { ko: "일본어", en: "Japanese", ja: "日本語" } }
+    ko: { code: "ko", speech: "ko-KR", label: "한국어", name: { ko: "한국어", en: "Korean", ja: "韓国語", zh: "韩语" } },
+    en: { code: "en", speech: "en-US", label: "English", name: { ko: "영어", en: "English", ja: "英語", zh: "英语" } },
+    ja: { code: "ja", speech: "ja-JP", label: "日本語", name: { ko: "일본어", en: "Japanese", ja: "日本語", zh: "日语" } },
+    zh: { code: "zh", speech: "zh-CN", label: "中文", name: { ko: "중국어", en: "Chinese", ja: "中国語", zh: "中文" } }
   };
   const LANG_KEY = "voxconsult.lang.v1";
 
@@ -159,6 +166,15 @@
     S.lang = lang;
     saveLang();
     hostStop();
+    // a voice picked for the previous language would read the new language with
+    // the wrong pronunciation — go back to the native voice when it no longer fits
+    if (S.hostVoice) {
+      const v = hostVoiceList().find(x => x.voiceURI === S.hostVoice);
+      if (!v || langPrefix(v.lang) !== langPrefix(langMeta().speech)) {
+        S.hostVoice = "";
+        saveHostPrefs();
+      }
+    }
     refreshView();
     applyI18n(document);
     if (S.session) renderSession();
@@ -188,6 +204,7 @@
     tone: "official",
     bundle: false,
     recording: false,
+    recSecs: 0,
     recTimer: null,
     recClock: null,
     typeTimer: null,
@@ -207,6 +224,9 @@
     hostTimer: null,
     hostWatchdog: null,
     hostSpeaking: false,
+    audioEl: null,
+    lastEngine: "",
+    lastVoiceURI: "",
     bubbleText: ""
   };
 
@@ -321,6 +341,7 @@
       history.replaceState(null, "", "#/" + name);
     }
     if (!opts.noScroll) window.scrollTo({ top: 0, behavior: "auto" });
+    syncDock();
   }
 
   function viewFromHash() {
@@ -678,6 +699,41 @@
       rc.textContent = String(opening ? total : ((cur && cur.refs) || []).filter(id => s.refs && s.refs[id]).length);
     }
     if (opening) renderOpening();
+    syncDock();
+  }
+
+  /* Mobile thumb-zone dock: mirrors the card's primary actions so 듣기 / 말하기 /
+     다음 stay inside the thumb zone on a 390px screen without scrolling. */
+  function syncDock() {
+    const dock = $("#dock");
+    if (!dock) return;
+    const active = $(".view.is-active");
+    dock.hidden = !(active && active.id === "view-studio");
+    const opening = S.stage === "opening";
+    const q = current();
+    const answered = !!(q && S.answers[q.id]);
+    const listen = $("#dock-listen");
+    const begin = $("#dock-begin");
+    const mic = $("#dock-mic");
+    const submit = $("#dock-submit");
+    if (listen) {
+      listen.hidden = !opening;
+      const lbl = $("#dock-listen-label");
+      if (lbl) lbl.textContent = tt(S.briefSpeaking ? "studio.listenStop" : "studio.listen");
+      listen.classList.toggle("is-speaking", !!S.briefSpeaking);
+    }
+    if (begin) begin.hidden = !opening;
+    if (mic) {
+      mic.hidden = opening;
+      const lbl = $("#dock-mic-label");
+      if (lbl) lbl.textContent = S.recording ? tt("studio.micListening", { s: String(S.recSecs || 0).padStart(2, "0") }) : tt("studio.mic");
+      mic.classList.toggle("is-recording", !!S.recording);
+    }
+    if (submit) {
+      submit.hidden = opening;
+      const sp = submit.querySelector("span");
+      if (sp) sp.textContent = answered ? tt("studio.next") : tt("studio.submit");
+    }
   }
 
   function renderOpening() {
@@ -722,6 +778,7 @@
 
     set("#opening-count", tt("studio.openingCount", { n: s.questions.length, m: s.minutes || 10 }));
     set("#opening-time-note", b.timeNote || tt("studio.openingTimeNote", { n: s.questions.length, m: s.minutes || 10 }));
+    set("#context-fold-count", tt("studio.contextFold", { n: (b.context || []).length }));
 
     const chips = $("#ask-chips");
     if (chips) {
@@ -737,6 +794,7 @@
     if (ask) ask.hidden = !S.askOpen;
     const listenLabel = $("#listen-label");
     if (listenLabel) listenLabel.textContent = tt(S.briefSpeaking ? "studio.listenStop" : "studio.listen");
+    syncDock();
     const toggle = $("#btn-ask-toggle");
     if (toggle) toggle.setAttribute("aria-expanded", S.askOpen ? "true" : "false");
     renderAskThread();
@@ -846,6 +904,7 @@
     stopBriefing();
     S.stage = "interview";
     renderStage();
+    syncDock();
     renderRail();
     renderStream();
     renderQuestion();
@@ -987,6 +1046,7 @@
       if (line && S.bubbleText !== line) setHostLine(line, { typing: false });
       setHostState("idle");
     }
+    syncDock();
   }
 
   function renderClaims(a) {
@@ -1066,6 +1126,7 @@
     renderStream();
     renderQuestion();
     renderCoverage();
+    syncDock();
     window.setTimeout(() => {
       const box = $("#analysis");
       if (box) box.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1092,7 +1153,7 @@
 
     if (S.qi >= S.session.questions.length - 1) { finish(); return; }
     S.qi += 1;
-    renderRail(); renderStream(); renderQuestion(); renderCoverage();
+    renderRail(); renderStream(); renderQuestion(); renderCoverage(); syncDock();
     window.scrollTo({ top: 0, behavior: "smooth" });
     window.setTimeout(() => {
       const t = $("#q-text");
@@ -1848,23 +1909,80 @@
     try { return ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []) : []; } catch (e) { return []; }
   }
 
+  function langPrefix(tag) { return String(tag || "").toLowerCase().slice(0, 2); }
+
+  /* The voice actually used by speechSynthesis.
+     - a voice the responder picked in the dropdown always wins, whatever its
+       language (a Bahasa-Indonesia expert may deliberately choose that voice);
+     - otherwise only a voice of the interview language is accepted. Falling
+       back to the Korean system voice is what used to read English and
+       Japanese text with Korean pronunciation. */
   function resolveHostVoice() {
     const vs = hostVoiceList();
     if (!vs.length) return null;
-    const speech = langMeta().speech;
-    const prefix = speech.slice(0, 2).toLowerCase();
     if (S.hostVoice) {
       const saved = vs.find(v => v.voiceURI === S.hostVoice);
-      if (saved && String(saved.lang || "").toLowerCase().indexOf(prefix) === 0) return saved;
+      if (saved) return saved;
     }
-    const same = vs.filter(v => String(v.lang || "").toLowerCase().indexOf(prefix) === 0);
-    const pool = same.length ? same : vs;
+    const prefix = langPrefix(langMeta().speech);
+    const same = vs.filter(v => langPrefix(v.lang) === prefix);
+    if (!same.length) return null;
     const pref = hostChar().prefer || [];
     for (let i = 0; i < pref.length; i += 1) {
-      const hit = pool.find(v => String(v.name || "").toLowerCase().indexOf(pref[i]) >= 0);
+      const hit = same.find(v => String(v.name || "").toLowerCase().indexOf(pref[i]) >= 0);
       if (hit) return hit;
     }
-    return pool[Math.max(0, HOST_ORDER.indexOf(S.hostChar)) % pool.length];
+    return same[Math.max(0, HOST_ORDER.indexOf(S.hostChar)) % same.length];
+  }
+
+  function voiceCounts() {
+    const counts = { ko: 0, en: 0, ja: 0, zh: 0 };
+    hostVoiceList().forEach(v => {
+      const p = langPrefix(v.lang);
+      if (counts[p] != null) counts[p] += 1;
+    });
+    return counts;
+  }
+
+  /* speech recognition follows the chosen voice, so an expert can also answer
+     in that language, not only listen in it */
+  function recLang() {
+    const v = S.hostVoice ? hostVoiceList().find(x => x.voiceURI === S.hostVoice) : null;
+    return (v && v.lang) || langMeta().speech;
+  }
+
+  /* ── pre-rendered audio lookup ──────────────────────────────── */
+  function hash32(text) {
+    let h = 0x811C9DC5;
+    for (let i = 0; i < text.length; i += 1) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return ("0000000" + h.toString(16)).slice(-8);
+  }
+  function normSpeech(text) { return String(text == null ? "" : text).replace(/\s+/g, " ").trim(); }
+  function audioEntry(text) {
+    const entries = VOICE && VOICE.entries;
+    if (!entries) return null;
+    const e = entries[langCode() + "|" + hash32(normSpeech(text))];
+    return e && e.f ? e : null;
+  }
+  function hostAudioEl() {
+    if (!S.audioEl) {
+      const el = new window.Audio();
+      el.preload = "auto";
+      S.audioEl = el;
+    }
+    return S.audioEl;
+  }
+  function stopAudio() {
+    if (!S.audioEl) return;
+    try {
+      S.audioEl.pause();
+      S.audioEl.onended = null;
+      S.audioEl.onerror = null;
+      S.audioEl.removeAttribute("src");
+    } catch (e) { /* noop */ }
   }
 
   function hostRate() {
@@ -1955,6 +2073,7 @@
     clearTimeout(S.hostWatchdog);
     S.hostWatchdog = null;
     S.hostSpeaking = false;
+    stopAudio();
     if ("speechSynthesis" in window) {
       try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
     }
@@ -1966,7 +2085,7 @@
     if (!parts.length) return;
     hostStop();
     const token = S.hostToken;
-    const spoken = opts.tts !== false && ("speechSynthesis" in window) && typeof SpeechSynthesisUtterance !== "undefined";
+    const canSynth = opts.tts !== false && ("speechSynthesis" in window) && typeof SpeechSynthesisUtterance !== "undefined";
     const quiet = opts.bubble === false;
     setHostState(opts.state || "speaking");
     if (!quiet) setHostLine(parts[0], { typing: opts.typing !== false });
@@ -1989,10 +2108,6 @@
       idx += 1;
       if (idx > 1 && !quiet) setHostLine(text, { typing: true });
       const est = estimateSpeech(text);
-      if (!spoken) {
-        S.hostTimer = window.setTimeout(next, est);
-        return;
-      }
       let settled = false;
       const advance = (keepPace) => {
         if (settled) return;
@@ -2004,48 +2119,106 @@
         if (keepPace) { S.hostTimer = window.setTimeout(next, est); return; }
         next();
       };
-      try {
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = langMeta().speech;
-        // last requested speech language — read by the QA check and the voice panel
-        S.lastSpeech = u.lang;
-        const v = resolveHostVoice();
-        if (v) u.voice = v;
-        u.pitch = hostChar().pitch;
-        u.rate = hostRate();
-        let started = false;
-        u.onstart = () => { started = true; };
-        u.onend = () => advance(false);
-        u.onerror = e => {
-          const err = e && e.error ? String(e.error) : "";
-          advance(err !== "interrupted" && err !== "canceled");
-        };
-        S.hostSpeaking = true;
-        S.hostWatchdog = window.setTimeout(() => advance(true), speechWatchdog(text));
-        // 음성 엔진이 시작 신호조차 주지 않는 환경(보이스 없음)이면 말풍선 속도로 넘어간다
-        window.setTimeout(() => {
-          if (started || settled) return;
-          try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
+
+      const synth = () => {
+        if (!canSynth) { S.hostTimer = window.setTimeout(next, est); return; }
+        try {
+          const u = new SpeechSynthesisUtterance(text);
+          const v = resolveHostVoice();
+          // the engine reads a voice with the voice's own tag; setting u.lang to
+          // the page language instead is what made a picked voice do nothing
+          u.lang = (v && v.lang) || langMeta().speech;
+          if (v) u.voice = v;
+          S.lastSpeech = u.lang;
+          S.lastVoiceURI = v ? v.voiceURI : "";
+          S.lastEngine = "browser";
+          u.pitch = hostChar().pitch;
+          u.rate = hostRate();
+          let started = false;
+          u.onstart = () => { started = true; };
+          u.onend = () => advance(false);
+          u.onerror = e => {
+            const err = e && e.error ? String(e.error) : "";
+            advance(err !== "interrupted" && err !== "canceled");
+          };
+          S.hostSpeaking = true;
+          S.hostWatchdog = window.setTimeout(() => advance(true), speechWatchdog(text));
+          // 음성 엔진이 시작 신호조차 주지 않는 환경(보이스 없음)이면 말풍선 속도로 넘어간다
+          window.setTimeout(() => {
+            if (started || settled) return;
+            try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
+            advance(true);
+          }, 900);
+          window.speechSynthesis.speak(u);
+        } catch (e) {
           advance(true);
-        }, 900);
-        window.speechSynthesis.speak(u);
-      } catch (e) {
-        advance(true);
+        }
+      };
+
+      // 1) an authored line, read by the native voice baked into the app — used
+      //    unless the responder deliberately picked a system voice;
+      // 2) otherwise the browser voice, validated against the language.
+      const entry = (opts.tts === false || S.hostVoice) ? null : audioEntry(text);
+      if (entry) {
+        const el = hostAudioEl();
+        S.lastSpeech = "audio:" + entry.f;
+        S.lastEngine = "native";
+        S.hostSpeaking = true;
+        el.onended = () => advance(false);
+        el.onerror = () => synth();
+        el.src = entry.f;
+        const tone = 1 + (Number(hostChar().pitch) - 1) * 0.4;
+        try {
+          el.playbackRate = Math.max(0.6, Math.min(1.5, hostRate() * tone));
+          el.preservesPitch = false;
+        } catch (e) { /* older engines ignore it */ }
+        S.hostWatchdog = window.setTimeout(() => advance(false), (entry.d || est) + 2600);
+        const p = el.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => { clearTimeout(S.hostWatchdog); S.hostWatchdog = null; synth(); });
+        }
+        return;
       }
+      synth();
     };
     next();
   }
 
   function renderHostVoiceNote() {
     const note = $("#host-voice-note");
+    const counts = voiceCounts();
+    const hasSynth = ("speechSynthesis" in window) && typeof SpeechSynthesisUtterance !== "undefined";
+    // engine chip next to the character: which voice the responder is hearing
+    const chip = $("#host-engine");
+    if (chip) {
+      const explicit = S.hostVoice ? hostVoiceList().find(v => v.voiceURI === S.hostVoice) : null;
+      chip.textContent = explicit
+        ? tt("studio.enginePicked", { name: explicit.name })
+        : tt("studio.engineNative", { lang: langMeta().label });
+      chip.dataset.engine = explicit ? "picked" : "native";
+    }
     if (!note) return;
-    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+    if (!hasSynth) {
       note.textContent = tt("studio.voiceNone");
       return;
     }
-    const v = resolveHostVoice();
-    const name = v ? `${v.name} (${v.lang})` : tt("studio.voiceBrowser");
-    note.textContent = tt("studio.voiceNote", { name: name, pitch: hostChar().pitch, rate: hostRate().toFixed(2) });
+    const picked = S.hostVoice ? hostVoiceList().find(v => v.voiceURI === S.hostVoice) : null;
+    const total = counts.ko + counts.en + counts.ja + counts.zh;
+    const countsLine = tt("studio.voiceCounts", { ko: counts.ko, en: counts.en, ja: counts.ja, zh: counts.zh });
+    if (picked) {
+      note.textContent = tt("studio.voicePicked", { name: picked.name, lang: picked.lang }) + " · " + countsLine;
+      return;
+    }
+    const langCount = counts[langCode()] || 0;
+    if (!total) {
+      note.textContent = tt("studio.voiceZero") + " · " + countsLine;
+      return;
+    }
+    if (!langCount) {
+      note.textContent = tt("studio.voiceMissing", { lang: langMeta().label }) + " · " + countsLine;
+      return;
+    }
+    note.textContent = tt("studio.voiceNative", { lang: langMeta().label, n: langCount }) + " · " + countsLine;
   }
 
   function fillHostRateSelect() {
@@ -2055,13 +2228,26 @@
     rate.value = String(hostRate());
   }
 
+  /* Every system voice, grouped: the interview language first, every other
+     language below. Picking any of them is honoured at once (see
+     resolveHostVoice) — including Bahasa Indonesia, for an expert who answers
+     in a language the demo was not authored in. */
   function fillHostVoiceSelect() {
     const sel = $("#host-voice-select");
     if (!sel) return;
     const vs = hostVoiceList();
-    const opts = [`<option value="">${esc(tt("studio.voiceDefault"))}</option>`].concat(
-      vs.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} · ${esc(v.lang)}</option>`)
-    );
+    const prefix = langPrefix(langMeta().speech);
+    const byName = (a, b) => String(a.name || "").localeCompare(String(b.name || ""));
+    const same = vs.filter(v => langPrefix(v.lang) === prefix).sort(byName);
+    const other = vs.filter(v => langPrefix(v.lang) !== prefix).sort(byName);
+    const opt = v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} · ${esc(v.lang)}</option>`;
+    const opts = [`<option value="">${esc(tt("studio.voiceAuto", { lang: langMeta().label }))}</option>`];
+    if (same.length) {
+      opts.push(`<optgroup label="${esc(tt("studio.voiceThisLang", { lang: langMeta().label, n: same.length }))}">` + same.map(opt).join("") + "</optgroup>");
+    }
+    if (other.length) {
+      opts.push(`<optgroup label="${esc(tt("studio.voiceOtherLang", { n: other.length }))}">` + other.map(opt).join("") + "</optgroup>");
+    }
     sel.innerHTML = opts.join("");
     sel.value = (S.hostVoice && vs.some(v => v.voiceURI === S.hostVoice)) ? S.hostVoice : "";
     sel.disabled = vs.length === 0;
@@ -2185,7 +2371,7 @@
     setHostState("listening");
     setHostLine(tt("studio.askListeningLine"), { typing: true });
     const rec = new SR();
-    rec.lang = langMeta().speech;
+    rec.lang = recLang();
     S.lastRecLang = rec.lang;
     rec.interimResults = false;
     rec.maxAlternatives = 1;
@@ -2223,10 +2409,14 @@
     const input = $("#answer-input");
     if (input) input.value = "";
     let secs = 0;
-    label.textContent = "듣는 중… 0:00";
+    S.recSecs = 0;
+    label.textContent = tt("studio.micListening", { s: "00" });
+    syncDock();
     S.recClock = window.setInterval(() => {
       secs += 1;
-      label.textContent = `듣는 중… 0:${String(secs).padStart(2, "0")}`;
+      S.recSecs = secs;
+      label.textContent = tt("studio.micListening", { s: String(secs).padStart(2, "0") });
+      syncDock();
     }, 1000);
     S.recTimer = window.setTimeout(stopMic, 3600);
   }
@@ -2239,7 +2429,9 @@
     const btn = $("#btn-mic");
     const label = $("#mic-label");
     if (btn) { btn.classList.remove("is-recording"); btn.setAttribute("aria-pressed", "false"); }
-    if (label) label.textContent = "말로 답하기";
+    if (label) label.textContent = tt("studio.mic");
+    S.recSecs = 0;
+    syncDock();
     typeTranscript(current() ? current().transcript : "");
     setHostState("idle");
     setHostLine(tt("studio.transcribedLine"), { typing: true });
@@ -2514,6 +2706,19 @@
     const askMic = $("#btn-ask-mic");
     if (askMic) askMic.addEventListener("click", toggleAskMic);
 
+    /* the thumb-zone dock just presses the card's own controls */
+    const dockListen = $("#dock-listen");
+    if (dockListen) dockListen.addEventListener("click", () => { const b = $("#btn-listen"); if (b) b.click(); });
+    const dockBegin = $("#dock-begin");
+    if (dockBegin) dockBegin.addEventListener("click", beginInterview);
+    const dockMic = $("#dock-mic");
+    if (dockMic) dockMic.addEventListener("click", toggleMic);
+    const dockSubmit = $("#dock-submit");
+    if (dockSubmit) dockSubmit.addEventListener("click", () => {
+      const q = current();
+      if (q && S.answers[q.id]) advance(); else submit();
+    });
+
     $$("#tone-switch button").forEach(b => b.addEventListener("click", () => {
       S.tone = b.dataset.tone;
       renderOutput();
@@ -2629,7 +2834,12 @@
   window.__vox = {
     get lang() { return S.lang; },
     get lastSpeech() { return S.lastSpeech || null; },
+    get lastEngine() { return S.lastEngine || null; },
+    get lastVoice() { return S.lastVoiceURI || null; },
     get lastRecLang() { return S.lastRecLang || null; },
+    voiceCounts,
+    voices: () => hostVoiceList().map(v => ({ name: v.name, lang: v.lang, voiceURI: v.voiceURI })),
+    audioFor: text => audioEntry(text),
     languages: LANGS,
     setLang,
     localizedSession,

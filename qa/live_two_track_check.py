@@ -39,7 +39,7 @@ async def main():
         await shot(page, "live-two-desktop-01-start.png")
         report["desktop_start_font"] = await page.evaluate("() => getComputedStyle(document.querySelector('.hero h1')).fontFamily")
         report["desktop_start_overflow"] = await check_overflow(page)
-        await page.click('.mode-card[data-mode-card="requester"] .btn')
+        await page.click('.track-row--cta a[href="#/send"]')
         await page.wait_for_timeout(600)
         report["desktop_send_url"] = page.url
         await shot(page, "live-two-desktop-02-send.png")
@@ -188,7 +188,7 @@ async def main():
         await m.wait_for_timeout(900)
         mreport["start"] = await check_overflow(m)
         await shot(m, "live-two-mobile-01-start.png")
-        await m.click('.mode-card[data-mode-card="requester"] .btn')
+        await m.click('.track-row--cta a[href="#/send"]')
         await m.wait_for_timeout(500)
         mreport["send"] = await check_overflow(m)
         await shot(m, "live-two-mobile-02-send.png")

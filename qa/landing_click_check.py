@@ -51,9 +51,9 @@ async def main():
             d = {
                 "html_lang": await page.evaluate("() => document.documentElement.lang"),
                 "h1": await read(page, "#view-start .hero h1"),
-                "card1_h2": await read(page, '#view-start .mode-card[data-mode-card="requester"] h2'),
-                "card1_body": await read(page, '#view-start .mode-card[data-mode-card="requester"] .mode-steps'),
-                "card2_body": await read(page, '#view-start .mode-card[data-mode-card="responder"] .mode-steps'),
+                "card1_h2": await read(page, '#view-start .track-col--req h2'),
+                "card1_body": await read(page, '#view-start .track-col--req .track-table'),
+                "card2_body": await read(page, '#view-start .track-col--res .track-table'),
                 "flow_h2": await read(page, "#view-start .flow-head h2"),
                 "panel_h2": await read(page, "#view-start .panel-teaser .teaser-copy h2"),
                 "footer": await read(page, "footer p"),

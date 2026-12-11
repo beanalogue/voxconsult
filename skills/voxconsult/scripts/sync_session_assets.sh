@@ -1,10 +1,31 @@
 #!/usr/bin/env bash
-# Refresh the shipped session app (skills/voxconsult/assets/session) from the
-# development copy (web/). Run after changing anything under web/.
+# Refresh the shipped copies of the session app from the development copy (web/):
+#   docs/                              — the GitHub Pages build (audio included)
+#   skills/voxconsult/assets/session/  — the skill's reference app (code only;
+#                                        the pre-rendered audio stays on the Pages
+#                                        site, so a local copy falls back to the
+#                                        browser voice instead of shipping 14 MB)
+# Run after changing anything under web/.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 SRC="$ROOT/web"
+DOCS="$ROOT/docs"
 DEST="$ROOT/skills/voxconsult/assets/session"
-mkdir -p "$DEST"
-cp "$SRC"/index.html "$SRC"/styles.css "$SRC"/app.js "$SRC"/data.js "$SRC"/i18n.js "$SRC"/i18n-scen.js "$DEST"/
-echo "synced web/ → $DEST"
+
+CODE=(index.html styles.css app.js data.js i18n.js i18n-scen.js i18n-zh.js i18n-scen-zh.js)
+
+mkdir -p "$DOCS" "$DEST"
+for f in "${CODE[@]}"; do cp "$SRC/$f" "$DOCS/$f"; done
+rm -rf "$DOCS/audio"
+cp -r "$SRC/audio" "$DOCS/audio"
+
+for f in "${CODE[@]}"; do cp "$SRC/$f" "$DEST/$f"; done
+mkdir -p "$DEST/audio"
+cat > "$DEST/audio/manifest.js" <<'JS'
+/* The pre-rendered interviewer audio lives with the demo (docs/audio, 14 MB).
+   This copy carries an empty manifest so the session app falls back to the
+   browser voice and makes no missing-file requests. */
+window.VOX_VOICE = { entries: {} };
+JS
+
+echo "synced web/ → $DOCS (code + audio) and $DEST (code + empty manifest)"

@@ -5,14 +5,14 @@
 <!-- v0.2.3 — 첫 화면(랜딩)까지 KO·EN·JA 완역: 히어로·모드 카드·HOW IT WORKS·패널 안내 · 다국어 인터뷰(TTS/STT) · 요청서 원문 언어 회신서 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>voxconsult — 서면자문을 10분의 인터뷰로</title>
-<meta name="description" content="의뢰자는 요청서를 넣고 응답자가 받을 AI 브리핑·질문을 확인해 초대하고, 응답자는 인터뷰어(서진·하은·도윤)의 배경 브리핑과 질문에 한국어·English·日本語로 말로 답해, 요청서 원문 언어 그대로의 회신서를 받습니다.">
+<meta name="description" content="의뢰자는 요청서를 넣고 응답자가 받을 AI 브리핑·질문을 확인해 초대하고, 응답자는 인터뷰어(서진·하은·도윤)의 배경 브리핑과 질문에 한국어·English·日本語·中文으로 말로 답해, 요청서 원문 언어 그대로의 회신서를 받습니다.">
 <meta name="theme-color" content="#FAF9F6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141824'/%3E%3Crect x='27' y='16' width='10' height='22' rx='5' fill='%23FAF9F6'/%3E%3Cpath d='M21 34a11 11 0 0 0 22 0M32 45v7' stroke='%239A6B32' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=0.2.3.1">
+<link rel="stylesheet" href="styles.css?v=0.3.0">
 </head>
 <body>
 
@@ -48,6 +48,7 @@
     <button type="button" data-lang="ko" class="is-active" aria-pressed="true">KO</button>
     <button type="button" data-lang="en" aria-pressed="false">EN</button>
     <button type="button" data-lang="ja" aria-pressed="false">JA</button>
+    <button type="button" data-lang="zh" aria-pressed="false">ZH</button>
   </div>
   <p class="visually-hidden" id="lang-note"></p>
   <nav class="mode-tabs" aria-label="모드 선택" data-i18n-aria="top.modeNav">
@@ -70,7 +71,7 @@
         <div class="hero-copy">
           <p class="eyebrow" data-i18n-html="start.eyebrow"><span></span>WRITTEN CONSULTATION, TWO SIDES</p>
           <h1 data-i18n-html="start.h1">서면자문을,<br><em>10분의 인터뷰</em>로.</h1>
-          <p class="lede" data-i18n="start.lede">요청서를 넣는 사람과 답하는 사람의 화면을 나눴습니다. 의뢰자는 응답자가 받을 AI 브리핑과 질문을 먼저 확인해 초대하고, 응답자는 배경 설명을 들은 뒤 말로 답합니다. 돌아오는 것은 원본 양식 그대로의 회신서입니다.</p>
+          <p class="lede" data-i18n="start.lede">요청서를 넣으면 AI가 배경과 질문을 준비하고, 전문가는 말로 답합니다. 돌아오는 것은 원본 양식 그대로의 회신서입니다.</p>
           <ul class="format-chips" aria-label="지원 형식" data-i18n-aria="start.formatsAria">
             <li>HWP</li><li>HWPX</li><li>DOCX</li><li>PDF</li><li>TEXT</li>
           </ul>
@@ -78,7 +79,7 @@
             <a class="btn btn-primary" href="#/send"><span data-i18n="start.ctaRequester">의뢰자로 시작</span> <svg><use href="#i-arrow"/></svg></a>
             <a class="btn btn-ghost" href="#/reply"><span data-i18n="start.ctaResponder">응답자로 시작</span> <svg><use href="#i-arrow"/></svg></a>
           </div>
-          <p class="hero-lang" data-i18n-html="start.heroLang"><b>인터뷰 언어</b> 한국어 · English · 日本語 — 외국인 전문가도 자국어로 답하고, 회신서는 요청서 원문 언어로 조립됩니다</p>
+          <p class="hero-lang" data-i18n-html="start.heroLang"><b>인터뷰 언어</b> 한국어 · English · 日本語 · 中文</p>
           <ul class="trust">
             <li><svg><use href="#i-lock"/></svg><span data-i18n="start.trust1">무로그인 PIN 초대</span></li>
             <li><svg><use href="#i-check"/></svg><span data-i18n="start.trust2">원본 양식 유지</span></li>
@@ -111,78 +112,49 @@
         </figure>
       </div>
 
-      <div class="mode-deck">
-        <article class="mode-card" data-mode-card="requester">
-          <header class="mode-card-head">
-            <p class="mode-tag" data-i18n="start.reqTag">의뢰자 모드</p>
-            <h2 data-i18n="start.reqH2">자문 보내기 · 취합</h2>
-            <p data-i18n="start.reqP">요청서를 넣고, 응답자가 받을 인터뷰를 확인한 뒤 링크를 보냅니다. 답이 도착하면 회신서와 인터뷰 정리본을 받습니다.</p>
-          </header>
-          <ol class="mode-steps">
-            <li>
-              <span class="ms-num">1</span>
-              <div><b data-i18n="start.stepAdd">무엇을 넣는지</b><p data-i18n="start.reqS1">자문요청 서류 — .hwp · .hwpx · .docx · .pdf · 텍스트 붙여넣기</p></div>
-            </li>
-            <li>
-              <span class="ms-num">2</span>
-              <div><b data-i18n="start.stepDo">무엇을 하는지</b><p data-i18n-html="start.reqS2">응답자가 받을 <strong>AI 배경 브리핑과 인터뷰 질문을 미리 확인·조정</strong>하고, 6자리 PIN 초대 링크를 보냅니다</p></div>
-            </li>
-            <li>
-              <span class="ms-num">3</span>
-              <div><b data-i18n="start.stepGet">무엇을 얻는지</b><p data-i18n-html="start.reqS3"><strong>원본 양식 그대로의 회신서 + 인터뷰 정리본</strong>을 수신합니다. 여러 명이면 패널 취합까지</p></div>
-            </li>
-          </ol>
-          <div class="mode-get">
-            <p class="mode-get-label" data-i18n="start.getLabel">받는 결과물</p>
-            <div class="mini-docs" aria-hidden="true">
-              <div class="mini-doc">
-                <span class="mini-doc-mark" data-i18n="start.docLetterMark">문</span>
-                <b data-i18n="start.docLetterB">회신서</b>
-                <i data-i18n="start.docLetterI">원본 양식 · 9칸 기입</i>
-              </div>
-              <div class="mini-doc">
-                <span class="mini-doc-mark mini-doc-mark--alt" data-i18n="start.docSummaryMark">정</span>
-                <b data-i18n="start.docSummaryB">인터뷰 정리본</b>
-                <i data-i18n="start.docSummaryI">6문항 · 11분</i>
-              </div>
-            </div>
-            <a class="btn btn-primary" href="#/send"><span data-i18n="start.ctaRequester">의뢰자로 시작</span> <svg><use href="#i-arrow"/></svg></a>
+      <section class="tracks" aria-labelledby="tracks-title">
+        <header class="tracks-head">
+          <div>
+            <p class="eyebrow" data-i18n="start.tracksEyebrow">TWO TRACKS</p>
+            <h2 id="tracks-title" data-i18n="start.tracksH2">두 개의 트랙, 하나의 회신서</h2>
           </div>
-        </article>
+          <p data-i18n="start.tracksSub">필요한 쪽만 쓰셔도 됩니다.</p>
+        </header>
 
-        <article class="mode-card" data-mode-card="responder">
-          <header class="mode-card-head">
-            <p class="mode-tag mode-tag--alt" data-i18n="start.resTag">응답자 모드</p>
-            <h2 data-i18n="start.resH2">자문 답하기 · 회신</h2>
-            <p data-i18n="start.resP">초대 코드로 들어오거나 받은 요청서를 직접 넣으면, 배경 브리핑을 먼저 듣고 인터뷰가 시작됩니다. 답은 원본 양식 회신서가 됩니다.</p>
-          </header>
-          <ol class="mode-steps">
-            <li>
-              <span class="ms-num">1</span>
-              <div><b data-i18n="start.stepAdd">무엇을 넣는지</b><p data-i18n-html="start.resS1">의뢰자가 보낸 <strong>초대 링크·6자리 PIN</strong>, 또는 받은 <strong>서면자문 요청 서류를 직접 업로드·붙여넣기</strong></p></div>
-            </li>
-            <li>
-              <span class="ms-num">2</span>
-              <div><b data-i18n="start.stepDo">무엇을 하는지</b><p data-i18n-html="start.resS2"><strong>STEP 0 배경 브리핑</strong> 확인(🔊 배경 설명 듣기 · 추가 질문) → 말이나 글로 약 10분 인터뷰</p></div>
-            </li>
-            <li>
-              <span class="ms-num">3</span>
-              <div><b data-i18n="start.stepGet">무엇을 얻는지</b><p data-i18n-html="start.resS3">요청받은 <strong>원본 서면자문 양식 그대로</strong> 답변이 채워진 <strong>회신서</strong>를 완성·검수·내려받습니다</p></div>
-            </li>
-          </ol>
-          <div class="mode-get">
-            <p class="mode-get-label" data-i18n="start.getLabel">받는 결과물</p>
-            <div class="mini-docs" aria-hidden="true">
-              <div class="mini-doc mini-doc--wide">
-                <span class="mini-doc-mark" data-i18n="start.docReplyMark">회</span>
-                <b data-i18n="start.docReplyB">원본 양식 회신서</b>
-                <i data-i18n="start.docReplyI">표·서체 유지 · 3종 톤 · 서명 묶음</i>
-              </div>
+        <div class="track-table">
+          <div class="track-row track-row--head">
+            <span class="track-th" aria-hidden="true"></span>
+            <div class="track-col track-col--req">
+              <p class="track-tag" data-i18n="start.reqTag">의뢰자 모드</p>
+              <b data-i18n="start.reqH2">자문 보내기 · 취합</b>
             </div>
-            <a class="btn btn-primary" href="#/reply"><span data-i18n="start.ctaResponder">응답자로 시작</span> <svg><use href="#i-arrow"/></svg></a>
+            <div class="track-col track-col--res">
+              <p class="track-tag track-tag--alt" data-i18n="start.resTag">응답자 모드</p>
+              <b data-i18n="start.resH2">자문 답하기 · 회신</b>
+            </div>
           </div>
-        </article>
-      </div>
+          <div class="track-row">
+            <span class="track-th"><b>1</b><span data-i18n="start.rowIn">넣기</span></span>
+            <p data-i18n="start.tReq1">요청서 · 붙여넣기</p>
+            <p data-i18n="start.tRes1">초대 PIN · 요청서</p>
+          </div>
+          <div class="track-row">
+            <span class="track-th"><b>2</b><span data-i18n="start.rowDo">하기</span></span>
+            <p data-i18n="start.tReq2">브리핑·질문 확인 → PIN 링크</p>
+            <p data-i18n="start.tRes2">배경 브리핑 → 10분 인터뷰</p>
+          </div>
+          <div class="track-row">
+            <span class="track-th"><b>3</b><span data-i18n="start.rowGet">얻기</span></span>
+            <p data-i18n="start.tReq3">회신서 + 인터뷰 정리본</p>
+            <p data-i18n="start.tRes3">원본 양식 회신서</p>
+          </div>
+          <div class="track-row track-row--cta">
+            <span class="track-th" aria-hidden="true"></span>
+            <a class="btn btn-primary" href="#/send"><span data-i18n="start.ctaRequester">의뢰자로 시작</span> <svg><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-ghost" href="#/reply"><span data-i18n="start.ctaResponder">응답자로 시작</span> <svg><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </section>
 
       <section class="flow">
         <div class="flow-head">
@@ -326,6 +298,7 @@
               <button type="button" data-lang="ko" class="is-active" aria-pressed="true">KO</button>
               <button type="button" data-lang="en" aria-pressed="false">EN</button>
               <button type="button" data-lang="ja" aria-pressed="false">JA</button>
+              <button type="button" data-lang="zh" aria-pressed="false">ZH</button>
             </div>
             <span class="review-lang-note" id="review-lang-note"></span>
           </div>
@@ -562,6 +535,7 @@
                 <p class="host-desc" id="host-desc"></p>
                 <div class="host-tools">
                   <span class="host-state-chip" id="host-state-chip"><i></i><span id="host-state-label">대기</span></span>
+                  <span class="host-engine" id="host-engine" data-engine="native"></span>
                   <button class="host-btn" type="button" id="btn-voice" aria-expanded="false" aria-controls="host-voice" data-i18n="studio.voiceBtn">목소리 · 속도</button>
                   <button class="host-btn" type="button" id="btn-host-preview"><svg><use href="#i-volume"/></svg><span data-i18n="studio.preview">미리듣기</span></button>
                 </div>
@@ -642,15 +616,15 @@
                 <svg><use href="#i-volume"/></svg>
               </button>
             </div>
-            <p class="q-brief" id="q-brief"></p>
             <h3 class="q-text" id="q-text"></h3>
             <div class="q-guess" id="q-guess">
               <span class="guess-label"><svg><use href="#i-spark"/></svg><span data-i18n="studio.guess">AI 가설</span></span>
               <p id="guess-text"></p>
             </div>
-            <details class="q-why">
+            <details class="fold q-context" id="q-context-fold">
               <summary data-i18n="studio.qWhy">왜 이 질문인가</summary>
-              <p id="intent-text"></p>
+              <p class="q-brief" id="q-brief"></p>
+              <p class="q-intent" id="intent-text"></p>
             </details>
           </article>
 
@@ -696,6 +670,7 @@
           </div>
         </aside>
       </div>
+
     </div>
   </section>
 
@@ -871,12 +846,21 @@
 
 </main>
 
+      <!-- mobile thumb-zone controls: the same actions as the card, always in reach -->
+      <div class="dock" id="dock" aria-hidden="true">
+        <button class="dock-btn dock-btn--ghost" id="dock-listen" type="button"><svg><use href="#i-volume"/></svg><span id="dock-listen-label">배경 설명 듣기</span></button>
+        <button class="dock-btn dock-btn--primary" id="dock-begin" type="button"><span data-i18n="studio.beginShort">첫 질문 시작</span><svg><use href="#i-arrow"/></svg></button>
+        <button class="dock-btn dock-btn--ghost" id="dock-mic" type="button"><svg><use href="#i-mic"/></svg><span id="dock-mic-label">말로 답하기</span></button>
+        <button class="dock-btn dock-btn--primary" id="dock-submit" type="button"><span data-i18n="studio.submitShort">답변 제출</span></button>
+      </div>
+
+
 <footer class="footer">
   <div class="wrap footer-inner">
     <div class="footer-brand">
       <span class="brand-mark brand-mark--sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-mic"/></svg></span>
       <span>voxconsult</span>
-      <span class="footer-ver">v0.2.3 · prototype</span>
+      <span class="footer-ver">v0.3.0 · prototype</span>
     </div>
     <p data-i18n="foot.line">서면자문을 인터뷰로. 모든 기관·인물·법령 인용은 데모용 예시입니다.</p>
     <div class="footer-links">
@@ -925,9 +909,12 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="i18n.js?v=0.2.3.1"></script>
-<script src="i18n-scen.js?v=0.2.3.1"></script>
-<script src="data.js?v=0.2.3.1"></script>
-<script src="app.js?v=0.2.3.1"></script>
+<script src="i18n.js?v=0.3.0"></script>
+<script src="i18n-scen.js?v=0.3.0"></script>
+<script src="i18n-zh.js?v=0.3.0"></script>
+<script src="i18n-scen-zh.js?v=0.3.0"></script>
+<script src="data.js?v=0.3.0"></script>
+<script src="audio/manifest.js?v=0.3.0"></script>
+<script src="app.js?v=0.3.0"></script>
 </body>
 </html>
