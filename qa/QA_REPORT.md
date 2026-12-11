@@ -184,7 +184,7 @@
 
 ### 10.3 증거 파일
 
-- 라이브: `qa/live-char-desktop-01-opening.png`, `live-char-desktop-02-speaking.png`, `live-char-desktop-03-voice-panel.png`, `live-char-desktop-04-brief-speaking.png`, `live-char-desktop-05-question.png`, `live-char-desktop-06-listening.png`, `live-char-desktop-07-thinking.png`, `live-char-desktop-08-feedback.png`, `live-char-desktop-09-analysis.png`, `live-char-desktop-10-no-tts.png`, `live-char-desktop-11-voice-preset.png`, `live-char-desktop-figure-{seojin,haeun,doyun}.png`, `live-char-mobile-01-opening.png` ~ `live-char-mobile-03-question.png`
+- 라이브: `qa/live-char-desktop-01-opening.png`, `live-char-desktop-02-speaking.png`, `live-char-desktop-03-voice-panel.png`, `live-char-desktop-04-brief-speaking.png`, `live-char-desktop-05-question.png`, `live-char-desktop-06-listening.png`, `live-char-desktop-07-thinking.png`, `live-char-desktop-08-feedback.png`, `live-char-desktop-09-analysis.png`, `live-char-desktop-10-no-tts.png`, `live-char-desktop-11-voice-preset.png`, `live-char-desktop-figure-{seojin,haeun,doyun}.png`, `live-char-mobile-01-opening.png` ~ `live-char-mobile-03-question.png`, `live-char-12-edited-greeting.png`(의뢰자가 고친 인사말이 말풍선으로 전달)
 - 로컬 동일 세트: `qa/char-*.png` + `qa/character_report.json`
 - 재현 스크립트: `qa/character_check.py` (`--live`로 라이브)
 
