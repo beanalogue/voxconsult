@@ -2048,6 +2048,13 @@
     note.textContent = tt("studio.voiceNote", { name: name, pitch: hostChar().pitch, rate: hostRate().toFixed(2) });
   }
 
+  function fillHostRateSelect() {
+    const rate = $("#host-rate-select");
+    if (!rate) return;
+    rate.innerHTML = HOST_RATES.map(r => `<option value="${r.v}">${esc(tt(r.key))}</option>`).join("");
+    rate.value = String(hostRate());
+  }
+
   function fillHostVoiceSelect() {
     const sel = $("#host-voice-select");
     if (!sel) return;
@@ -2079,6 +2086,7 @@
     setHostText("#host-desc", c.desc);
     renderHostPicker();
     $$(".host-pick").forEach(b => b.setAttribute("aria-pressed", b.dataset.host === c.id ? "true" : "false"));
+    fillHostRateSelect();
     fillHostVoiceSelect();
     setHostState(S.hostState);
   }
@@ -2113,7 +2121,6 @@
 
     const rate = $("#host-rate-select");
     if (rate) {
-      rate.innerHTML = HOST_RATES.map(r => `<option value="${r.v}">${esc(tt(r.key))}</option>`).join("");
       rate.addEventListener("change", () => {
         S.hostRate = Number(rate.value);
         saveHostPrefs();
