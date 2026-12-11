@@ -26,7 +26,7 @@
       "role": "차분한 진행자",
       "pressed": "true",
       "state": "speaking",
-      "bubble": "안녕하십니까, 서진입",
+      "bubble": "안녕하십니까, 서진",
       "hair_d": "M34.8 54c0-16 11.4"
     }
   },
@@ -35,7 +35,7 @@
   "preview_state_label": "말하는 중",
   "preview_bubble": "안녕하십니까, 서진입니다. 오늘은 ",
   "preview_mouth": "1",
-  "preview_wave": "0.158323",
+  "preview_wave": "0.194436",
   "voice_panel_open": true,
   "voice_note": "지금 목소리: 브라우저 기본 음성 · 피치 1.12 · 속도 1.05×",
   "rate_options": 5,
@@ -54,7 +54,7 @@
   "submit_state": "thinking",
   "submit_bubble": "이 답변에서 잡힌 논",
   "feedback_state": "speaking",
-  "feedback_bubble": "쟁점을 법적 성격·참여 시점·역량 격차, 세 갈래로 잡았습니다.",
+  "feedback_bubble": "쟁점을 법적 성격·참여 시점·역량 격차, 세 갈래로 잡았습니",
   "q2_bubble": "참여를 ‘권고’로 둘 때와 ‘의무’로 둘",
   "desktop_overflow": {
     "sw": 1440,
