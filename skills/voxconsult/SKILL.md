@@ -73,6 +73,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/voxconsult/scripts/ingest.py" \
   --out 01_parsed.json
 ```
 
+> Installed manually at `~/.claude/skills/voxconsult`? `${CLAUDE_PLUGIN_ROOT}` is not set — use that directory instead: `python3 ~/.claude/skills/voxconsult/scripts/ingest.py`.
+
 The parser extracts text, tables, empty form cells, headings, deadlines and attachments from each format. `.hwp` (binary) needs `hwp5txt` (pyhwp) or a LibreOffice/Hangul conversion; when neither is available the parser stops with an explicit message instead of guessing — ask for a `.hwpx` or `.pdf` copy.
 
 Then normalize into `consultation_schema.json` (see `references/schema-and-parsers.md`). Fields you are unsure about go into `confirm_required[]` instead of being filled by assumption. Show `01_parsed.md` to the requester and confirm the field list before generating questions.
