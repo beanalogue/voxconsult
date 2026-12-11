@@ -408,9 +408,9 @@
 | 4 | — | 번역 캐시(`Map`, 문장 키)·3중 폴백(Google gtx → Google clients5 → MyMemory)·전부 실패 시 원문 + 토스트 |
 | 5 | — | 상단 KO·EN·JA·ZH 전환 시 음성 언어도 그 언어로 복귀 → 사전 번역 + 내장 MP3 유지 |
 
-### 14.2 음성 검수 — `python3 qa/voice_check.py` (로컬 HTTP + 실제 Chromium, 가짜 음성 9종: ko 2·en 2·ja 1·id 1·zh 1·**kok 1**·es 1)
+### 14.2 음성 검수 — `python3 qa/voice_check.py` (실제 Chromium, 가짜 음성 9종: ko 2·en 2·ja 1·id 1·zh 1·**kok 1**·es 1)
 
-**26/26 통과**, 콘솔 에러 0 · 페이지 에러 0 · 실패 요청 0, 가로 스크롤 0.
+**로컬 26/26 · 라이브(`--live`, https://beanalogue.github.io/voxconsult/) 26/26 통과**, 콘솔 에러 0 · 페이지 에러 0 · 실패 요청 0, 가로 스크롤 0. 라이브에서도 인도네시아어 선택 시 `engine=google` 실번역 응답을 받아 `Halo, ini Seojin. Hari ini saya akan mengajukan pertanyaan satu per satu kepada Anda, jadi silakan bertanya.`가 말풍선에 표시되고 `원문: 안녕하십니까, 서진입니다. …`가 아래에 남았다.
 
 | 항목 | 실측 결과 |
 |---|---|
@@ -445,6 +445,7 @@
 | `qa/voice-03-question-id.png` | 질문 카드: 인도네시아어 번역문이 앞서고 한국어 원문은 기록용으로 축소 |
 | `qa/voice-04-panel-mobile.png` | 390px · 패널 세로 배치 |
 | `qa/voice-05-spanish-mobile.png` | 390px · Español 번역 말풍선, 가로 스크롤 0 |
+| `qa/live-voice-id-desktop.png` | **라이브**(GitHub Pages)에서 Bahasa Indonesia 선택 · 실번역 말풍선 + 원문 병기 |
 
 ### 14.5 남은 한계
 
