@@ -95,3 +95,14 @@
 - **샘플 3종 + 붙여넣기**: 공공정책·학술/연구·산업/규제 각각 고유 브리핑과 후속 Q&A 은행, 자료가 없는 붙여넣기 요청은 그 사실을 먼저 밝히는 브리핑.
 - **검수**: `python3 qa/run_opening_qa.py` — 데스크톱 1440 / 모바일 390에서 ① 진입 시 Q.01·답변창 비노출 ② 칩·텍스트 질문 응답 ③ 시작 후 Q.01 전환 ④ 3종 프리셋 ⑤ 콘솔 에러 0 · 가로 스크롤 0px. **전 항목 통과, 콘솔 에러 0건.**
 - **라이브 재확인** (배포 후 실제 URL): 동일 항목 통과, 브리핑·후속 답변·Q.01 전환 확인. 증거: `qa/live-desktop-opening.png`, `qa/live-desktop-opening-ask.png`, `qa/live-desktop-q01.png`, `qa/live-desktop-opening-research.png`, `qa/live-desktop-opening-industry.png`, `qa/live-mobile-opening.png`, `qa/live-mobile-opening-ask.png`, `qa/live-mobile-q01.png`.
+
+## 8. 호칭·문구 범용성 전수 점검 (2026-12-11)
+
+사용자 피드백: "교수님이라고 하니까 좀 그렇다, 범용성이 떨어지잖아. 꼭 교수님만 자문을 받는 것도 아니잖아."
+
+- **문제 위치**: STEP 0 배경 브리핑의 첫 줄 `greet`가 세 샘플 모두 "교수님, 안녕하십니까"로 고정돼 있었다. 자문위원의 직군이 학계로 전제된 문구.
+- **수정**: `web/data.js` · `docs/data.js` · `skills/voxconsult/assets/session/data.js`의 3개 프리셋(공공정책·학술/연구·산업/규제) 인사를 **"자문위원님, 안녕하십니까"**로 교체. `sync_session_assets.sh`로 스킬 자산 동기화.
+- **규칙 명문화**: 자문위원의 직군(학계·의료·법조·산업·공공)이 다양하므로 '교수님' 등 특정 직군 호칭을 기본값으로 쓰지 않는다. 요청서·전문가 프로필에 지정된 호칭이 있으면 그것을, 없으면 '자문위원님' 또는 '선생님'을 쓴다. — `SKILL.md`(Stage 2 `briefing` · 품질 게이트 8), `references/interview-design.md` §2, `README.md`(인터뷰 설계 원칙)에 반영.
+- **전수 검색**: `교수님` 잔존 0건. 남은 "교수"는 샘플 인물의 직위(이하준 교수·경력요약서)와 예시 본문(학회지·한의약)으로, 예시 사례로서 유지.
+- **라이브 확인** (https://beanalogue.github.io/voxconsult/, 배포 커밋 `7d5d09c`): 세 프리셋 모두 STEP 0 인사가 "자문위원님, 안녕하십니까"로 표시됨. 증거: `qa/live-greeting-honorific.png`(공공정책), `qa/live-greeting-industry.png`(산업/규제).
+- **미실시**: 로컬 Playwright 재실행은 이 환경의 Chromium 라이브러리(`libnspr4.so`) 부재로 불가하여, 라이브 URL 실측으로 대체했다. `data.js` 문법은 esprima 파싱으로 확인.
