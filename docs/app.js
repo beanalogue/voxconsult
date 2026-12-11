@@ -13,15 +13,20 @@
      `ja` are overlaid from the scenario's i18n block (or the demo translations).
      speech: BCP-47 tag for speechSynthesis / SpeechRecognition. */
   const LANGS = {
-    ko: { code: "ko", speech: "ko-KR", label: "한국어", en: "Korean", ja: "韓国語" },
-    en: { code: "en", speech: "en-US", label: "English", en: "English", ja: "英語" },
-    ja: { code: "ja", speech: "ja-JP", label: "日本語", en: "Japanese", ja: "日本語" }
+    ko: { code: "ko", speech: "ko-KR", label: "한국어", name: { ko: "한국어", en: "Korean", ja: "韓国語" } },
+    en: { code: "en", speech: "en-US", label: "English", name: { ko: "영어", en: "English", ja: "英語" } },
+    ja: { code: "ja", speech: "ja-JP", label: "日本語", name: { ko: "일본어", en: "Japanese", ja: "日本語" } }
   };
   const LANG_KEY = "voxconsult.lang.v1";
 
   /* ── language helpers ────────────────────────────────────────── */
   function langCode() { return LANGS[S.lang] ? S.lang : "ko"; }
   function langMeta() { return LANGS[langCode()]; }
+  /* the name of language `code` in the language now on screen */
+  function langName(code) {
+    const m = LANGS[code] || LANGS.ko;
+    return (m.name && m.name[langCode()]) || m.label;
+  }
   function t(key, vars) {
     const dict = (I18N.ui && I18N.ui[langCode()]) || {};
     let out = dict[key];
@@ -974,6 +979,8 @@
     }
     const hint = $("#answer-hint");
     if (hint) hint.textContent = a ? tt("studio.answerHintSaved") : tt("studio.answerHint");
+    const micLabel = $("#mic-label");
+    if (micLabel && !S.recording) micLabel.textContent = tt("studio.mic");
 
     if (S.stage === "interview" && !S.hostSpeaking && S.hostState !== "listening" && S.hostState !== "thinking") {
       const line = a ? (a.reflect || "") : q.q;
@@ -1051,7 +1058,8 @@
       text: text,
       claims: (q.claims || []).slice(0, 4),
       reflect: q.reflect || "",
-      followup: ""
+      followup: "",
+      lang: langCode()
     };
     const qid = q.id;
     renderRail();
@@ -1194,20 +1202,25 @@
     const lang = langCode();
     if (lang === "ko" || !S.session) { strip.hidden = true; return; }
     strip.hidden = false;
-    const orig = LANGS.ko;
-    const cur = langMeta();
     const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+    const origName = langName("ko");
+    // the language the expert actually answered in (answers keep their own tag)
+    const answeredLangs = Object.keys(S.answers || {})
+      .map(id => S.answers[id] && S.answers[id].lang)
+      .filter(Boolean);
+    const shownLang = answeredLangs.length && answeredLangs.every(l => l === answeredLangs[0]) ? answeredLangs[0] : lang;
+    const shownName = langName(shownLang);
     set("#xl-title", tt("xl.title"));
     const badges = $("#xl-badges");
     if (badges) {
       badges.innerHTML = `
-        <span class="xl-badge xl-badge--reply">${esc(tt("xl.badgeReply", { lang: orig.en }))}</span>
-        <span class="xl-badge xl-badge--interview">${esc(tt("xl.badgeInterview", { lang: cur.label }))}</span>`;
+        <span class="xl-badge xl-badge--reply">${esc(tt("xl.badgeReply", { lang: origName }))}</span>
+        <span class="xl-badge xl-badge--interview">${esc(tt("xl.badgeInterview", { lang: shownName }))}</span>`;
     }
-    set("#xl-note", tt("xl.note", { lang: cur.label, orig: orig.en }));
+    set("#xl-note", tt("xl.note", { lang: shownName, orig: origName }));
     const toggle = $("#btn-xl-toggle");
     if (toggle) toggle.textContent = ($("#xl-body") && !$("#xl-body").hidden) ? tt("xl.close") : tt("xl.open");
-    set("#xl-compare-note", tt("xl.compareNote", { orig: orig.en, lang: cur.label }));
+    set("#xl-compare-note", tt("xl.compareNote", { orig: origName, lang: shownName }));
     const list = $("#xl-list");
     if (!list) return;
     const baseQs = (S.session.questions || []);
@@ -1216,14 +1229,16 @@
       const a = S.answers[bq.id];
       const lq = locQs[i] || bq;
       const qLocal = (lq.q && lq.q !== bq.q) ? lq.q : "";
+      const aLang = (a && a.lang) || lang;
       return `<li class="xl-item">
         <div class="xl-col xl-col--orig">
-          <p class="xl-label">${esc(tt("xl.qOriginal", { orig: orig.en }))}</p>
+          <p class="xl-label">${esc(tt("xl.qOriginal", { orig: origName }))}</p>
           <p class="xl-q">${esc(bq.q)}</p>
         </div>
         <div class="xl-col xl-col--loc">
-          <p class="xl-label">${esc(tt("xl.aOriginal", { lang: cur.label }))}</p>
-          ${qLocal ? `<p class="xl-q xl-q--soft">${esc(qLocal)}</p>` : ""}
+          ${qLocal ? `<p class="xl-label">${esc(tt("xl.qAsked", { lang: langName(lang) }))}</p>
+          <p class="xl-q xl-q--soft">${esc(qLocal)}</p>` : ""}
+          <p class="xl-label">${esc(tt("xl.aLabel", { lang: langName(aLang) }))}</p>
           ${a ? `<p class="xl-a">${esc(a.text || "")}</p>` : `<p class="xl-a is-empty">${esc(tt("xl.empty"))}</p>`}
         </div>
       </li>`;
@@ -1795,10 +1810,21 @@
     try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
   }
 
-  function hostChar() {
-    const base = HOSTS[S.hostChar] || HOSTS.seojin;
+  function hostCharFor(id) {
+    const base = HOSTS[id] || HOSTS.seojin;
     const ov = I18N.hosts && I18N.hosts[langCode()] && I18N.hosts[langCode()][base.id];
     return ov ? Object.assign({}, base, ov) : base;
+  }
+
+  function hostChar() { return hostCharFor(S.hostChar); }
+
+  function renderHostPicker() {
+    const picker = $("#host-picker");
+    if (!picker) return;
+    picker.innerHTML = HOST_ORDER.map(id => {
+      const c = hostCharFor(id);
+      return `<button class="host-pick" type="button" data-host="${c.id}" aria-pressed="${id === S.hostChar ? "true" : "false"}" title="${esc(c.name)} · ${esc(c.role)}"><b style="--mono-accent:${c.accent}">${esc(c.name.charAt(0))}</b><span>${esc(c.name)}</span></button>`;
+    }).join("");
   }
 
   function loadHostPrefs() {
@@ -2051,6 +2077,7 @@
     setHostText("#host-name", c.name);
     setHostText("#host-role", c.role);
     setHostText("#host-desc", c.desc);
+    renderHostPicker();
     $$(".host-pick").forEach(b => b.setAttribute("aria-pressed", b.dataset.host === c.id ? "true" : "false"));
     fillHostVoiceSelect();
     setHostState(S.hostState);
@@ -2078,10 +2105,6 @@
     loadHostPrefs();
     const picker = $("#host-picker");
     if (picker) {
-      picker.innerHTML = HOST_ORDER.map(id => {
-        const c = HOSTS[id];
-        return `<button class="host-pick" type="button" data-host="${c.id}" aria-pressed="false" title="${esc(c.name)} · ${esc(c.role)}"><b style="--mono-accent:${c.accent}">${esc(c.name.charAt(0))}</b><span>${esc(c.name)}</span></button>`;
-      }).join("");
       picker.addEventListener("click", e => {
         const btn = e.target.closest(".host-pick");
         if (btn) selectHost(btn.dataset.host);
