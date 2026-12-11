@@ -224,9 +224,6 @@ window.VOX_I18N = {
       "studio.contextFold": "{n} points I have read — open",
       "studio.beginShort": "Start the first question",
       "studio.submitShort": "Submit answer",
-      "studio.contextFold": "미리 읽은 맥락 {n}건 펼쳐 보기",
-      "studio.beginShort": "첫 질문 시작",
-      "studio.submitShort": "답변 제출",
       "foot.line": "A written consultation, as an interview. Every institution, person and citation is sample data.",
 
       "reply.eyebrow": "RESPONDER · ANSWER · REPLY",
