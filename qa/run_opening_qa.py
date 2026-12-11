@@ -77,6 +77,7 @@ def main():
         page.locator("#btn-ask-send").click()
         page.wait_for_timeout(900)
         print("thread items:", page.locator(".ask-q").count())
+        print("deadline answer:", page.locator(".ask-a").last.inner_text()[:70].replace("\n", " "))
 
         # begin the interview
         page.locator("#btn-begin").click()
