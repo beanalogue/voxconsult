@@ -2177,7 +2177,10 @@
     const tl = translateTarget(code || voiceLangCode());
     if (!src || !tl || langPrefix(tl) === langPrefix(sl)) return Promise.resolve({ text: src, engine: "none", tl });
     const key = sl + ">" + tl + "|" + src;
-    if (TR_CACHE.has(key)) return Promise.resolve({ text: TR_CACHE.get(key), engine: "cache", tl });
+    if (TR_CACHE.has(key)) {
+      S.lastTranslate = { sl, tl, engine: "cache", ok: true };
+      return Promise.resolve({ text: TR_CACHE.get(key), engine: "cache", tl });
+    }
     const tries = [trGoogle, trChromeClient, trMyMemory];
     let chain = Promise.resolve(null);
     tries.forEach(fn => {
