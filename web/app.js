@@ -790,8 +790,9 @@
     if (listen) {
       listen.hidden = !opening;
       const lbl = $("#dock-listen-label");
-      if (lbl) lbl.textContent = tt(S.briefSpeaking ? "studio.listenStop" : "studio.listen");
+      if (lbl) lbl.textContent = listenLabelText();
       listen.classList.toggle("is-speaking", !!S.briefSpeaking);
+      listen.classList.toggle("is-loading", trPrepBusy() && !S.briefSpeaking);
     }
     if (begin) begin.hidden = !opening;
     if (mic) {
@@ -864,7 +865,7 @@
     const ask = $("#opening-ask");
     if (ask) ask.hidden = !S.askOpen;
     const listenLabel = $("#listen-label");
-    if (listenLabel) listenLabel.textContent = tt(S.briefSpeaking ? "studio.listenStop" : "studio.listen");
+    if (listenLabel) listenLabel.textContent = listenLabelText();
     syncDock();
     const toggle = $("#btn-ask-toggle");
     if (toggle) toggle.setAttribute("aria-expanded", S.askOpen ? "true" : "false");
@@ -966,8 +967,8 @@
     setHostState("idle");
     const btn = $("#btn-listen");
     const label = $("#listen-label");
-    if (btn) btn.classList.remove("is-speaking");
-    if (label) label.textContent = tt("studio.listen");
+    if (btn) { btn.classList.remove("is-speaking"); btn.classList.toggle("is-loading", trPrepBusy()); }
+    if (label) label.textContent = listenLabelText();
   }
 
   function beginInterview() {
@@ -2116,6 +2117,7 @@
      no answers, no name, no PIN. If every endpoint fails, the caller keeps the
      original text and tells the responder. */
   const TR_CACHE = new Map();
+  const TR_INFLIGHT = new Map();
   const TR_LIMIT = 600;
 
   function fetchJSON(url, ms) {
@@ -2181,6 +2183,9 @@
       S.lastTranslate = { sl, tl, engine: "cache", ok: true };
       return Promise.resolve({ text: TR_CACHE.get(key), engine: "cache", tl });
     }
+    // the same sentence may be asked for twice at once (the preview line and the
+    // preparation batch): one request serves both
+    if (TR_INFLIGHT.has(key)) return TR_INFLIGHT.get(key);
     const tries = [trGoogle, trChromeClient, trMyMemory];
     let chain = Promise.resolve(null);
     tries.forEach(fn => {
@@ -2189,7 +2194,7 @@
         return fn(src, sl, tl).then(out => (out ? { text: out, engine: fn.engine } : null)).catch(() => null);
       });
     });
-    return chain.then(hit => {
+    const job = chain.then(hit => {
       if (!hit) {
         S.lastTranslate = { sl, tl, engine: "none", ok: false };
         return { text: "", engine: "none", tl };
@@ -2199,6 +2204,230 @@
       S.lastTranslate = { sl, tl, engine: hit.engine, ok: true };
       return { text: hit.text, engine: hit.engine, tl };
     });
+    TR_INFLIGHT.set(key, job);
+    const clear = () => { TR_INFLIGHT.delete(key); };
+    job.then(clear, clear);
+    return job;
+  }
+
+  /* ── translation progress ─────────────────────────────────────────
+     Picking another language used to leave the bubble quiet while the first
+     sentence travelled to the translation endpoint, so a slow network looked
+     like a frozen screen. Now the switch paints a spinner, a counted line
+     ("인도네시아어 번역 준비 중… (2/7)") and a thin bar before a single byte is
+     sent; the count is real work finished, not a timer. The batch holds the
+     interviewer's sample and every question, so walking through the interview
+     afterwards needs no wait. A line translated later (the briefing parts read
+     one at a time) shows the same strip while its own request is open. */
+  const TR = {
+    seq: 0, code: "", state: "idle", total: 0, done: 0,
+    ready: "", lines: 0, sample: false, endTimer: 0,
+    lineTimer: 0, lineHide: 0, lineShown: false
+  };
+
+  function trTl(code) { return translateTarget(code || voiceLangCode()); }
+  function trKey(text, code) {
+    return translateSource() + ">" + trTl(code) + "|" + normSpeech(text);
+  }
+  function trCached(text, code) {
+    const s = normSpeech(text);
+    if (!s) return true;
+    const key = trKey(text, code);
+    return TR_CACHE.has(key) || TR_INFLIGHT.has(key);
+  }
+  /* cached only: used to say "준비 중" on the preview button until the line the
+     button would speak actually exists in the chosen language */
+  function trReady(text, code) {
+    const s = normSpeech(text);
+    if (!s) return true;
+    return TR_CACHE.has(trKey(text, code));
+  }
+  function trPrepTexts() {
+    const out = [];
+    const seen = Object.create(null);
+    const push = v => {
+      const s = normSpeech(v);
+      if (!s || seen[s]) return;
+      seen[s] = 1;
+      out.push(String(v));
+    };
+    push(hostChar().sample);
+    const s = viewS();
+    ((s && s.questions) || []).forEach(q => { if (q && q.q) push(q.q); });
+    return out;
+  }
+  function trPrepStart(code) {
+    const lang = (LANGS[code] || MAJOR_BY[code]) ? code : voiceLangCode();
+    if (!lang || lang === langCode()) { trPrepReset(); return; }
+    const key = lang + "<" + langCode();
+    if (TR.state === "loading" && TR.code === lang) return;
+    if (TR.ready === key) return;
+    const texts = trPrepTexts();
+    if (!texts.length) { renderTrPrep(); return; }
+    TR.seq += 1;
+    const seq = TR.seq;
+    const budget = Date.now() + 15000;
+    TR.code = lang;
+    TR.state = "loading";
+    TR.total = texts.length;
+    TR.done = 0;
+    TR.ready = "";
+    clearTimeout(TR.endTimer);
+    TR.endTimer = 0;
+    renderTrPrep();
+    // three requests in flight at most: quick enough that the strip clears in a
+    // couple of seconds, gentle enough for the free endpoints
+    let cursor = 0;
+    const step = () => {
+      if (seq !== TR.seq) return;
+      if (cursor >= texts.length) return;
+      const i = cursor;
+      cursor += 1;
+      // past the budget an item counts as finished, so a dead endpoint can
+      // never pin the strip to the screen
+      const wait = Date.now() > budget
+        ? Promise.resolve(null)
+        : Promise.race([
+          translateText(texts[i], lang).catch(() => null),
+          new Promise(res => window.setTimeout(() => res(null), 7000))
+        ]);
+      wait.then(() => {
+        if (seq !== TR.seq) return;
+        TR.done += 1;
+        renderTrPrep();
+        if (TR.done >= texts.length) { trPrepFinish(seq, key); return; }
+        step();
+      });
+    };
+    for (let k = 0; k < Math.min(3, texts.length); k += 1) step();
+  }
+  function trPrepFinish(seq, key) {
+    if (seq !== TR.seq) return;
+    TR.state = "done";
+    TR.ready = key;
+    renderTrPrep();
+    clearTimeout(TR.endTimer);
+    TR.endTimer = window.setTimeout(() => {
+      if (seq !== TR.seq) return;
+      TR.state = "idle";
+      TR.total = 0;
+      TR.done = 0;
+      renderTrPrep();
+    }, 760);
+  }
+  function trPrepReset() {
+    TR.seq += 1;
+    TR.state = "idle";
+    TR.code = "";
+    TR.total = 0;
+    TR.done = 0;
+    TR.ready = "";
+    TR.sample = false;
+    TR.lines = 0;
+    TR.lineShown = false;
+    clearTimeout(TR.endTimer);
+    clearTimeout(TR.lineTimer);
+    clearTimeout(TR.lineHide);
+    TR.endTimer = 0;
+    TR.lineTimer = 0;
+    TR.lineHide = 0;
+    renderTrPrep();
+  }
+  function trPrepBusy() { return TR.state === "loading"; }
+  function trStatusText() {
+    const lang = spokenLangName(TR.code || voiceLangCode());
+    if (TR.state === "done") return tt("studio.trReady");
+    if (TR.state === "loading" && TR.total > 1) {
+      return tt("studio.trPrep", { lang: lang, done: TR.done, total: TR.total });
+    }
+    return tt("studio.trLoading", { lang: lang });
+  }
+  function listenLabelText() {
+    if (S.briefSpeaking) return tt("studio.listenStop");
+    if (trPrepBusy()) return tt("studio.trPreparing");
+    return tt("studio.listen");
+  }
+  function syncTrChip() {
+    const chip = $("#host-engine");
+    if (!chip) return;
+    const want = TR.state === "loading" ? "loading" : "normal";
+    if (chip.dataset.prep === want) return;
+    chip.dataset.prep = want;
+    if (want === "loading") {
+      chip.textContent = tt("studio.trPreparing");
+      chip.dataset.engine = "loading";
+      chip.classList.add("is-loading");
+    } else {
+      chip.classList.remove("is-loading");
+      renderHostVoiceNote();
+    }
+  }
+  function renderTrPrep() {
+    const shown = TR.state === "loading" || TR.state === "done" || TR.lineShown;
+    const done = TR.state === "done";
+    const pct = done ? 100 : (TR.total ? Math.round((TR.done / TR.total) * 100) : 0);
+    const text = trStatusText();
+    [["#host-tr", "#host-tr-text", "#host-tr-bar"],
+     ["#host-tr-badge", "#host-tr-badge-text", "#host-tr-badge-bar"]].forEach(sel => {
+      const box = $(sel[0]);
+      if (!box) return;
+      box.hidden = !shown;
+      box.classList.toggle("is-done", done);
+      box.classList.toggle("is-indeterminate", shown && !done && TR.done === 0);
+      const label = $(sel[1]);
+      if (label) label.textContent = text;
+      const bar = $(sel[2]);
+      if (bar) bar.style.width = pct + "%";
+    });
+    const preview = $("#btn-host-preview");
+    if (preview) {
+      const sampleBusy = isVoiceTranslated() && (!trReady(hostChar().sample, voiceLangCode()) || !!TR.sample);
+      preview.classList.toggle("is-loading", sampleBusy);
+      const sp = preview.querySelector("span");
+      if (sp) {
+        // the Korean dictionary carries only the strings JS writes; the label
+        // the HTML authors (미리듣기) is the fallback there
+        const v = t(sampleBusy ? "studio.trPreparing" : "studio.preview");
+        sp.textContent = v != null ? v : (sampleBusy ? tt("studio.trPreparing") : origOf(sp).text);
+      }
+    }
+    const busy = trPrepBusy();
+    [["#btn-listen", "#listen-label"], ["#dock-listen", "#dock-listen-label"]].forEach(sel => {
+      const btn = $(sel[0]);
+      if (btn) btn.classList.toggle("is-loading", busy);
+      const label = $(sel[1]);
+      if (label) label.textContent = listenLabelText();
+    });
+    syncTrChip();
+  }
+  /* a line translated on demand (the briefing parts, read one at a time) shows
+     the same strip, but only once the request has taken more than a blink, and
+     it lingers a moment so consecutive parts do not make it blink */
+  function trLineBegin() {
+    TR.lines += 1;
+    clearTimeout(TR.lineHide);
+    TR.lineHide = 0;
+    if (TR.lineShown || TR.lineTimer) return;
+    TR.lineTimer = window.setTimeout(() => {
+      TR.lineTimer = 0;
+      if (TR.lines <= 0) return;
+      TR.lineShown = true;
+      renderTrPrep();
+    }, 220);
+  }
+  function trLineEnd() {
+    TR.lines = Math.max(0, TR.lines - 1);
+    if (TR.lines > 0) return;
+    clearTimeout(TR.lineTimer);
+    TR.lineTimer = 0;
+    if (!TR.lineShown) return;
+    clearTimeout(TR.lineHide);
+    TR.lineHide = window.setTimeout(() => {
+      TR.lineHide = 0;
+      if (TR.lines > 0) return;
+      TR.lineShown = false;
+      renderTrPrep();
+    }, 420);
   }
 
   function setHostText(sel, text) { const el = $(sel); if (el) el.textContent = text; }
@@ -2291,8 +2520,11 @@
       mine = (S.bubbleSeq || 0) + 1;
       setHostLine(text, opts);
     }, 800);
+    const pending = !trCached(text, tl);
+    if (pending) trLineBegin();
     translateText(text, tl).then(res => {
       window.clearTimeout(slow);
+      if (pending) trLineEnd();
       if (S.bubbleSeq !== seq && S.bubbleSeq !== mine) return;
       if (!res || !res.text) { setHostLine(text, opts); return; }
       setHostLine(res.text, Object.assign({}, opts, { orig: want }));
@@ -2445,8 +2677,11 @@
       const slow = window.setTimeout(() => {
         if (token === S.hostToken && !quiet) setHostLine(text, { typing });
       }, 800);
+      const pending = !trCached(text, tl);
+      if (pending) trLineBegin();
       translateText(text, tl).then(res => {
         window.clearTimeout(slow);
+        if (pending) trLineEnd();
         if (token !== S.hostToken) return;
         if (!res || !res.text) {
           toast(tt("studio.translateFailed", { lang: spokenLangName(tl) }));
@@ -2470,8 +2705,10 @@
     const picked = S.hostVoice ? vs.find(v => v.voiceURI === S.hostVoice) : null;
     const translated = tl !== langCode();
     // engine chip next to the character: which voice the responder is hearing
+    // (while a translation batch runs, syncTrChip keeps the chip in its
+    // loading state, so this leaves it alone)
     const chip = $("#host-engine");
-    if (chip) {
+    if (chip && TR.state !== "loading") {
       if (translated) {
         chip.textContent = tt("studio.engineTranslated", { lang: langPlain });
         chip.dataset.engine = "translated";
@@ -2584,6 +2821,8 @@
     fillHostRateSelect();
     fillHostVoiceSelect();
     setHostState(S.hostState);
+    // a persisted "listen in Indonesian" preference should prepare on arrival
+    if (S.session && isVoiceTranslated()) trPrepStart(voiceLangCode());
   }
 
   function selectHost(id) {
@@ -2601,6 +2840,21 @@
 
   function previewHostVoice() {
     const c = hostChar();
+    const code = voiceLangCode();
+    if (code === langCode()) {
+      TR.sample = false;
+      renderTrPrep();
+      hostSay(c.sample);
+      return;
+    }
+    if (!trReady(c.sample, code)) {
+      TR.sample = true;
+      renderTrPrep();
+      translateText(c.sample, code).then(() => {
+        TR.sample = false;
+        renderTrPrep();
+      });
+    }
     hostSay(c.sample);
   }
 
@@ -2614,8 +2868,12 @@
     S.hostVoiceLang = next;
     S.hostVoice = "";
     saveHostPrefs();
+    // 0 ms feedback: the strip and the badges go up before the first request
+    if (next === langCode()) trPrepReset();
+    else trPrepStart(next);
     fillHostVoiceSelect();
     renderHostVoiceNote();
+    renderTrPrep();
     if (next === langCode()) toast(`${langMeta().label} · ${langMeta().speech}`);
     else toast(tt("studio.voiceLangToast", { lang: spokenLangName(next) }));
     previewHostVoice();
@@ -3174,6 +3432,8 @@
     get lastTranslate() { return S.lastTranslate || null; },
     get voiceLang() { return voiceLangCode(); },
     setVoiceLang: code => setHostVoiceLang(code),
+    get prep() { return { code: TR.code, state: TR.state, done: TR.done, total: TR.total, lines: TR.lines, sample: !!TR.sample }; },
+    listenLabel: () => listenLabelText(),
     translate: (text, code) => translateText(text, code),
     major: MAJOR.map(m => ({ code: m.code, speech: m.speech, label: m.label })),
     voiceCounts,
