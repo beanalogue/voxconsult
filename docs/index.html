@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>voxconsult — 서면자문을 10분의 인터뷰로</title>
-<meta name="description" content="요청서와 참고자료를 먼저 읽고 배경을 짚어 주는 음성 인터뷰. 답은 원본 양식 그대로 회신서가 됩니다.">
+<meta name="description" content="의뢰자는 요청서를 넣고 응답자가 받을 AI 브리핑·질문을 확인해 초대하고, 응답자는 말로 답해 원본 양식 그대로의 회신서를 받습니다.">
 <meta name="theme-color" content="#FAF9F6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141824'/%3E%3Crect x='27' y='16' width='10' height='22' rx='5' fill='%23FAF9F6'/%3E%3Cpath d='M21 34a11 11 0 0 0 22 0M32 45v7' stroke='%239A6B32' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,6 +28,8 @@
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></symbol>
+  <symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
 </svg>
 
 <a class="skip" href="#main">본문으로</a>
@@ -40,16 +42,12 @@
     <span class="brand-word">voxconsult</span>
     <span class="brand-badge">PROTOTYPE</span>
   </a>
-  <nav class="steps" aria-label="진행 단계">
-    <button class="step is-active" data-step="start"><span>01</span> 준비</button>
-    <button class="step" data-step="studio"><span>02</span> 인터뷰</button>
-    <button class="step" data-step="output"><span>03</span> 회신서</button>
+  <nav class="mode-tabs" aria-label="모드 선택">
+    <button data-mode="requester"><b>의뢰자</b><span>자문 보내기 · 취합</span></button>
+    <button data-mode="responder"><b>응답자</b><span>자문 답하기 · 회신</span></button>
   </nav>
   <div class="topbar-right">
-    <div class="role-switch" role="group" aria-label="역할 전환">
-      <button class="is-active" data-role="requester">의뢰자</button>
-      <button data-role="expert">전문가</button>
-    </div>
+    <a class="topbar-link" href="#/inbox">수신 결과</a>
     <a class="topbar-link" href="#/panel">패널 취합</a>
   </div>
 </header>
@@ -62,15 +60,15 @@
 
       <div class="hero">
         <div class="hero-copy">
-          <p class="eyebrow"><span></span>WRITTEN CONSULTATION, REIMAGINED</p>
+          <p class="eyebrow"><span></span>WRITTEN CONSULTATION, TWO SIDES</p>
           <h1>서면자문을,<br><em>10분의 인터뷰</em>로.</h1>
-          <p class="lede">요청서와 참고자료를 먼저 읽고, 대면 인터뷰처럼 배경을 짚어 드린 뒤 질문합니다. 전문가는 말로 답하고, 회신서는 원본 양식 그대로 완성됩니다.</p>
+          <p class="lede">요청서를 넣는 사람과 답하는 사람의 화면을 나눴습니다. 의뢰자는 응답자가 받을 AI 브리핑과 질문을 먼저 확인해 초대하고, 응답자는 배경 설명을 들은 뒤 말로 답합니다. 돌아오는 것은 원본 양식 그대로의 회신서입니다.</p>
           <ul class="format-chips" aria-label="지원 형식">
             <li>HWP</li><li>HWPX</li><li>DOCX</li><li>PDF</li><li>TEXT</li>
           </ul>
           <div class="hero-cta">
-            <a class="btn btn-primary" href="#prepare">자문 요청서 올리기 <svg><use href="#i-arrow"/></svg></a>
-            <button class="btn btn-ghost" data-demo="policy">10분 데모 체험</button>
+            <a class="btn btn-primary" href="#/send">의뢰자로 시작 <svg><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-ghost" href="#/reply">응답자로 시작 <svg><use href="#i-arrow"/></svg></a>
           </div>
           <ul class="trust">
             <li><svg><use href="#i-lock"/></svg>무로그인 PIN 초대</li>
@@ -79,140 +77,102 @@
           </ul>
         </div>
 
-        <figure class="request-preview" aria-label="자문 요청서 예시">
-          <div class="preview-paper">
-            <div class="preview-head">
-              <p class="preview-kicker">자문 요청서</p>
-              <span class="preview-docno">정책자문 2026-118</span>
+        <figure class="mode-diagram" aria-label="의뢰자와 응답자의 관계">
+          <div class="diagram-col">
+            <p class="diagram-label"><span>의뢰자 모드</span>자문 보내기</p>
+            <div class="diagram-card">
+              <span class="diagram-step"><b>01</b>요청서 넣기</span>
+              <span class="diagram-step"><b>02</b>브리핑·질문 확인</span>
+              <span class="diagram-step"><b>03</b>회신서·정리본 수신</span>
             </div>
-            <p class="preview-to">수신 &nbsp;한국보건정책연구원장</p>
-            <p class="preview-body">「지역보건의료계획 수립 지침」 개정안과 관련하여 아래와 같이 자문을 요청드립니다.</p>
-            <ol class="preview-list">
-              <li>계획 수립 과정에서 한의약 부문 참여의 법적 성격</li>
-              <li>계획 수립 단계별 참여 시점</li>
-              <li>한의약 인력이 없는 지자체의 역량 격차 보완</li>
-            </ol>
-            <p class="preview-deadline">회신기한 &nbsp;2026. 12. 19.</p>
-            <div class="preview-seal" aria-hidden="true"><span>요청</span></div>
           </div>
-          <figcaption class="preview-note">
-            <span class="note-line" aria-hidden="true"></span>
-            AI가 <strong>3개 쟁점 · 6개 문항</strong>으로 해부했습니다
-          </figcaption>
-          <div class="preview-steps" aria-hidden="true">
-            <div><span>01</span><p>요청서 해부</p><b>6문항</b></div>
-            <div><span>02</span><p>음성 인터뷰</p><b>약 10분</b></div>
-            <div><span>03</span><p>회신서 조립</p><b>3종 톤</b></div>
+          <div class="diagram-link" aria-hidden="true">
+            <svg><use href="#i-link"/></svg>
+            <span>초대 링크</span>
+            <b>PIN 482913</b>
+          </div>
+          <div class="diagram-col">
+            <p class="diagram-label"><span>응답자 모드</span>자문 답하기</p>
+            <div class="diagram-card">
+              <span class="diagram-step"><b>01</b>PIN 입장·서류 넣기</span>
+              <span class="diagram-step"><b>02</b>배경 브리핑·인터뷰</span>
+              <span class="diagram-step"><b>03</b>원본 양식 회신서</span>
+            </div>
           </div>
         </figure>
       </div>
 
-      <div class="prepare" id="prepare">
-
-        <!-- requester -->
-        <div class="role-panel is-active" data-panel="requester">
-          <div class="panel-head">
-            <p class="eyebrow">01 · REQUEST</p>
-            <h2>요청서를 올리면, 인터뷰가 만들어집니다</h2>
-            <p>양식은 그대로 두고 문항·기입 칸만 읽습니다. 5종 입력 모두 같은 표준 스키마로 정규화합니다.</p>
-          </div>
-
-          <div class="upload-grid">
-            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="파일 선택">
-              <input type="file" id="file-input" multiple accept=".hwp,.hwpx,.doc,.docx,.pdf,.txt,.md,.eml" hidden>
-              <svg class="drop-icon"><use href="#i-upload"/></svg>
-              <p class="drop-title">파일을 끌어 놓거나 클릭해 선택하세요</p>
-              <p class="drop-sub">HWP · HWPX · DOCX · PDF · TXT · 최대 20MB</p>
-              <div class="drop-foot">
-                <span>스캔 PDF는 OCR로 읽습니다</span>
-                <span>로컬 처리 · 외부 전송 없음</span>
+      <div class="mode-deck">
+        <article class="mode-card" data-mode-card="requester">
+          <header class="mode-card-head">
+            <p class="mode-tag">의뢰자 모드</p>
+            <h2>자문 보내기 · 취합</h2>
+            <p>요청서를 넣고, 응답자가 받을 인터뷰를 확인한 뒤 링크를 보냅니다. 답이 도착하면 회신서와 인터뷰 정리본을 받습니다.</p>
+          </header>
+          <ol class="mode-steps">
+            <li>
+              <span class="ms-num">1</span>
+              <div><b>무엇을 넣는지</b><p>자문요청 서류 — .hwp · .hwpx · .docx · .pdf · 텍스트 붙여넣기</p></div>
+            </li>
+            <li>
+              <span class="ms-num">2</span>
+              <div><b>무엇을 하는지</b><p>응답자가 받을 <strong>AI 배경 브리핑과 인터뷰 질문을 미리 확인·조정</strong>하고, 6자리 PIN 초대 링크를 보냅니다</p></div>
+            </li>
+            <li>
+              <span class="ms-num">3</span>
+              <div><b>무엇을 얻는지</b><p><strong>원본 양식 그대로의 회신서 + 인터뷰 정리본</strong>을 수신합니다. 여러 명이면 패널 취합까지</p></div>
+            </li>
+          </ol>
+          <div class="mode-get">
+            <p class="mode-get-label">받는 결과물</p>
+            <div class="mini-docs" aria-hidden="true">
+              <div class="mini-doc">
+                <span class="mini-doc-mark">문</span>
+                <b>회신서</b>
+                <i>원본 양식 · 9칸 기입</i>
+              </div>
+              <div class="mini-doc">
+                <span class="mini-doc-mark mini-doc-mark--alt">정</span>
+                <b>인터뷰 정리본</b>
+                <i>6문항 · 11분</i>
               </div>
             </div>
+            <a class="btn btn-primary" href="#/send">의뢰자로 시작 <svg><use href="#i-arrow"/></svg></a>
+          </div>
+        </article>
 
-            <div class="paste">
-              <label for="paste-input">또는 메일 본문을 붙여넣기</label>
-              <textarea id="paste-input" rows="6" placeholder="안녕하세요. 아래 사항에 대한 자문을 요청드립니다. 1. … 2. …"></textarea>
-              <div class="paste-foot">
-                <span class="paste-hint">번호·요청 문형으로 문항을 자동 구조화합니다</span>
-                <button class="btn btn-ghost" id="btn-paste">텍스트로 시작</button>
+        <article class="mode-card" data-mode-card="responder">
+          <header class="mode-card-head">
+            <p class="mode-tag mode-tag--alt">응답자 모드</p>
+            <h2>자문 답하기 · 회신</h2>
+            <p>초대 코드로 들어오거나 받은 요청서를 직접 넣으면, 배경 브리핑을 먼저 듣고 인터뷰가 시작됩니다. 답은 원본 양식 회신서가 됩니다.</p>
+          </header>
+          <ol class="mode-steps">
+            <li>
+              <span class="ms-num">1</span>
+              <div><b>무엇을 넣는지</b><p>의뢰자가 보낸 <strong>초대 링크·6자리 PIN</strong>, 또는 받은 <strong>서면자문 요청 서류를 직접 업로드·붙여넣기</strong></p></div>
+            </li>
+            <li>
+              <span class="ms-num">2</span>
+              <div><b>무엇을 하는지</b><p><strong>STEP 0 배경 브리핑</strong> 확인(🔊 배경 설명 듣기 · 추가 질문) → 말이나 글로 약 10분 인터뷰</p></div>
+            </li>
+            <li>
+              <span class="ms-num">3</span>
+              <div><b>무엇을 얻는지</b><p>요청받은 <strong>원본 서면자문 양식 그대로</strong> 답변이 채워진 <strong>회신서</strong>를 완성·검수·내려받습니다</p></div>
+            </li>
+          </ol>
+          <div class="mode-get">
+            <p class="mode-get-label">받는 결과물</p>
+            <div class="mini-docs" aria-hidden="true">
+              <div class="mini-doc mini-doc--wide">
+                <span class="mini-doc-mark">회</span>
+                <b>원본 양식 회신서</b>
+                <i>표·서체 유지 · 3종 톤 · 서명 묶음</i>
               </div>
             </div>
+            <a class="btn btn-primary" href="#/reply">응답자로 시작 <svg><use href="#i-arrow"/></svg></a>
           </div>
-
-          <div class="parse-result" id="parse-result" hidden>
-            <div class="parse-file">
-              <span class="file-kind" id="file-kind">HWPX</span>
-              <div>
-                <p class="file-name" id="file-name">자문요청서.hwpx</p>
-                <p class="file-meta" id="file-meta">표 3개 · 빈칸 12개</p>
-              </div>
-              <button class="icon-btn" id="btn-clear-file" aria-label="파일 지우기"><svg><use href="#i-close"/></svg></button>
-            </div>
-            <ol class="parse-steps" id="parse-steps"></ol>
-            <p class="parse-note">프로토타입은 실제 파싱 대신 <strong>예시 시나리오</strong>로 진행합니다. 스킬은 같은 자리에서 실제 문서를 읽습니다.</p>
-            <button class="btn btn-primary" id="btn-start-interview">인터뷰 시작 <svg><use href="#i-arrow"/></svg></button>
-          </div>
-
-          <div class="presets">
-            <div class="presets-head">
-              <h3>바로 체험할 샘플 자문</h3>
-              <span>1클릭으로 인터뷰 화면까지</span>
-            </div>
-            <div class="preset-grid" id="preset-grid"></div>
-          </div>
-
-          <div class="invite">
-            <div class="invite-copy">
-              <p class="eyebrow">INVITE</p>
-              <h3>전문가에게 보낼 링크 만들기</h3>
-              <p>가입도 로그인도 없이, 6자리 PIN만으로. 링크는 72시간 뒤 만료됩니다.</p>
-            </div>
-            <div class="invite-code">
-              <p class="invite-link" id="invite-link">vox.consult/i/7K2-9QP</p>
-              <p class="invite-pin">PIN <strong id="invite-pin">482913</strong></p>
-            </div>
-            <button class="btn btn-ghost" id="btn-invite" type="button">새 링크 만들기</button>
-          </div>
-        </div>
-
-        <!-- expert -->
-        <div class="role-panel" data-panel="expert">
-          <div class="panel-head">
-            <p class="eyebrow">01 · RESPOND</p>
-            <h2>초대 링크로 들어오면, 바로 시작됩니다</h2>
-            <p>가입도 로그인도 없습니다. 6자리 PIN 하나면 충분하고, 답변은 이 기기에만 저장됩니다.</p>
-          </div>
-
-          <div class="expert-grid">
-            <div class="pin-card">
-              <div class="pin-head">
-                <svg><use href="#i-lock"/></svg>
-                <div>
-                  <p class="pin-title">자문 요청이 도착했습니다</p>
-                  <p class="pin-org">한국보건정책연구원 · 정책자문 2026-118</p>
-                </div>
-              </div>
-              <p class="pin-label">초대 코드 6자리</p>
-              <div class="pin-inputs" id="pin-inputs">
-                <input inputmode="numeric" maxlength="1" aria-label="PIN 1"><input inputmode="numeric" maxlength="1" aria-label="PIN 2"><input inputmode="numeric" maxlength="1" aria-label="PIN 3"><input inputmode="numeric" maxlength="1" aria-label="PIN 4"><input inputmode="numeric" maxlength="1" aria-label="PIN 5"><input inputmode="numeric" maxlength="1" aria-label="PIN 6">
-              </div>
-              <p class="pin-hint">데모 코드 <strong>482913</strong> · 72시간 만료</p>
-              <button class="btn btn-primary btn-block" id="btn-pin">인터뷰 입장</button>
-              <button class="btn btn-ghost btn-block" data-demo="policy">코드 없이 샘플로 보기</button>
-            </div>
-
-            <div class="expert-brief">
-              <p class="eyebrow">BEFORE YOU START</p>
-              <ul>
-                <li><strong>약 10분</strong> · 6개 문항 · 한 번에 하나씩</li>
-                <li>배경을 2~3문장으로 먼저 짚어 드립니다</li>
-                <li>AI 가설이 틀리면 한 문장으로 고치면 됩니다</li>
-                <li>법령 원문은 <strong>필요할 때만</strong> 서랍에서 열립니다</li>
-                <li>마지막에 원본 양식 회신서를 확인·서명합니다</li>
-              </ul>
-            </div>
-          </div>
-        </div>
+        </article>
       </div>
 
       <section class="flow">
@@ -224,17 +184,17 @@
           <li>
             <span class="flow-num">01</span>
             <h3>해부</h3>
-            <p>요청서·법령·선례를 읽고, 양식의 기입 칸을 기준으로 질문을 역산합니다.</p>
+            <p>요청서·법령·선례를 읽고, 양식의 기입 칸을 기준으로 질문을 역산합니다. 의뢰자는 이 질문을 미리 보고 고칠 수 있습니다.</p>
           </li>
           <li>
             <span class="flow-num">02</span>
             <h3>인터뷰</h3>
-            <p>배경 브리핑 → Q + AI 가설 → 음성 답변 → 꼬리질문. 설문지를 읽지 않습니다.</p>
+            <p>배경 브리핑 → Q + AI 가설 → 음성 답변 → 꼬리질문. 응답자는 설문지를 읽지 않고, 6자리 PIN만으로 들어옵니다.</p>
           </li>
           <li>
             <span class="flow-num">03</span>
             <h3>조립</h3>
-            <p>말한 내용을 공문체로 다듬어 원본 양식 칸에 넣고, 경력·수당·서명까지 묶습니다.</p>
+            <p>말한 내용을 공문체로 다듬어 원본 양식 칸에 넣습니다. 응답자는 검수해 내려받고, 의뢰자는 회신서와 정리본을 함께 받습니다.</p>
           </li>
         </ol>
       </section>
@@ -261,7 +221,265 @@
     </div>
   </section>
 
-  <!-- ═══════════════════════════ 02 · STUDIO ═══════════════════════════ -->
+  <!-- ═══════════════════════════ 02 · REQUESTER ═══════════════════════════ -->
+  <section class="view" id="view-send">
+    <div class="wrap wrap--wide">
+
+      <header class="mode-head">
+        <a class="back" href="#/start">← 모드 선택</a>
+        <p class="eyebrow">REQUESTER · 자문 보내기 · 취합</p>
+        <h2>요청서를 넣고, 응답자가 받을 인터뷰를 확인한 뒤 링크를 보냅니다</h2>
+        <p class="mode-sub">응답자가 STEP 0에서 들을 배경 브리핑과 질문을 먼저 보고 고칠 수 있습니다. 답이 도착하면 원본 양식 회신서와 인터뷰 정리본을 받습니다.</p>
+        <ol class="track" id="send-track">
+          <li data-track="1">
+            <span class="tk-num">01</span>
+            <div><b>요청서 넣기</b><i>HWP · HWPX · DOCX · PDF · 텍스트</i></div>
+          </li>
+          <li data-track="2">
+            <span class="tk-num">02</span>
+            <div><b>인터뷰 확인 · 발송</b><i>브리핑·질문 조정 → PIN 링크</i></div>
+          </li>
+          <li data-track="3">
+            <span class="tk-num">03</span>
+            <div><b>회신서 · 인터뷰 받기</b><i>원본 양식 + 정리본 + 패널 취합</i></div>
+          </li>
+        </ol>
+      </header>
+
+      <section class="work-panel">
+        <header class="work-head">
+          <span class="work-num">01</span>
+          <div>
+            <h3>요청서 넣기</h3>
+            <p>양식은 그대로 두고 문항·기입 칸만 읽습니다. 5종 입력 모두 같은 표준 스키마로 정규화합니다.</p>
+          </div>
+        </header>
+
+        <div class="upload-grid">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="파일 선택">
+            <input type="file" id="file-input" multiple accept=".hwp,.hwpx,.doc,.docx,.pdf,.txt,.md,.eml" hidden>
+            <svg class="drop-icon"><use href="#i-upload"/></svg>
+            <p class="drop-title">파일을 끌어 놓거나 클릭해 선택하세요</p>
+            <p class="drop-sub">HWP · HWPX · DOCX · PDF · TXT · 최대 20MB</p>
+            <div class="drop-foot">
+              <span>스캔 PDF는 OCR로 읽습니다</span>
+              <span>로컬 처리 · 외부 전송 없음</span>
+            </div>
+          </div>
+
+          <div class="paste">
+            <label for="paste-input">또는 메일 본문을 붙여넣기</label>
+            <textarea id="paste-input" rows="6" placeholder="안녕하세요. 아래 사항에 대한 자문을 요청드립니다. 1. … 2. …"></textarea>
+            <div class="paste-foot">
+              <span class="paste-hint">번호·요청 문형으로 문항을 자동 구조화합니다</span>
+              <button class="btn btn-ghost" id="btn-paste">텍스트로 시작</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="parse-result" id="parse-result" hidden>
+          <div class="parse-file">
+            <span class="file-kind" id="file-kind">HWPX</span>
+            <div>
+              <p class="file-name" id="file-name">자문요청서.hwpx</p>
+              <p class="file-meta" id="file-meta">표 3개 · 빈칸 12개</p>
+            </div>
+            <button class="icon-btn" id="btn-clear-file" aria-label="파일 지우기"><svg><use href="#i-close"/></svg></button>
+          </div>
+          <ol class="parse-steps" id="parse-steps"></ol>
+          <p class="parse-note">프로토타입은 실제 파싱 대신 <strong>예시 시나리오</strong>로 진행합니다. 스킬은 같은 자리에서 실제 문서를 읽습니다.</p>
+          <button class="btn btn-primary" id="btn-review-open">응답자가 받을 인터뷰 확인 <svg><use href="#i-arrow"/></svg></button>
+        </div>
+
+        <div class="presets">
+          <div class="presets-head">
+            <h3>바로 체험할 샘플 자문</h3>
+            <span>1클릭으로 인터뷰 검수 화면까지</span>
+          </div>
+          <div class="preset-grid" id="preset-grid"></div>
+        </div>
+      </section>
+
+      <section class="work-panel" id="send-step2">
+        <header class="work-head">
+          <span class="work-num">02</span>
+          <div>
+            <h3>응답자가 받을 인터뷰 확인 · 조정</h3>
+            <p>AI가 준비한 배경 브리핑과 질문을 의뢰자가 먼저 봅니다. 문구를 고치거나 질문을 빼고 더할 수 있고, 그대로 응답자 화면에 반영됩니다.</p>
+          </div>
+          <span class="work-state" id="review-state">요청서를 먼저 넣어 주세요</span>
+        </header>
+
+        <div class="review-grid" id="review-grid" hidden>
+          <div class="review-brief">
+            <p class="panel-eyebrow">STEP 0 미리보기 · AI 배경 브리핑</p>
+            <label class="field-label" for="review-greet">첫 인사말 · 응답자에게 그대로 전달됩니다</label>
+            <textarea id="review-greet" rows="3"></textarea>
+            <div class="brief-block">
+              <p class="brief-label">이 자문이 요청된 배경</p>
+              <div class="brief-copy" id="review-why"></div>
+            </div>
+            <div class="brief-block">
+              <p class="brief-label">미리 읽어 둔 맥락</p>
+              <ul class="opening-context" id="review-context"></ul>
+            </div>
+            <div class="brief-block">
+              <p class="brief-label">응답자에게 여쭐 핵심</p>
+              <ol class="opening-agenda" id="review-agenda"></ol>
+            </div>
+            <p class="review-note">응답자 화면에서는 이 브리핑을 <strong>🔊 배경 설명 듣기</strong>로 들을 수 있고, <strong>배경·자료 더 물어보기</strong>로 추가 설명을 요청할 수 있습니다.</p>
+          </div>
+
+          <div class="review-questions">
+            <p class="panel-eyebrow">인터뷰 질문 <span id="review-count">6문항</span></p>
+            <ol class="rq-list" id="review-list"></ol>
+            <form class="add-q" id="add-q-form">
+              <input id="add-q-input" type="text" autocomplete="off" placeholder="질문을 하나 더 추가 (예: 지자체 담당자의 실제 업무량은?)">
+              <button type="submit" class="btn btn-ghost btn-sm">추가</button>
+            </form>
+            <p class="review-note">질문을 고치면 응답자 화면과 회신서 문항에 그대로 반영됩니다. 민감 정보는 모델이 채우지 않습니다.</p>
+            <div class="review-actions">
+              <button class="btn btn-ghost" id="btn-preview-responder">응답자 화면 미리 보기</button>
+              <button class="btn btn-primary" id="btn-issue">이 질문으로 초대 링크 발급 <svg><use href="#i-arrow"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="invite-block" id="send-invite" hidden>
+          <div class="invite-copy">
+            <p class="eyebrow">INVITE</p>
+            <h3>응답자에게 보낼 링크와 6자리 PIN</h3>
+            <p>가입도 로그인도 없습니다. 링크는 72시간 뒤 만료되고, 응답은 응답자 기기에만 저장됩니다.</p>
+            <p class="invite-target"><svg><use href="#i-lock"/></svg>받는 사람 · 자문위원 1명</p>
+          </div>
+          <div class="invite-code">
+            <p class="invite-link" id="invite-link">vox.consult/i/7K2-9QP</p>
+            <p class="invite-pin">PIN <strong id="invite-pin">482913</strong></p>
+          </div>
+          <div class="invite-actions">
+            <button class="btn btn-ghost btn-sm" id="btn-copy-invite"><svg><use href="#i-copy"/></svg>링크 복사</button>
+            <button class="btn btn-ghost btn-sm" id="btn-new-pin">새 코드</button>
+            <button class="btn btn-primary" id="btn-preview-responder-2">응답자 화면 미리 보기 <svg><use href="#i-arrow"/></svg></button>
+          </div>
+          <p class="invite-foot" id="invite-status">초대 준비됨 · 아직 응답 없음 · 데모 코드 482913</p>
+        </div>
+      </section>
+
+      <section class="work-panel" id="send-step3">
+        <header class="work-head">
+          <span class="work-num">03</span>
+          <div>
+            <h3>회신서 · 인터뷰 정리본 받기</h3>
+            <p>응답자가 인터뷰를 마치면 원본 양식 그대로 채워진 회신서와 문항별 인터뷰 정리본이 도착합니다. 여러 명이면 패널 취합으로 이어집니다.</p>
+          </div>
+          <span class="work-state" id="results-state">대기 중</span>
+        </header>
+
+        <div class="empty-inbox" id="results-empty">
+          <p class="empty-title">아직 도착한 회신이 없습니다</p>
+          <p class="empty-sub">데모에서는 응답 4건을 미리 볼 수 있습니다. 직접 응답자로 들어가 인터뷰를 마치면, 방금 만든 회신서가 이 목록에 도착합니다.</p>
+          <div class="empty-actions">
+            <a class="btn btn-ghost" href="#/reply">응답자로 체험 · PIN 482913</a>
+            <button class="btn btn-primary" id="btn-show-results">데모 응답 4건 보기 <svg><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+
+        <div class="result-list" id="results-list" hidden></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ 03 · RESPONDER ═══════════════════════════ -->
+  <section class="view" id="view-reply">
+    <div class="wrap wrap--wide">
+
+      <header class="mode-head">
+        <a class="back" href="#/start">← 모드 선택</a>
+        <p class="eyebrow">RESPONDER · 자문 답하기 · 회신</p>
+        <h2>받은 자문서를 넣거나 초대 코드로 들어오면, 10분 인터뷰가 시작됩니다</h2>
+        <p class="mode-sub">배경 브리핑을 먼저 듣고 질문에 말로 답하면, 요청받은 서면자문 양식 그대로 회신서가 완성됩니다. 가입도 로그인도 없습니다.</p>
+        <ol class="track track--responder" id="reply-track">
+          <li data-track="1">
+            <span class="tk-num">01</span>
+            <div><b>요청서 넣기 · 입장</b><i>초대 PIN 또는 자문요청 서류</i></div>
+          </li>
+          <li data-track="2">
+            <span class="tk-num">02</span>
+            <div><b>배경 브리핑 · 인터뷰</b><i>STEP 0 확인 → 약 10분</i></div>
+          </li>
+          <li data-track="3">
+            <span class="tk-num">03</span>
+            <div><b>원본 양식 회신서</b><i>완성 · 검수 · 내려받기</i></div>
+          </li>
+        </ol>
+      </header>
+
+      <div class="entry-grid">
+        <section class="entry-card">
+          <p class="entry-tag"><svg><use href="#i-link"/></svg>초대 링크 · 6자리 PIN</p>
+          <h3>초대받은 자문에 입장</h3>
+          <p class="entry-sub">의뢰자가 보낸 6자리 코드를 넣으면, 응답자용 배경 브리핑부터 시작합니다.</p>
+          <div class="pin-box">
+            <div class="pin-head">
+              <svg><use href="#i-lock"/></svg>
+              <div>
+                <p class="pin-title">자문 요청이 도착했습니다</p>
+                <p class="pin-org">한국보건정책연구원 · 정책자문 2026-118</p>
+              </div>
+            </div>
+            <p class="pin-label">초대 코드 6자리</p>
+            <div class="pin-inputs" id="pin-inputs">
+              <input inputmode="numeric" maxlength="1" aria-label="PIN 1"><input inputmode="numeric" maxlength="1" aria-label="PIN 2"><input inputmode="numeric" maxlength="1" aria-label="PIN 3"><input inputmode="numeric" maxlength="1" aria-label="PIN 4"><input inputmode="numeric" maxlength="1" aria-label="PIN 5"><input inputmode="numeric" maxlength="1" aria-label="PIN 6">
+            </div>
+            <p class="pin-hint">데모 코드 <strong>482913</strong> · 72시간 만료</p>
+            <button class="btn btn-primary btn-block" id="btn-pin">인터뷰 입장</button>
+          </div>
+          <p class="entry-foot">답변은 이 기기에만 저장됩니다.</p>
+        </section>
+
+        <section class="entry-card">
+          <p class="entry-tag"><svg><use href="#i-paper"/></svg>직접 넣기</p>
+          <h3>받은 자문요청 서류로 시작</h3>
+          <p class="entry-sub">메일로 받은 요청서 파일을 올리거나 본문을 붙여넣으면, 같은 방식으로 인터뷰를 준비합니다.</p>
+          <input type="file" id="r-file-input" accept=".hwp,.hwpx,.doc,.docx,.pdf,.txt,.md,.eml" hidden>
+          <div class="mini-drop" id="r-dropzone" tabindex="0" role="button" aria-label="자문요청 파일 선택">
+            <svg><use href="#i-upload"/></svg>
+            <span id="r-file-name">파일 선택 — HWP · HWPX · DOCX · PDF</span>
+            <i>여기로 끌어 놓아도 됩니다</i>
+          </div>
+          <textarea id="r-paste" rows="3" placeholder="또는 요청 메일 본문을 붙여넣기 (20자 이상)"></textarea>
+          <div class="entry-actions">
+            <button class="btn btn-ghost btn-sm" id="r-btn-paste">붙여넣은 요청문으로</button>
+            <button class="btn btn-primary" id="r-btn-start" disabled>인터뷰 준비 <svg><use href="#i-arrow"/></svg></button>
+          </div>
+          <p class="entry-foot">요청서 양식은 그대로 두고, 기입 칸만 읽습니다.</p>
+        </section>
+      </div>
+
+      <section class="outcome-strip">
+        <div class="outcome-copy">
+          <p class="eyebrow">WHAT YOU GET</p>
+          <h3>마치면, 요청받은 원본 양식 그대로의 회신서</h3>
+          <ul>
+            <li>요청서의 표·서체·기입 칸을 유지한 회신서 1부</li>
+            <li>공문체 · 학술체 · 개조식 3종 비교</li>
+            <li>경력요약서 · 수당지급명세서 · 서명 묶음</li>
+            <li>민감 정보(주민등록번호·계좌·주소)는 직접 기입</li>
+          </ul>
+        </div>
+        <figure class="outcome-paper" aria-hidden="true">
+          <div class="op-head"><span>서면자문 회신서</span><b>원본 양식</b></div>
+          <div class="op-line op-line--title"></div>
+          <div class="op-meta"><i></i><i></i></div>
+          <div class="op-paras"><i></i><i></i><i></i><i></i></div>
+          <div class="op-sign"><span>자문위원 (서명)</span><svg viewBox="0 0 120 40"><path d="M4 30c9-15 17-19 23-10s1 17 9 14 13-21 21-17 4 17 12 14 15-11 23-6 11 8 20 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+          <p class="op-foot">회신서 · 인터뷰 정리본은 의뢰자에게 함께 전달됩니다</p>
+        </figure>
+      </section>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ 04 · STUDIO ═══════════════════════════ -->
   <section class="view" id="view-studio">
     <div class="studio">
       <header class="session-bar">
@@ -272,6 +490,7 @@
           <p class="stage-chip" id="s-stage">STEP 0 · 배경 브리핑</p>
         </div>
         <div class="session-actions">
+          <button class="btn btn-ghost btn-sm" id="btn-back-mode" hidden>← 의뢰자 모드</button>
           <button class="btn btn-ghost btn-sm" id="btn-pause">일시정지</button>
           <button class="btn btn-ghost btn-sm" id="btn-refs">
             <svg><use href="#i-book"/></svg>참고자료 <span class="count" id="ref-count">0</span>
@@ -427,16 +646,17 @@
     </div>
   </section>
 
-  <!-- ═══════════════════════════ 03 · OUTPUT ═══════════════════════════ -->
+  <!-- ═══════════════════════════ 05 · OUTPUT ═══════════════════════════ -->
   <section class="view" id="view-output">
     <div class="wrap wrap--wide">
       <header class="output-head">
         <div>
           <p class="eyebrow">ASSEMBLED REPLY</p>
           <h2>회신서가 완성되었습니다</h2>
-          <p class="output-sub">원본 양식의 칸과 서체를 유지한 채 조립했습니다. 톤을 바꿔 비교해 보세요.</p>
+          <p class="output-sub">원본 양식의 칸과 서체를 유지한 채 조립했습니다. 톤을 바꿔 비교하고, 검수한 뒤 내려받으세요.</p>
         </div>
         <div class="output-actions">
+          <a class="btn btn-ghost btn-sm" href="#/inbox">의뢰자 수신함</a>
           <a class="btn btn-ghost btn-sm" href="#/panel">패널 취합</a>
           <button class="btn btn-ghost btn-sm" id="btn-copy"><svg><use href="#i-copy"/></svg>복사</button>
           <button class="btn btn-ghost btn-sm" id="btn-print"><svg><use href="#i-print"/></svg>인쇄 / PDF</button>
@@ -477,6 +697,10 @@
             <p class="aside-title">톤 가이드</p>
             <p class="aside-small" id="tone-note">사실은 그대로 두고 문장만 공문체로 바꿉니다.</p>
           </div>
+          <div class="aside-card">
+            <p class="aside-title">의뢰자에게 함께 가는 것</p>
+            <p class="aside-small">회신서 원본 양식 + 문항별 인터뷰 정리본. 의뢰자는 <a href="#/inbox"><strong>수신 결과</strong></a>에서 두 문서를 함께 봅니다.</p>
+          </div>
           <div class="aside-card aside-card--quiet">
             <p class="aside-title">프로토타입 안내</p>
             <p class="aside-small">화면의 문서는 예시 데이터입니다. 스킬은 같은 구조로 실제 .hwpx/.docx 칸에 기입합니다.</p>
@@ -486,11 +710,56 @@
     </div>
   </section>
 
-  <!-- ═══════════════════════════ 04 · PANEL ═══════════════════════════ -->
+  <!-- ═══════════════════════════ 06 · INBOX ═══════════════════════════ -->
+  <section class="view" id="view-inbox">
+    <div class="wrap wrap--wide">
+      <header class="panel-head inbox-head">
+        <a class="back" href="#/send">← 의뢰자 모드</a>
+        <p class="eyebrow">RECEIVED · 회신서 · 인터뷰 정리본</p>
+        <h2 id="inbox-title">수신 결과</h2>
+        <p class="panel-org" id="inbox-org"></p>
+      </header>
+
+      <div class="panel-summary inbox-summary">
+        <div class="summary-card">
+          <p class="summary-label">응답</p>
+          <p class="summary-value" id="inbox-response">4 / 5</p>
+          <p class="summary-sub">초대 5명 · 회신 4명</p>
+        </div>
+        <div class="summary-card">
+          <p class="summary-label">회신서</p>
+          <p class="summary-value" id="inbox-forms">4부</p>
+          <p class="summary-sub">원본 양식 · 서명 포함</p>
+        </div>
+        <div class="summary-card">
+          <p class="summary-label">평균 인터뷰</p>
+          <p class="summary-value" id="inbox-minutes">10분</p>
+          <p class="summary-sub">6문항 기준</p>
+        </div>
+        <div class="summary-card summary-card--quiet">
+          <p class="summary-label">회신기한</p>
+          <p class="summary-text" id="inbox-deadline">2026. 12. 19.</p>
+          <p class="summary-sub" id="inbox-deadline-sub">8일 남음</p>
+        </div>
+      </div>
+
+      <div class="inbox-list" id="inbox-list"></div>
+
+      <div class="inbox-foot">
+        <div>
+          <h3>여러 명의 답을 한 장으로</h3>
+          <p>쟁점별 합의와 이견, 발언자 귀속 인용까지 정리한 패널 취합으로 이어집니다. 평균으로 뭉개지 않습니다.</p>
+        </div>
+        <a class="btn btn-primary" href="#/panel">패널 취합 보기 <svg><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ 07 · PANEL ═══════════════════════════ -->
   <section class="view" id="view-panel">
     <div class="wrap wrap--wide">
       <header class="panel-head">
-        <a class="back" href="#/start">← 돌아가기</a>
+        <a class="back" href="#/inbox">← 수신 결과</a>
         <p class="eyebrow">PANEL SYNTHESIS</p>
         <h2 id="panel-title">패널 취합</h2>
         <p class="panel-org" id="panel-org"></p>
@@ -541,7 +810,7 @@
     <div class="footer-brand">
       <span class="brand-mark brand-mark--sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-mic"/></svg></span>
       <span>voxconsult</span>
-      <span class="footer-ver">v0.1.1 · prototype</span>
+      <span class="footer-ver">v0.2.0 · prototype</span>
     </div>
     <p>서면자문을 인터뷰로. 모든 기관·인물·법령 인용은 데모용 예시입니다.</p>
     <div class="footer-links">

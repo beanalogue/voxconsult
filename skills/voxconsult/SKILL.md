@@ -1,7 +1,7 @@
 ---
 name: voxconsult
 description: Turn a written consultation request (.hwp, .hwpx, .docx, .pdf, or pasted text) into a short, background-briefed voice interview, then assemble the expert's answers back into the requester's original form — reply letter, career summary, fee statement and signature block. Use when handling a 서면자문 / written advisory request, filling a consultation reply form, collecting several experts' opinions into one comparison, or converting a stiff questionnaire into an interview.
-argument-hint: "[파일경로 또는 요청서 텍스트] [--role requester|expert] [--out 회신서.hwpx]"
+argument-hint: "[파일경로 또는 요청서 텍스트] [--role requester|responder] [--out 회신서.hwpx]"
 user-invocable: true
 allowed-tools: Read Write Edit Bash Glob Grep WebSearch WebFetch AskUserQuestion
 ---
@@ -27,6 +27,17 @@ Use when the task includes any of these:
 
 Do not use for ordinary Q&A, for writing a paper from scratch, or when there is no source document and no output form — a plain conversation is cheaper.
 
+## Two independent tracks
+
+The web session ships both sides as separate screens. In the skill, the role decides which deliverables matter; both can run in one workspace.
+
+| Track | Intake | Work | Deliverable |
+|---|---|---|---|
+| **Requester** — 자문 보내기 · 취합 | request file (`.hwp`/`.hwpx`/`.docx`/`.pdf`/text) | review the briefing and questions the responder will receive, adjust them, issue an invite link with a 6-digit PIN, collect replies | **회신서 (original form) + 인터뷰 정리본** per responder; `panel_compare.md` when several |
+| **Responder** — 자문 답하기 · 회신 | invite link/PIN, or the request file directly | STEP 0 background briefing (listen / ask more), then the interview | the request's **original form** filled in, reviewed, downloadable |
+
+The requester must be able to change the greeting and the question list before the link is sent; those edits are what the responder sees and what the reply letter answers. The responder's answers plus the per-question follow-ups and claims become `04_output/interview_summary.md`, which travels with the reply letter.
+
 ## Pipeline
 
 Four stages. Each writes a file that the next stage reads; never carry the whole request in context alone.
@@ -37,7 +48,7 @@ Four stages. Each writes a file that the next stage reads; never carry the whole
 | 1. Parse | 5 input types → one normalized schema | `01_parsed.json`, `01_parsed.md` |
 | 2. Research & scenario | Verify legal/reference basis; generate the opening briefing, Q + GUESS, pushback | `02_scenario.json` |
 | 3. Interview | Serve a no-login voice session — Step 0 briefing, then Q.01…Q.N; save answers | `03_session/`, `03_answers.json` |
-| 4. Assemble | Tone conversion, form filling, bundle, panel comparison | `04_output/` |
+| 4. Assemble | Tone conversion, form filling, bundle, panel comparison, interview summary | `04_output/` |
 
 Working directory for one consultation:
 
@@ -50,15 +61,16 @@ Working directory for one consultation:
 ├── 01_parsed.md           # human-readable questions/fields for confirmation
 ├── 02_scenario.json       # interview scenario + reference drawer
 ├── 03_session/            # standalone interview app (data.js replaced)
+├── 03_invite/             # requester track: invite link, PIN, expiry, reviewed questions
 ├── 03_answers.json        # answers, follow-ups, per-question seconds
-└── 04_output/             # 회신서, 경력요약서, 수당명세서, panel_compare.md
+└── 04_output/             # 회신서, 인터뷰정리본, 경력요약서, 수당명세서, panel_compare.md
 ```
 
 ### Stage 0 — Intake
 
 Ask only what the document cannot tell you, in one `AskUserQuestion` batch:
 
-- Role: requester (create the request and collect answers) or expert (answer it).
+- Role: requester (create the request, review the interview, invite, collect) or responder (answer it).
 - Signer identity, affiliation as it must appear, and whether a saved signature image exists.
 - Output form: fill the original file, or produce a clean DOCX/PDF when the input was a PDF or plain text.
 - Tone: 공문/보고서체, 학술/자문 의견체, 핵심 개조식.
@@ -112,6 +124,8 @@ python3 -m http.server 8787 --directory 03_session
 
 For a requester running a panel, generate one `data.js` per expert with a distinct PIN and the same `refs`, then collect each `03_answers.json`.
 
+On the requester track, write the reviewed scenario and the invite to `03_invite/` before sending: `invite.json` (link slug, 6-digit PIN, expiry, invitee label) plus `review.md` (the greeting and question list exactly as the responder will see them). The web prototype shows this as the `응답자가 받을 인터뷰 확인 · 조정` step; the skill must not issue a link whose scenario the requester has not seen.
+
 ### Stage 4 — Assemble the reply
 
 After the interview, the model writes `doc.sections` from the answers (not from the request), then runs:
@@ -126,6 +140,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/voxconsult/scripts/assemble.py" \
 - `--tone official|academic|brief` converts the same content. Keep meaning identical; change sentence endings, connectives and structure only.
 - `--form` fills the original `.hwpx`/`.docx` in place via `{{token}}` placeholders, preserving fonts, tables and page setup. Never reflow a form the user must submit.
 - `--bundle` appends 경력요약서, 수당지급명세서 and a signature block.
+- Write `04_output/interview_summary.md` from `03_answers.json`: every question, the expert's answer, the follow-up answer, and the claims extracted. This is the second document the requester receives; it must not contain anything the reply letter does not.
 - With several `03_answers.json` files, add `--panel a.json b.json c.json` to produce `panel_compare.md`: agreement by issue, dissent table with attributed quotes, and a neutral synthesis that does not force consensus.
 
 ## Quality gates — check before delivering
@@ -139,6 +154,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/voxconsult/scripts/assemble.py" \
 7. **Signature and identifiers**: only the expert's saved signature is placed; personal identifiers remain blank until the expert fills them.
 8. **Opening briefing grounded**: every line in Step 0 traces to `meta`, `refs` or the parsed request, and the greeting addresses the expert by the title the material gives or by a sector-neutral "자문위원님"/"선생님" — never a default "교수님"; `배경·자료 더 물어보기` answers from the same material and says `확인` when it runs out; Q.01 does not appear until the expert starts it.
 9. **Human final check**: the expert confirms the assembled document before it is sent. State this in the hand-off.
+10. **Requester preview**: the greeting and every question shown to the requester before the invite match what the responder sees, and the edited wording reaches the assembled letter.
+11. **Two documents delivered**: the requester receives the reply letter in the original form and the interview summary; the responder receives the reply letter alone. Neither document contains a claim absent from the other.
 
 ## Failure modes
 
