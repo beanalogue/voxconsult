@@ -171,6 +171,12 @@ def main():
         "missingEn": [k for k in js_keys if k not in ui["en"]],
         "missingJa": [k for k in js_keys if k not in ui["ja"]],
     }
+    # keys the script uses dynamically (character state, speed presets, assemble
+    # steps) are referenced as plain strings, not through tt("...") — Korean needs
+    # them too, or the Korean screen would print the key itself.
+    ko = json.loads(ctx.eval("JSON.stringify(Object.keys(window.VOX_I18N.ui.ko))"))
+    dynamic = [k for k in ui["en"] if re.search(r'"%s"' % re.escape(k), app) and k not in ko]
+    data["koDynamicKeys"] = {"missing": [k for k in dynamic if k != "doc.title"]}
 
     (ROOT / "qa" / "lang_logic_report.json").write_text(
         json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -178,7 +184,8 @@ def main():
 
     bad = data["missing"] or data["ui"]["onlyEn"] or data["ui"]["onlyJa"] \
         or data["htmlKeys"]["missingEn"] or data["htmlKeys"]["missingJa"] \
-        or data["jsKeys"]["missingEn"] or data["jsKeys"]["missingJa"]
+        or data["jsKeys"]["missingEn"] or data["jsKeys"]["missingJa"] \
+        or data["koDynamicKeys"]["missing"]
     return 1 if bad else 0
 
 
