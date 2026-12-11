@@ -269,6 +269,7 @@
           <p class="eyebrow">INTERVIEW SESSION</p>
           <h2 id="s-title">자문 요청서</h2>
           <p class="session-meta"><span id="s-org"></span><span class="dot">·</span><span id="s-doc"></span><span class="dot">·</span><span class="nowrap">약 <span id="s-min">10</span>분</span></p>
+          <p class="stage-chip" id="s-stage">STEP 0 · 배경 브리핑</p>
         </div>
         <div class="session-actions">
           <button class="btn btn-ghost btn-sm" id="btn-pause">일시정지</button>
@@ -304,7 +305,64 @@
         <div class="stage">
           <div class="stream" id="stream"></div>
 
-          <article class="question-card" id="question-card">
+          <!-- STEP 0 · AI 인터뷰어 배경·취지 브리핑 -->
+          <article class="opening" id="opening-card" aria-labelledby="opening-title">
+            <header class="opening-head">
+              <div>
+                <p class="opening-step">STEP 0</p>
+                <p class="opening-kicker">AI 인터뷰어 · 배경 브리핑</p>
+                <h3 class="opening-title" id="opening-title">질문에 들어가기 전에,<br>이 자문의 배경을 먼저 설명드리겠습니다</h3>
+              </div>
+              <span class="opening-time" id="opening-time">약 10분</span>
+            </header>
+
+            <div class="opening-body">
+              <p class="opening-greet" id="opening-greet"></p>
+
+              <section class="opening-block">
+                <p class="opening-label"><span>01</span>이 자문이 요청된 배경과 취지</p>
+                <div class="opening-copy" id="opening-why"></div>
+              </section>
+
+              <section class="opening-block">
+                <p class="opening-label"><span>02</span>제가 미리 읽어 둔 맥락</p>
+                <ul class="opening-context" id="opening-context"></ul>
+              </section>
+
+              <section class="opening-block">
+                <p class="opening-label"><span>03</span>오늘 여쭐 핵심 세 가지<b class="opening-count" id="opening-count"></b></p>
+                <ol class="opening-agenda" id="opening-agenda"></ol>
+                <p class="opening-copy opening-copy--small" id="opening-time-note"></p>
+              </section>
+
+              <section class="opening-ask" id="opening-ask" hidden aria-live="polite">
+                <div class="ask-head">
+                  <p class="ask-title">배경·자료 더 물어보기</p>
+                  <p class="ask-sub">궁금한 점을 고르거나 직접 적어 주세요. 제가 읽어 둔 자료 안에서 답하겠습니다.</p>
+                </div>
+                <div class="ask-chips" id="ask-chips"></div>
+                <div class="ask-thread" id="ask-thread"></div>
+                <form class="ask-form" id="ask-form">
+                  <input id="ask-input" type="text" autocomplete="off" placeholder="예: 관련 조문이나 배경을 좀 더 자세히 설명해 주세요">
+                  <button type="button" class="icon-btn ask-mic" id="btn-ask-mic" aria-label="음성으로 질문" title="음성으로 질문">
+                    <svg><use href="#i-mic"/></svg>
+                  </button>
+                  <button type="submit" class="btn btn-primary btn-sm" id="btn-ask-send">질문</button>
+                </form>
+              </section>
+            </div>
+
+            <div class="opening-actions">
+              <button class="btn btn-ghost btn-sm" id="btn-listen">
+                <svg><use href="#i-volume"/></svg><span id="listen-label">배경 설명 듣기</span>
+              </button>
+              <button class="btn btn-ghost btn-sm" id="btn-ask-toggle">배경·자료 더 물어보기</button>
+              <button class="btn btn-primary" id="btn-begin">네, 이해했습니다 · 첫 질문 시작 <svg><use href="#i-arrow"/></svg></button>
+            </div>
+            <p class="opening-foot">답변은 이 기기에만 저장됩니다 · 무로그인 PIN · 세션 종료 후 72시간 만료</p>
+          </article>
+
+          <article class="question-card" id="question-card" hidden>
             <div class="q-head">
               <span class="q-num" id="q-num">Q.01</span>
               <span class="q-field" id="q-field">자문 배경 및 핵심 쟁점</span>
@@ -324,7 +382,7 @@
             </details>
           </article>
 
-          <div class="answer" id="answer-box">
+          <div class="answer" id="answer-box" hidden>
             <div class="answer-head">
               <span>답변</span>
               <span class="answer-hint" id="answer-hint">음성으로 편하게 말씀하세요</span>

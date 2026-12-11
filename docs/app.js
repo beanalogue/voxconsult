@@ -10,6 +10,7 @@
   const S = {
     role: "requester",
     session: null,
+    stage: "opening",
     qi: 0,
     answers: {},
     tone: "official",
@@ -20,7 +21,11 @@
     typeTimer: null,
     refTab: 0,
     uploaded: null,
-    pendingSession: null
+    pendingSession: null,
+    askOpen: false,
+    askThread: [],
+    briefSpeaking: false,
+    askRec: null
   };
 
   const PRESET_ORDER = ["policy", "research", "industry"];
@@ -157,13 +162,16 @@
   /* ── session ─────────────────────────────────────────────────── */
   function startSession(session, opts = {}) {
     S.session = clone(session);
+    S.stage = "opening";
     S.qi = 0;
     S.answers = {};
     S.analysisOpen = false;
+    S.askOpen = false;
+    S.askThread = [];
+    stopBriefing();
     renderSession();
     setView("studio", { noScroll: true });
     if (!opts.silent) window.scrollTo({ top: 0, behavior: "auto" });
-    window.setTimeout(() => speak($("#q-text") ? $("#q-text").textContent : ""), 350);
   }
 
   function current() {
@@ -188,9 +196,215 @@
         <div><dt>${esc(row.label)}</dt><dd>${esc(row.detail)}</dd></div>`).join("");
     }
     renderRail();
+    renderStage();
     renderStream();
     renderQuestion();
     renderCoverage();
+  }
+
+  /* ── stage 0 · opening briefing ──────────────────────────────── */
+  function renderStage() {
+    const s = S.session;
+    if (!s) return;
+    const opening = S.stage === "opening";
+    const openCard = $("#opening-card");
+    const qCard = $("#question-card");
+    const ans = $("#answer-box");
+    if (openCard) openCard.hidden = !opening;
+    if (qCard) qCard.hidden = opening;
+    if (ans) ans.hidden = opening;
+    const chip = $("#s-stage");
+    if (chip) {
+      chip.textContent = opening ? "STEP 0 · 배경 브리핑" : "STEP 1 · 본 인터뷰";
+      chip.classList.toggle("is-next", !opening);
+    }
+    const rc = $("#ref-count");
+    if (rc) {
+      const total = Object.keys(s.refs || {}).length;
+      const cur = current();
+      rc.textContent = String(opening ? total : ((cur && cur.refs) || []).filter(id => s.refs && s.refs[id]).length);
+    }
+    if (opening) renderOpening();
+  }
+
+  function renderOpening() {
+    const s = S.session;
+    if (!s) return;
+    const b = s.briefing || {};
+    const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+
+    set("#opening-time", `약 ${s.minutes || 10}분`);
+    set("#opening-greet", b.greet || "질문에 들어가기 전에, 이 자문의 배경을 먼저 설명드리겠습니다.");
+
+    const why = $("#opening-why");
+    if (why) {
+      const paras = (b.why && b.why.length) ? b.why : [s.opening || ""];
+      why.innerHTML = paras.filter(Boolean).map(p => `<p>${esc(p)}</p>`).join("");
+    }
+
+    const ctx = $("#opening-context");
+    if (ctx) {
+      ctx.innerHTML = (b.context || []).map(c => `
+        <li>
+          <span class="ctx-kind">${esc(c.kind)}</span>
+          <div>
+            <p class="ctx-title">${esc(c.title)}</p>
+            <p class="ctx-text">${esc(c.text)}</p>
+          </div>
+        </li>`).join("")
+        || `<li><span class="ctx-kind">자료</span><div><p class="ctx-text">연결된 참고자료가 없습니다.</p></div></li>`;
+    }
+
+    const agenda = $("#opening-agenda");
+    if (agenda) {
+      agenda.innerHTML = (b.agenda || []).map((a, i) => `
+        <li>
+          <span class="ag-num">${String(i + 1).padStart(2, "0")}</span>
+          <div>
+            <p class="ag-field">${esc(a.field)}</p>
+            <p class="ag-hint">${esc(a.hint || "")}</p>
+          </div>
+        </li>`).join("");
+    }
+
+    set("#opening-count", `문항 ${s.questions.length}개 · 약 ${s.minutes || 10}분`);
+    set("#opening-time-note", b.timeNote || `문항 ${s.questions.length}개를 약 ${s.minutes || 10}분에 걸쳐 한 번에 하나씩 여쭙겠습니다.`);
+
+    const chips = $("#ask-chips");
+    if (chips) {
+      chips.innerHTML = (b.chips || []).map((c, i) => `
+        <button class="ask-chip" type="button" data-chip="${i}">${esc(c)}</button>`).join("");
+      $$(".ask-chip", chips).forEach(btn => btn.addEventListener("click", () => {
+        const q = (b.chips || [])[Number(btn.dataset.chip)];
+        if (q) askMore(q);
+      }));
+    }
+
+    const ask = $("#opening-ask");
+    if (ask) ask.hidden = !S.askOpen;
+    const toggle = $("#btn-ask-toggle");
+    if (toggle) toggle.setAttribute("aria-expanded", S.askOpen ? "true" : "false");
+    renderAskThread();
+  }
+
+  function renderAskThread() {
+    const box = $("#ask-thread");
+    if (!box) return;
+    if (!S.askThread.length) { box.innerHTML = ""; return; }
+    box.innerHTML = S.askThread.map(item => `
+      <div class="ask-q"><span>나</span>${esc(item.q)}</div>
+      ${item.a
+        ? `<div class="ask-a"><span class="ask-who">AI 인터뷰어</span>${esc(item.a)}</div>`
+        : `<div class="ask-a is-typing"><span class="ask-who">AI 인터뷰어</span><span class="dots" aria-label="답변 준비 중"><i></i><i></i><i></i></span></div>`}`).join("");
+    const last = box.lastElementChild;
+    if (last) last.scrollIntoView({ block: "nearest" });
+  }
+
+  function answerFor(question) {
+    const b = (S.session && S.session.briefing) || {};
+    const norm = String(question).replace(/\s+/g, "").toLowerCase();
+    const hit = (b.qa || []).find(item => (item.keys || []).some(k => norm.includes(String(k).replace(/\s+/g, "").toLowerCase())));
+    return hit ? hit.a : (b.fallback || "제가 읽어 둔 자료에서 확인되는 범위까지 말씀드리겠습니다.");
+  }
+
+  function askMore(text, spoken) {
+    const q = String(text == null ? "" : text).trim();
+    if (q.length < 2) return;
+    const item = { q: q, a: null };
+    S.askThread.push(item);
+    const input = $("#ask-input");
+    if (input) input.value = "";
+    renderAskThread();
+    window.setTimeout(() => {
+      item.a = answerFor(q);
+      renderAskThread();
+      if (spoken) speak(item.a);
+    }, 460);
+  }
+
+  function toggleAskPanel(force) {
+    S.askOpen = typeof force === "boolean" ? force : !S.askOpen;
+    const ask = $("#opening-ask");
+    if (ask) ask.hidden = !S.askOpen;
+    const toggle = $("#btn-ask-toggle");
+    if (toggle) toggle.setAttribute("aria-expanded", S.askOpen ? "true" : "false");
+    if (S.askOpen) {
+      const input = $("#ask-input");
+      if (input) window.setTimeout(() => input.focus({ preventScroll: true }), 60);
+      if (ask) ask.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  function briefingText() {
+    const s = S.session;
+    if (!s) return "";
+    const b = s.briefing || {};
+    const parts = [];
+    if (b.greet) parts.push(b.greet);
+    if (b.why && b.why.length) parts.push(...b.why);
+    if (b.context && b.context.length) {
+      parts.push("제가 미리 읽어 둔 맥락은 다음과 같습니다.");
+      b.context.forEach(c => parts.push(`${c.title}. ${c.text}`));
+    }
+    if (b.agenda && b.agenda.length) {
+      parts.push(`오늘 여쭐 핵심은 세 가지입니다. ${b.agenda.map((a, i) => `${i + 1}번, ${a.field}. ${a.hint || ""}`).join(" ")}`);
+    }
+    if (b.timeNote) parts.push(b.timeNote);
+    parts.push("준비되시면 첫 질문으로 넘어가겠습니다.");
+    return parts.join(" ");
+  }
+
+  function toggleBriefingSpeech() {
+    const btn = $("#btn-listen");
+    const label = $("#listen-label");
+    if (S.briefSpeaking) { stopBriefing(); return; }
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      toast("이 브라우저에서는 음성 읽기를 지원하지 않습니다. 화면의 설명을 읽어 주세요.");
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(briefingText());
+      u.lang = "ko-KR";
+      u.rate = 0.98;
+      const ko = (window.speechSynthesis.getVoices() || []).find(v => (v.lang || "").toLowerCase().startsWith("ko"));
+      if (ko) u.voice = ko;
+      u.onend = stopBriefing;
+      u.onerror = stopBriefing;
+      S.briefUtter = u;
+      S.briefSpeaking = true;
+      if (btn) btn.classList.add("is-speaking");
+      if (label) label.textContent = "읽기 멈추기";
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      stopBriefing();
+    }
+  }
+
+  function stopBriefing() {
+    if (!S.briefSpeaking) return;
+    S.briefSpeaking = false;
+    try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
+    const btn = $("#btn-listen");
+    const label = $("#listen-label");
+    if (btn) btn.classList.remove("is-speaking");
+    if (label) label.textContent = "배경 설명 듣기";
+  }
+
+  function beginInterview() {
+    if (!S.session || S.stage === "interview") return;
+    stopBriefing();
+    S.stage = "interview";
+    renderStage();
+    renderRail();
+    renderStream();
+    renderQuestion();
+    renderCoverage();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.setTimeout(() => {
+      const t = $("#q-text");
+      if (t) speak(t.textContent);
+    }, 480);
   }
 
   function renderRail() {
@@ -198,7 +412,7 @@
     if (!list || !S.session) return;
     list.innerHTML = S.session.questions.map((q, i) => {
       const done = !!S.answers[q.id];
-      const cur = i === S.qi;
+      const cur = i === S.qi && S.stage === "interview";
       return `<li><button class="rail-item ${done ? "is-done" : ""} ${cur ? "is-current" : ""}" data-q="${i}" type="button">
         <span class="n">${String(i + 1).padStart(2, "0")}</span>
         <span>${esc(q.short || q.field)}</span>
@@ -207,6 +421,7 @@
     }).join("");
     $$(".rail-item", list).forEach(btn => {
       btn.addEventListener("click", () => {
+        if (S.stage === "opening") { toast("배경 브리핑을 마친 뒤 문항을 열 수 있습니다."); return; }
         const idx = Number(btn.dataset.q);
         if (idx <= S.qi || S.answers[S.session.questions[idx].id]) {
           S.qi = idx;
@@ -222,8 +437,9 @@
     const stream = $("#stream");
     if (!stream || !S.session) return;
     const parts = [];
-    if (S.session.opening) {
-      parts.push(`<div class="bubble bubble--ai"><span class="b-label">AI · 오프닝</span>${esc(S.session.opening)}</div>`);
+    if (S.stage === "interview") {
+      const intro = (S.session.briefing && S.session.briefing.after) || S.session.opening;
+      if (intro) parts.push(`<div class="bubble bubble--ai"><span class="b-label">AI 인터뷰어</span>${esc(intro)}</div>`);
     }
     S.session.questions.forEach((q, i) => {
       const a = S.answers[q.id];
@@ -247,22 +463,26 @@
     const qs = S.session.questions;
     const done = qs.filter(q => S.answers[q.id]).length;
     track.innerHTML = qs.map((q, i) => {
-      const cls = S.answers[q.id] ? "is-done" : (i === S.qi ? "is-current" : "");
+      const cls = S.answers[q.id] ? "is-done" : (i === S.qi && S.stage === "interview" ? "is-current" : "");
       return `<span class="cov-seg ${cls}"></span>`;
     }).join("");
     const count = $("#cov-count");
-    if (count) count.textContent = `${Math.min(S.qi + 1, qs.length)} / ${qs.length}`;
+    if (count) count.textContent = S.stage === "opening" ? `0 / ${qs.length}` : `${Math.min(S.qi + 1, qs.length)} / ${qs.length}`;
     const pct = Math.round((done / qs.length) * 100);
     track.setAttribute("aria-valuenow", String(pct));
     const pctEl = $("#progress-pct");
     if (pctEl) pctEl.textContent = String(pct);
     const note = $("#progress-note");
-    if (note) note.textContent = `${qs.length}개 문항 · ${done}개 완료`;
+    if (note) note.textContent = S.stage === "opening"
+      ? `배경 브리핑 · 문항 ${qs.length}개`
+      : `${qs.length}개 문항 · ${done}개 완료`;
     const covNote = $("#cov-note");
     if (covNote) {
-      covNote.textContent = done === qs.length
-        ? "모든 문항이 채워졌습니다. 회신서를 조립할 수 있습니다."
-        : `아직 ${qs.length - done}개 칸이 비어 있습니다. 대화 흐름을 따라가면 AI가 알아서 채웁니다.`;
+      covNote.textContent = S.stage === "opening"
+        ? "배경 브리핑 단계입니다. 이해하셨으면 아래에서 첫 질문을 시작하시면 됩니다."
+        : done === qs.length
+          ? "모든 문항이 채워졌습니다. 회신서를 조립할 수 있습니다."
+          : `아직 ${qs.length - done}개 칸이 비어 있습니다. 대화 흐름을 따라가면 AI가 알아서 채웁니다.`;
     }
   }
 
@@ -287,10 +507,10 @@
 
     const refs = (q.refs || []).filter(id => S.session.refs && S.session.refs[id]);
     const rc = $("#ref-count");
-    if (rc) rc.textContent = String(refs.length);
+    if (rc && S.stage === "interview") rc.textContent = String(refs.length);
     ["#btn-refs", "#btn-refs-2"].forEach(sel => {
       const b = $(sel);
-      if (b) b.disabled = refs.length === 0;
+      if (b) b.disabled = refs.length === 0 && S.stage === "interview";
     });
     const guess = $("#q-guess");
     if (guess) guess.style.display = q.guess ? "" : "none";
@@ -644,9 +864,10 @@
 
   /* ── reference drawer ────────────────────────────────────────── */
   function openDrawer() {
-    const q = current();
-    if (!q) return;
-    const refs = (q.refs || []).map(id => S.session.refs && S.session.refs[id]).filter(Boolean);
+    if (!S.session) return;
+    const refs = S.stage === "opening"
+      ? Object.keys(S.session.refs || {}).map(id => S.session.refs[id]).filter(Boolean)
+      : ((current() || {}).refs || []).map(id => S.session.refs && S.session.refs[id]).filter(Boolean);
     if (!refs.length) { toast("이 문항에는 연결된 참고자료가 없습니다."); return; }
     S.refList = refs;
     S.refTab = 0;
@@ -707,6 +928,40 @@
       window.speechSynthesis.speak(u);
     } catch (e) {
       /* TTS is optional; the session stays usable */
+    }
+  }
+
+  function toggleAskMic() {
+    const btn = $("#btn-ask-mic");
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      toast("이 브라우저에서는 음성 입력을 쓸 수 없습니다. 직접 적어 주세요.");
+      return;
+    }
+    if (S.askRec) {
+      try { S.askRec.stop(); } catch (e) { /* noop */ }
+      S.askRec = null;
+      if (btn) btn.classList.remove("is-recording");
+      return;
+    }
+    const rec = new SR();
+    rec.lang = "ko-KR";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    S.askRec = rec;
+    if (btn) btn.classList.add("is-recording");
+    rec.onresult = e => {
+      const t = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : "";
+      if (t) askMore(t, true);
+    };
+    rec.onerror = () => toast("음성을 듣지 못했습니다. 직접 적어 주세요.");
+    rec.onend = () => {
+      S.askRec = null;
+      if (btn) btn.classList.remove("is-recording");
+    };
+    try { rec.start(); } catch (e) {
+      S.askRec = null;
+      if (btn) btn.classList.remove("is-recording");
     }
   }
 
@@ -952,6 +1207,22 @@
     if (pause) pause.addEventListener("click", () => toast("세션을 저장했습니다. 같은 링크로 다시 열면 이어집니다."));
     const fin = $("#btn-finish");
     if (fin) fin.addEventListener("click", () => finish());
+
+    /* stage 0 · opening briefing */
+    const listen = $("#btn-listen");
+    if (listen) listen.addEventListener("click", toggleBriefingSpeech);
+    const askToggle = $("#btn-ask-toggle");
+    if (askToggle) askToggle.addEventListener("click", () => toggleAskPanel());
+    const begin = $("#btn-begin");
+    if (begin) begin.addEventListener("click", beginInterview);
+    const askForm = $("#ask-form");
+    if (askForm) askForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const input = $("#ask-input");
+      askMore(input ? input.value : "");
+    });
+    const askMic = $("#btn-ask-mic");
+    if (askMic) askMic.addEventListener("click", toggleAskMic);
 
     $$("#tone-switch button").forEach(b => b.addEventListener("click", () => {
       S.tone = b.dataset.tone;

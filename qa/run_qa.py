@@ -60,6 +60,11 @@ def main():
         page.wait_for_selector("#view-studio.is-active")
         page.wait_for_timeout(900)
         page.screenshot(path=str(QA / "desktop-02-studio.png"), full_page=True)
+        print("studio step 0:", page.locator(".opening-title").inner_text().replace("\n", " ")[:50])
+        page.locator("#btn-begin").click()
+        page.wait_for_selector("#question-card:not([hidden])")
+        page.wait_for_timeout(600)
+        page.screenshot(path=str(QA / "desktop-02b-question.png"), full_page=True)
         print("studio q:", page.locator("#q-text").inner_text()[:60])
 
         # reference drawer
@@ -129,6 +134,10 @@ def main():
         mp.wait_for_selector("#view-studio.is-active")
         mp.wait_for_timeout(800)
         mp.screenshot(path=str(QA / "mobile-02-studio.png"), full_page=True)
+        mp.locator("#btn-begin").click()
+        mp.wait_for_selector("#question-card:not([hidden])")
+        mp.wait_for_timeout(500)
+        mp.screenshot(path=str(QA / "mobile-02b-question.png"), full_page=True)
         # horizontal overflow check
         overflow = mp.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
         print("mobile overflow px:", overflow)

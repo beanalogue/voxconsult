@@ -51,6 +51,7 @@ def normalize(scenario: dict, answers: dict, pin: str) -> dict:
         ),
         "request": meta.get("request", {"to": meta.get("org", ""), "lines": []}),
         "opening": scenario.get("opening", ""),
+        "briefing": scenario.get("briefing", {}),
         "questions": scenario.get("questions", []),
         "refs": scenario.get("refs", {}),
         "doc": scenario.get("doc", {}),

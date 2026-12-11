@@ -16,7 +16,30 @@ Before a question is accepted, ask: **could this be answered by copying a line f
 
 The good versions do three things: they state a fact the expert may not have re-read, they name the tension, and they offer a position to agree with or reject.
 
-## 2. Brief before every question — two or three sentences
+## 2. The opening briefing — the stage before Q.01
+
+A consultation is not a pop quiz. Before the first question, the interviewer sits down and explains why the request exists, what has already been read, and what will be asked — in the expert's own register. Without this stage the session feels like a form with a voice: the expert lands on Q.01 with no idea what they are being asked into.
+
+Step 0 carries four blocks and nothing else:
+
+| Block | What goes in it | Length |
+|---|---|---|
+| 배경과 취지 | Why this request exists now — the decision behind it, the current rule, the deadline | 2 short paragraphs |
+| 읽어 둔 맥락 | 2–3 points already verified — statute article, draft clause, precedent, guideline | one line each, with its source |
+| 핵심 세 가지 | The three things the session will settle, each with its tension in one phrase | 3 items |
+| 소요 | number of questions and expected minutes | one line |
+
+Rules:
+
+- **Everything traces back.** Every fact in the briefing comes from `meta`, `refs` or the parsed request. The briefing is a reading of the file, not an essay; no new claim is introduced here.
+- **The expert can interrupt.** `배경·자료 더 물어보기` answers follow-up questions from the same verified material, and says what it has read. If the question reaches past the material, say so and leave it `확인 필요` — do not improvise a citation.
+- **Q.01 waits.** The first question appears only after `네, 이해했습니다 · 첫 질문 시작`. A briefing that already shows the question behind it is not a briefing.
+- **Audio says the same thing.** The read-aloud button speaks exactly the on-screen text; nothing is added for the ear alone.
+- **Thin material is stated.** When the request is a pasted email or the attachments are missing, the briefing says that plainly instead of dressing general principles up as research.
+
+> Example (policy): "이번 자문은 지침 개정안 검토입니다. 현행 지침은 참여를 '권고'로만 두고 있고, 개정안은 이 문장을 '노력하여야 한다'로 바꾸려 합니다. 저는 「지역보건법」 제7조, 개정안 제8조의2, 2024년 유사 자문 선례를 읽었습니다. 오늘 여쭐 핵심은 법적 성격, 참여 시점, 역량 격차 세 가지이고, 문항 여섯 개로 약 10분입니다."
+
+## 3. Brief before every question — two or three sentences
 
 Structure: **fact → tension → why this question now.** Not a summary of the document, and never more than three sentences. If the expert wants the full background, they will ask, and the drawer opens.
 
@@ -29,7 +52,7 @@ Rules:
 - Do not preview the answer.
 - On mobile the briefing is read aloud; keep it under ~45 Korean words so it does not become a lecture.
 
-## 3. Q + GUESS
+## 4. Q + GUESS
 
 Every question carries a **falsifiable hypothesis** with its basis. The expert can accept it in three seconds or correct it in one sentence. This is the single biggest reduction in answering effort.
 
@@ -43,14 +66,14 @@ Rules:
 - A guess that cannot be rejected ("좋은 방향일 것 같습니다") is not a guess.
 - If the expert rejects the guess, record the correction explicitly: "가설과 다름 — 실제 입장은 …". The output must follow the expert, not the guess.
 
-## 4. One question at a time, in conversational order
+## 5. One question at a time, in conversational order
 
 - Ask **one** thing. Split compounds ("법적 성격과 시점은 어떻게…") into two questions.
 - Order by dependency, not by form order: settle the frame first, then the disputed point, then the exception, then the conclusion. The form's numbering is restored at assembly.
 - Track coverage separately from order. Every required `field_id` must be covered by at least one question; a single answer may fill two fields.
 - Maximum 7 questions. If the request needs more, the session is too long — merge or move the rest to a written appendix.
 
-## 5. Listening: reflect, extract, then move
+## 6. Listening: reflect, extract, then move
 
 After each answer:
 
@@ -71,7 +94,7 @@ Follow-up decision tree:
 
 Follow-ups are limited to one per question. A second follow-up means the question was badly designed; record `추가 확인 필요` and finish.
 
-## 6. Pushback — twice per session at most
+## 7. Pushback — twice per session at most
 
 A pushback is a real counterargument from a named reviewer, not "더 자세히 설명해 주세요". Use it only after a position is on the table, and only where it would actually be raised.
 
@@ -87,7 +110,7 @@ Personas by request type:
 
 Rules: one sentence of setup, one question. Never argue with the expert. After the answer, say what changed in the document ("이 반론은 검토 의견 2항에 방어 논거로 넣겠습니다").
 
-## 7. The reference drawer
+## 8. The reference drawer
 
 Closed by default. The expert should never be shown a wall of law before speaking.
 
@@ -96,7 +119,7 @@ Closed by default. The expert should never be shown a wall of law before speakin
 - "본문에 인용" inserts a short citation into the answer, not a paragraph.
 - If a reference is unverified, the drawer says so. A dead link is removed, not hidden.
 
-## 8. Separate what came from where
+## 9. Separate what came from where
 
 Every statement in the output carries one of four tags:
 
@@ -109,7 +132,7 @@ Every statement in the output carries one of four tags:
 
 Numbers, proper nouns, dates, institutional names and citations are never `[AI 보완]` unless explicitly confirmed. If the expert did not give a number and no source has it, the document says "확인 필요" — not a plausible number.
 
-## 9. Three tones, one meaning
+## 10. Three tones, one meaning
 
 Convert only after the content is settled. The test: a reader comparing two tones must find the same claims, the same qualifiers, and the same conclusion.
 
@@ -139,21 +162,21 @@ Before → after:
 
 Spoken answer → written sentence: drop fillers ("그니까", "약간"), keep the position, and keep explicit uncertainty as uncertainty. Do not upgrade "아마" to a confident claim.
 
-## 10. Coverage, length, stopping
+## 11. Coverage, length, stopping
 
 - Target 8–12 minutes, 5–7 questions. Show a coverage map with one segment per required field.
 - A field is covered when it has a substantive answer (≥ ~20 words or an explicit "해당 없음"). A one-line answer is `answered_thin`, not covered.
 - Stop when coverage is complete, or when the expert says "이 정도면 충분합니다". On stop, list what remains open and offer a second round rather than filling it silently.
 - Never let the session exceed 15 minutes without asking. Attention is the scarce resource, not tokens.
 
-## 11. Panel synthesis
+## 12. Panel synthesis
 
 - Report agreement **per issue**, with counts and the exact question.
 - Quote dissent with attribution; do not average it into a middle position.
 - Separate "no answer" from "disagree".
 - The synthesis names what is settled, what is contested, and what needs a second round. It does not manufacture consensus.
 
-## 12. Privacy and trust
+## 13. Privacy and trust
 
 - No account for the expert. A six-digit PIN in the invite link, expiring in 72 hours, one active session per PIN, rate-limited.
 - Transcripts live on the expert's device by default. If server-side speech recognition is used, say so before recording and delete audio after transcription.

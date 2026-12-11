@@ -8,7 +8,7 @@ allowed-tools: Read Write Edit Bash Glob Grep WebSearch WebFetch AskUserQuestion
 
 # voxconsult
 
-A written consultation request is a document, but answering it is an interview. `voxconsult` reads the request and its references first, opens with two or three sentences of context, then asks one question at a time with a tentative hypothesis attached. When the expert stops talking, it puts the answers back into the requester's own form — reply letter, career summary, fee statement and signature block.
+A written consultation request is a document, but answering it is an interview. `voxconsult` reads the request and its references first, opens with a background briefing — why the request exists, what it has already read, which three questions it will ask — and only when the expert says they are ready does it start asking, one question at a time with a tentative hypothesis attached. When the expert stops talking, it puts the answers back into the requester's own form — reply letter, career summary, fee statement and signature block.
 
 The point is not to summarize the request. The point is that a busy expert can answer in ten minutes of speech and receive a finished document, and that a requester receives an answer that covers the form instead of a half-filled one.
 
@@ -35,8 +35,8 @@ Four stages. Each writes a file that the next stage reads; never carry the whole
 |---|---|---|
 | 0. Intake | Identify role, request file(s), output form, deadline, fee, and who signs | `manifest.json` |
 | 1. Parse | 5 input types → one normalized schema | `01_parsed.json`, `01_parsed.md` |
-| 2. Research & scenario | Verify legal/reference basis; generate Q + GUESS, briefing, pushback | `02_scenario.json` |
-| 3. Interview | Serve a no-login voice session; save answers | `03_session/`, `03_answers.json` |
+| 2. Research & scenario | Verify legal/reference basis; generate the opening briefing, Q + GUESS, pushback | `02_scenario.json` |
+| 3. Interview | Serve a no-login voice session — Step 0 briefing, then Q.01…Q.N; save answers | `03_session/`, `03_answers.json` |
 | 4. Assemble | Tone conversion, form filling, bundle, panel comparison | `04_output/` |
 
 Working directory for one consultation:
@@ -86,6 +86,7 @@ Read the request's claims against primary sources with `WebSearch` / `WebFetch`:
 Write `02_scenario.json`:
 
 - `meta`: requester, title, deadline, fee, attachments, expected minutes.
+- `briefing`: what the AI interviewer says **before Q.01** — `greet` (one line, sitting down), `why[]` (two short paragraphs: why this request now, the decision behind it, the deadline), `context[]` (2–3 points already verified, each `{kind, title, text}`), `agenda[]` (the three things the session settles, each `{field, hint}`), `timeNote`, `after` (the line that opens Q.01), `chips[]` (suggested follow-ups), `qa[]` (`{keys[], a}` answers for `배경·자료 더 물어보기`) and `fallback` (what to say when the question runs past the material). Every fact in it must come from `meta`/`refs`/the parsed request — see `references/interview-design.md` §2.
 - `questions[]`: 5–7 items, each with `field` (the form cell it fills), `short`, `brief` (2–3 sentences), `q`, `guess` (a falsifiable hypothesis), `intent`, `refs[]`, `claims[]` (what to extract), `followup` when the answer is likely thin, and `pushback` with a real reviewer persona.
 - `refs{}`: the drawer contents — statute article, guideline excerpt, precedent — each with a highlighted phrase and one line on why it matters.
 - `doc`: the reply letter skeleton the model will fill from answers in Stage 4.
@@ -102,6 +103,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/voxconsult/scripts/build_session.py" \
 python3 -m http.server 8787 --directory 03_session
 ```
 
+- The session opens on **Step 0 · 배경 브리핑**: why the request exists, the 2–3 points already read, the three questions ahead and the minutes. Q.01 stays hidden until the expert presses `네, 이해했습니다 · 첫 질문 시작`.
 - The session is a static app: no account, no server-side transcript. A PIN in the invite link is the only gate.
 - Speech output uses the browser's Web Speech API; speech input uses the mic plus the browser recognizer when available, otherwise the expert types. Both paths write the same answer field.
 - The reference drawer stays closed until the expert asks for a citation.
@@ -134,7 +136,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/voxconsult/scripts/assemble.py" \
 5. **Tone matches the requester's world**: plain official Korean, no promotional or emotive filler, no English jargon the requester did not use.
 6. **Form untouched**: original fonts, table widths, page setup and field positions survive; print output checked for physical page count and odd/even page numbers.
 7. **Signature and identifiers**: only the expert's saved signature is placed; personal identifiers remain blank until the expert fills them.
-8. **Human final check**: the expert confirms the assembled document before it is sent. State this in the hand-off.
+8. **Opening briefing grounded**: every line in Step 0 traces to `meta`, `refs` or the parsed request; `배경·자료 더 물어보기` answers from the same material and says `확인` when it runs out; Q.01 does not appear until the expert starts it.
+9. **Human final check**: the expert confirms the assembled document before it is sent. State this in the hand-off.
 
 ## Failure modes
 
