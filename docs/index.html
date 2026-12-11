@@ -33,7 +33,7 @@
   <symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
 </svg>
 
-<a class="skip" href="#main">본문으로</a>
+<a class="skip" href="#main" data-i18n="top.skip">본문으로</a>
 
 <header class="topbar">
   <a class="brand" href="#/start" aria-label="voxconsult 홈" data-i18n-aria="top.home">
@@ -50,7 +50,7 @@
     <button type="button" data-lang="ja" aria-pressed="false">JA</button>
   </div>
   <p class="visually-hidden" id="lang-note"></p>
-  <nav class="mode-tabs" aria-label="모드 선택">
+  <nav class="mode-tabs" aria-label="모드 선택" data-i18n-aria="top.modeNav">
     <button data-mode="requester"><b data-i18n="top.modeRequester">의뢰자</b><span data-i18n="top.modeRequesterSub">자문 보내기 · 취합</span></button>
     <button data-mode="responder"><b data-i18n="top.modeResponder">응답자</b><span data-i18n="top.modeResponderSub">자문 답하기 · 회신</span></button>
   </nav>
@@ -543,7 +543,7 @@
 
         <div class="stage">
           <!-- 인터뷰어 캐릭터 · 말풍선 · 목소리 (대사는 스크립트가 채운다) -->
-          <section class="host" id="host" data-char="seojin" data-state="idle" aria-label="AI 인터뷰어">
+          <section class="host" id="host" data-char="seojin" data-state="idle" aria-label="AI 인터뷰어" data-i18n-aria="studio.hostLabel">
             <div class="host-bar">
               <p class="host-eyebrow"><span></span>INTERVIEWER</p>
               <div class="host-picker" id="host-picker" role="group" aria-label="인터뷰어 캐릭터 선택" data-i18n-aria="studio.hostPick"></div>
@@ -882,7 +882,7 @@
     <div class="footer-links">
       <a href="https://github.com/beanalogue/voxconsult" rel="noopener">GitHub</a>
       <span>MIT</span>
-      <a href="#/start">처음으로</a>
+      <a href="#/start" data-i18n="top.homeLink">처음으로</a>
     </div>
   </div>
 </footer>

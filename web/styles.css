@@ -30,6 +30,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 h1, h2, h3, h4, p, li, dt, dd, button, .paper-section p, .q-text, .preset h4 { word-break: keep-all; }
 .hero h1, .panel-head h2, .flow-head h2, .preset h4, .q-text, .output-head h2, .panel-head h2 { text-wrap: balance; }
 .invite-link { overflow-wrap: anywhere; }

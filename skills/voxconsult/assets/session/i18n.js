@@ -91,6 +91,9 @@ window.VOX_I18N = {
       "doc.title": "voxconsult — a ten-minute interview for a written consultation",
 
       "top.lang": "Interview language",
+      "top.modeNav": "Choose a mode",
+      "top.homeLink": "Home",
+      "studio.hostLabel": "AI interviewer",
       "top.langNote": "The expert hears and speaks this language; the reply letter stays in the request's language.",
       "top.modeRequester": "Requester",
       "top.modeRequesterSub": "Send · collect",
@@ -187,7 +190,7 @@ window.VOX_I18N = {
       "studio.noRefsForQ": "No references are linked to this question.",
       "studio.refDemo": "Demo material. The skill checks and links the actual statute or guideline text.",
       "studio.about": "about",
-      "studio.minUnit": "min",
+      "studio.minUnit": " min",
       "studio.noLogin": "No sign-in",
       "studio.stayLocal": "Answers stay on this device.",
       "studio.charUnit": " chars",
@@ -333,6 +336,9 @@ window.VOX_I18N = {
       "doc.title": "voxconsult — 書面諮問を10分のインタビューに",
 
       "top.lang": "インタビュー言語",
+      "top.modeNav": "モード選択",
+      "top.homeLink": "最初へ",
+      "studio.hostLabel": "AIインタビュアー",
       "top.langNote": "専門家はこの言語で聞き、話します。回答書は依頼書の原文言語で作成されます。",
       "top.modeRequester": "依頼者",
       "top.modeRequesterSub": "諮問を送る・集約",

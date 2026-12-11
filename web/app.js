@@ -730,6 +730,8 @@
 
     const ask = $("#opening-ask");
     if (ask) ask.hidden = !S.askOpen;
+    const listenLabel = $("#listen-label");
+    if (listenLabel) listenLabel.textContent = tt(S.briefSpeaking ? "studio.listenStop" : "studio.listen");
     const toggle = $("#btn-ask-toggle");
     if (toggle) toggle.setAttribute("aria-expanded", S.askOpen ? "true" : "false");
     renderAskThread();
