@@ -85,3 +85,13 @@
   - 콘솔 에러 **0건**, 실패 요청 **0건**, 가로 스크롤 0px
   - 폰트 확인: `Noto Serif KR` ✓, `Pretendard Variable` ✓ (CDN 로드)
 - **증거**: `qa/live-desktop-start.png`, `qa/live-desktop-studio.png`, `qa/live-desktop-analysis.png`, `qa/live-desktop-output.png`, `qa/live-mobile-start.png`, `qa/live-mobile-studio.png`
+
+## 7. Step 0 배경 브리핑 추가 검수 (2026-12-11)
+
+전문가 피드백: "들어가자마자 Q.01로 들어간다. 원래는 자문지를 읽고 배경·취지를 먼저 설명하며 인터뷰처럼 진행하는 것."
+
+- **변경**: 스튜디오 진입 시 `STEP 0 · 배경 브리핑` — ① 자문이 요청된 배경과 취지 ② AI가 미리 읽은 맥락 2~3개 ③ 오늘 여쭐 핵심 세 가지와 소요 시간. `네, 이해했습니다 · 첫 질문 시작 →`을 눌러야 Q.01이 열린다.
+- **상호작용**: `배경 설명 듣기`(Web Speech API, 다시 누르면 정지) · `배경·자료 더 물어보기`(추천 질문 칩 + 텍스트 + 음성 입력, 읽어 둔 자료 범위에서만 답변).
+- **샘플 3종 + 붙여넣기**: 공공정책·학술/연구·산업/규제 각각 고유 브리핑과 후속 Q&A 은행, 자료가 없는 붙여넣기 요청은 그 사실을 먼저 밝히는 브리핑.
+- **검수**: `python3 qa/run_opening_qa.py` — 데스크톱 1440 / 모바일 390에서 ① 진입 시 Q.01·답변창 비노출 ② 칩·텍스트 질문 응답 ③ 시작 후 Q.01 전환 ④ 3종 프리셋 ⑤ 콘솔 에러 0 · 가로 스크롤 0px. **전 항목 통과, 콘솔 에러 0건.**
+- **라이브 재확인** (배포 후 실제 URL): 동일 항목 통과, 브리핑·후속 답변·Q.01 전환 확인. 증거: `qa/live-desktop-opening.png`, `qa/live-desktop-opening-ask.png`, `qa/live-desktop-q01.png`, `qa/live-desktop-opening-research.png`, `qa/live-desktop-opening-industry.png`, `qa/live-mobile-opening.png`, `qa/live-mobile-opening-ask.png`, `qa/live-mobile-q01.png`.
