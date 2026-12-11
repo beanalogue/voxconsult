@@ -181,6 +181,60 @@ async def main():
         await n.locator("#host").screenshot(path=os.path.join(OUT, TAG + "char-desktop-10-no-tts.png"))
         await n.close()
 
+        # ── 음성 프리셋 매핑 (가짜 speechSynthesis로 검증) ─────────────
+        v = await browser.new_page(viewport={"width": 1280, "height": 860})
+        await v.add_init_script("""(() => {
+          const voices = [
+            { name: "Microsoft SunHi Online (Natural)", lang: "ko-KR", voiceURI: "ko-sunhi", default: true, localService: false },
+            { name: "Google 한국의", lang: "ko-KR", voiceURI: "ko-google", default: false, localService: false },
+            { name: "Microsoft InJoon Online (Natural)", lang: "ko-KR", voiceURI: "ko-injoon", default: false, localService: false }
+          ];
+          const log = []; window.__spoken = log;
+          window.SpeechSynthesisUtterance = class {
+            constructor(text) { this.text = text; this.lang = ""; this.rate = 1; this.pitch = 1; this.voice = null; }
+          };
+          const mock = {
+            getVoices: () => voices,
+            speak(u) {
+              log.push({ text: String(u.text || "").slice(0, 16), voice: u.voice ? u.voice.name : null, pitch: u.pitch, rate: u.rate, lang: u.lang });
+              setTimeout(() => { if (u.onstart) u.onstart(); }, 20);
+              setTimeout(() => { if (u.onend) u.onend(); }, 140);
+            },
+            cancel() {}, pause() {}, resume() {},
+            addEventListener() {}, removeEventListener() {}
+          };
+          Object.defineProperty(window, "speechSynthesis", { value: mock, configurable: true });
+        })()""")
+        await v.goto(URL + "#/studio")
+        await v.wait_for_timeout(1000)
+        mapped = {}
+        for cid in ("seojin", "haeun", "doyun"):
+            await v.evaluate("() => { window.__spoken.length = 0; }")
+            await v.click(f'.host-pick[data-host="{cid}"]')
+            await v.wait_for_timeout(700)
+            spoken = await v.evaluate("() => window.__spoken[0] || null")
+            mapped[cid] = {
+                "voice": spoken and spoken["voice"], "pitch": spoken and spoken["pitch"],
+                "rate": spoken and spoken["rate"], "lang": spoken and spoken["lang"],
+                "state": await v.get_attribute("#host", "data-state"),
+            }
+        report["voice_presets"] = mapped
+
+        # 사용자가 음성·속도를 직접 바꿔 미리듣기
+        await v.click("#btn-voice")
+        await v.wait_for_timeout(200)
+        await v.select_option("#host-voice-select", "ko-google")
+        await v.wait_for_timeout(600)
+        report["manual_voice"] = await v.evaluate("() => window.__spoken[window.__spoken.length - 1]")
+        await v.select_option("#host-rate-select", "1.15")
+        await v.evaluate("() => { window.__spoken.length = 0; }")
+        await v.click("#btn-host-preview")
+        await v.wait_for_timeout(500)
+        report["manual_rate"] = await v.evaluate("() => window.__spoken[0]")
+        report["voice_reset_state"] = await v.get_attribute("#host", "data-state")
+        await v.locator("#host").screenshot(path=os.path.join(OUT, TAG + "char-desktop-11-voice-preset.png"))
+        await v.close()
+
         await browser.close()
 
     report["console_errors"] = errors

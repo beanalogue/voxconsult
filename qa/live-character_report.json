@@ -1,0 +1,120 @@
+{
+  "host_visible": true,
+  "host_char": "seojin",
+  "bubble_greeting": "자문위원님, 안녕하십니까. 오늘 자문을 함께 정리할 AI 인터뷰어입니다. 질문부터 드리기 전에, 이 자문이 왜 요청되었고 제가 무엇을 읽어 두었는지 먼저 짚어 드리겠습니다.",
+  "card_greet_hidden": "none",
+  "figures": 1,
+  "switches": {
+    "haeun": {
+      "name": "하은",
+      "role": "명쾌한 분석가",
+      "pressed": "true",
+      "state": "speaking",
+      "bubble": "반갑습니다, 하은입니",
+      "hair_d": "M35.8 52.6C35.8 36"
+    },
+    "doyun": {
+      "name": "도윤",
+      "role": "친근한 대담자",
+      "pressed": "true",
+      "state": "speaking",
+      "bubble": "안녕하세요, 도윤입",
+      "hair_d": "M35.8 52.6C35.8 36"
+    },
+    "seojin": {
+      "name": "서진",
+      "role": "차분한 진행자",
+      "pressed": "true",
+      "state": "speaking",
+      "bubble": "안녕하십니까, 서진입",
+      "hair_d": "M34.8 54c0-16 11.4"
+    }
+  },
+  "stored": "{\"id\":\"seojin\",\"voiceURI\":\"\",\"rate\":null}",
+  "preview_state": "speaking",
+  "preview_state_label": "말하는 중",
+  "preview_bubble": "안녕하십니까, 서진입니다. 오늘은 ",
+  "preview_mouth": "1",
+  "preview_wave": "0.158323",
+  "voice_panel_open": true,
+  "voice_note": "지금 목소리: 브라우저 기본 음성 · 피치 1.12 · 속도 1.05×",
+  "rate_options": 5,
+  "rate_note": "지금 목소리: 브라우저 기본 음성 · 피치 1.12 · 속도 1.15×",
+  "brief_state": "speaking",
+  "brief_listen_label": "읽기 멈추기",
+  "brief_bubble": "자문위원님, 안녕하십니까. 오늘 자문을 함께 정리할 A",
+  "brief_stopped_state": "idle",
+  "brief_stopped_label": "배경 설명 듣기",
+  "q_state": "speaking",
+  "q_text": "이번 개정안에서 가장 견해가 갈릴 지점은 무엇이라고 보십니까?",
+  "bubble_is_question": true,
+  "listen_state": "listening",
+  "listen_label": "듣는 중",
+  "after_mic_state": "idle",
+  "submit_state": "thinking",
+  "submit_bubble": "이 답변에서 잡힌 논",
+  "feedback_state": "speaking",
+  "feedback_bubble": "쟁점을 법적 성격·참여 시점·역량 격차, 세 갈래로 잡았습니다.",
+  "q2_bubble": "참여를 ‘권고’로 둘 때와 ‘의무’로 둘",
+  "desktop_overflow": {
+    "sw": 1440,
+    "cw": 1440,
+    "offenders": []
+  },
+  "mobile_host_visible": true,
+  "mobile_bubble": "자문위원님, 안녕하십니까. 오늘 자문을 함께 정리할 A",
+  "mobile_overflow": {
+    "sw": 390,
+    "cw": 390,
+    "offenders": []
+  },
+  "no_tts_api": {
+    "synth": "undefined",
+    "utt": "undefined"
+  },
+  "no_tts_state": "speaking",
+  "no_tts_bubble": "이",
+  "no_tts_state_after": "idle",
+  "no_tts_bubble_after": "이번 개정안에서 가장 견해가 갈릴 지점은 무엇이라고 보십니까?",
+  "voice_presets": {
+    "seojin": {
+      "voice": "Microsoft SunHi Online (Natural)",
+      "pitch": 0.95,
+      "rate": 0.95,
+      "lang": "ko-KR",
+      "state": "idle"
+    },
+    "haeun": {
+      "voice": "Google 한국의",
+      "pitch": 1.12,
+      "rate": 1.05,
+      "lang": "ko-KR",
+      "state": "idle"
+    },
+    "doyun": {
+      "voice": "Microsoft InJoon Online (Natural)",
+      "pitch": 0.82,
+      "rate": 1,
+      "lang": "ko-KR",
+      "state": "idle"
+    }
+  },
+  "manual_voice": {
+    "text": "안녕하세요, 도윤입니다. 편하",
+    "voice": "Google 한국의",
+    "pitch": 0.82,
+    "rate": 1,
+    "lang": "ko-KR"
+  },
+  "manual_rate": {
+    "text": "안녕하세요, 도윤입니다. 편하",
+    "voice": "Google 한국의",
+    "pitch": 0.82,
+    "rate": 1.15,
+    "lang": "ko-KR"
+  },
+  "voice_reset_state": "speaking",
+  "console_errors": [],
+  "failed_requests": [],
+  "url": "https://beanalogue.github.io/voxconsult/"
+}

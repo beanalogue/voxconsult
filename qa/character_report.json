@@ -10,7 +10,7 @@
       "role": "명쾌한 분석가",
       "pressed": "true",
       "state": "speaking",
-      "bubble": "반갑습니다, 하은입",
+      "bubble": "반갑습니다, 하은입니",
       "hair_d": "M35.8 52.6C35.8 36"
     },
     "doyun": {
@@ -35,7 +35,7 @@
   "preview_state_label": "말하는 중",
   "preview_bubble": "안녕하십니까, 서진입니다. 오늘은 ",
   "preview_mouth": "1",
-  "preview_wave": "0.233275",
+  "preview_wave": "0.213529",
   "voice_panel_open": true,
   "voice_note": "지금 목소리: 브라우저 기본 음성 · 피치 1.12 · 속도 1.05×",
   "rate_options": 5,
@@ -52,9 +52,9 @@
   "listen_label": "듣는 중",
   "after_mic_state": "idle",
   "submit_state": "thinking",
-  "submit_bubble": "이 답변에서 잡힌 ",
+  "submit_bubble": "이 답변에서 잡힌 논",
   "feedback_state": "speaking",
-  "feedback_bubble": "쟁점을 법적 성격·참여 시점·역량 격차, 세 갈래로 잡았",
+  "feedback_bubble": "쟁점을 법적 성격·참여 시점·역량 격차, 세 갈래로 잡았습니다",
   "q2_bubble": "참여를 ‘권고’로 둘 때와 ‘의무’로 둘",
   "desktop_overflow": {
     "sw": 1440,
@@ -73,9 +73,47 @@
     "utt": "undefined"
   },
   "no_tts_state": "speaking",
-  "no_tts_bubble": "이",
+  "no_tts_bubble": "이번",
   "no_tts_state_after": "idle",
   "no_tts_bubble_after": "이번 개정안에서 가장 견해가 갈릴 지점은 무엇이라고 보십니까?",
+  "voice_presets": {
+    "seojin": {
+      "voice": "Microsoft SunHi Online (Natural)",
+      "pitch": 0.95,
+      "rate": 0.95,
+      "lang": "ko-KR",
+      "state": "idle"
+    },
+    "haeun": {
+      "voice": "Google 한국의",
+      "pitch": 1.12,
+      "rate": 1.05,
+      "lang": "ko-KR",
+      "state": "idle"
+    },
+    "doyun": {
+      "voice": "Microsoft InJoon Online (Natural)",
+      "pitch": 0.82,
+      "rate": 1,
+      "lang": "ko-KR",
+      "state": "idle"
+    }
+  },
+  "manual_voice": {
+    "text": "안녕하세요, 도윤입니다. 편하",
+    "voice": "Google 한국의",
+    "pitch": 0.82,
+    "rate": 1,
+    "lang": "ko-KR"
+  },
+  "manual_rate": {
+    "text": "안녕하세요, 도윤입니다. 편하",
+    "voice": "Google 한국의",
+    "pitch": 0.82,
+    "rate": 1.15,
+    "lang": "ko-KR"
+  },
+  "voice_reset_state": "speaking",
   "console_errors": [],
   "failed_requests": [],
   "url": "file:///workspace/work/voxconsult/web/index.html"

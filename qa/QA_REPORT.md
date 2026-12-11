@@ -150,3 +150,45 @@
 - 라이브 모바일(390×844): `qa/live-two-mobile-01-start.png` ~ `…-09-panel.png`
 - 로컬 동일 세트: `qa/two-desktop-*.png`, `qa/two-mobile-*.png`
 - 재현 스크립트: `qa/two_track_check.py`(로컬), `qa/live_two_track_check.py`(라이브), `qa/nav_check.py`(탭 이동·상태 유지)
+
+## 10. 인터뷰어 캐릭터 · 음성 프리셋 · 말풍선 검수 (2026-12-11)
+
+### 10.1 만든 것 (v0.2.1)
+
+| 요소 | 내용 |
+|---|---|
+| 캐릭터 3종 | **서진** 차분한 진행자(보브 컷·네이비) · **하은** 명쾌한 분석가(묶은 머리·안경·브론즈) · **도윤** 친근한 대담자(숏컷·세이지). 손으로 그린 에디토리얼 SVG(120×120), 스튜디오 상단에서 전환 |
+| 동적 상태 | `idle` 호흡·눈 깜빡임 / `speaking` 입 모양·음성 웨이브·고개 움직임·헤일로 / `listening` 끄덕임·눈썹 올림·입 모양 / `thinking` 시선 이동·머리 기울임·점 3개. CSS 키프레임 + `data-state` 전환 |
+| 말풍선 | 캐릭터 위 큰 `“ … ”` 에디토리얼 말풍선. STEP 0 첫 인사, `Q.01~` 본 질문, 배경·자료 추가 질문 답변, 논지·반박 피드백이 대사로 표시. 타이핑 애니메이션 + 하단 진행 하이라이트(재생 중 강조) |
+| 음성 매핑 | 캐릭터별 `pitch`·`rate`·선호 음성 후보(예: 도윤 `InJoon`/`민수`, 서진 `SunHi`/`유나`, 하은 `서연`/`지민`)를 Web Speech API에 매칭. 스튜디오 안 `목소리 · 속도` 패널에서 음성·속도 선택, `미리듣기`, `localStorage`(`voxconsult.host.v1`) 저장 |
+| 폴백 | `speechSynthesis`가 없거나 음성이 시작되지 않는 브라우저에서도 말풍선 타이핑·진행 하이라이트·`speaking` 모션이 같은 속도로 동작하고 상태가 `idle`로 돌아옴 |
+| 기존 흐름 | 의뢰자/응답자 2트랙, `자문위원님` 호칭, 0px 가로 스크롤 유지. STEP 0 카드의 인사 문장은 말풍선과 중복되지 않도록 화면에서만 숨기고(스크린리더·인쇄용으로 DOM 유지) |
+
+### 10.2 검수 결과 — 로컬(`file://`) + 라이브(`https://beanalogue.github.io/voxconsult/`, 커밋 `5270679`)
+
+재현: `python3 qa/character_check.py` (로컬) · `python3 qa/character_check.py --live` (라이브)
+
+| 항목 | 결과 |
+|---|---|
+| 콘솔 에러 / 실패 요청 | **0건 / 0건** (데스크톱·모바일, 로컬·라이브) |
+| 가로 스크롤 | **0px** (1440/1440, 390/390), 넘침 요소 0 |
+| 캐릭터 전환 | 3종 모두 이름·역할·SVG·`aria-pressed` 전환, `localStorage`에 `{"id":"…"}` 저장, 새로고침 후 유지 |
+| `speaking` | 미리듣기·질문·피드백에서 `data-state="speaking"`, 입 모양 opacity 1, 음성 웨이브 애니메이션, 말풍선 진행 바 |
+| `listening` | 마이크 시작 시 `듣는 중`, 말풍선 "네, 말씀하세요. 듣고 있습니다.", 종료 후 `idle` |
+| `thinking` | 답변 제출 직후 `생각 중` + "논지를 정리해 보겠습니다", 1초 뒤 피드백 대사로 전환 |
+| 말풍선 대사 | STEP 0 인사 = `briefing.greet`, Q.01 대사 = `#q-text`와 일치, 다음 문항·추가 질문 답변·논지 피드백 모두 대사로 표시 |
+| 음성 프리셋 | 가짜 `speechSynthesis`(한국어 음성 3종)로 검증 — 서진 `SunHi`·pitch 0.95·rate 0.95 / 하은 `Google 한국의`·1.12·1.05 / 도윤 `InJoon`·0.82·1.00. 음성·속도 수동 변경(1.15×)도 발화 파라미터에 반영 |
+| 음성 API 없음 | `delete speechSynthesis` 환경에서 `speaking` → 자동 `idle`, 말풍선에 질문 전문 표시, 에러 0 |
+| 2트랙 회귀 | `qa/two_track_check.py`·`qa/live_two_track_check.py` 전 항목 통과(의뢰자 검수·초대·응답자 미리보기·수신함·패널·PIN·업로드) |
+| 폰트 | 말풍선 `Noto Serif KR`, 컨트롤 `Pretendard Variable` |
+
+### 10.3 증거 파일
+
+- 라이브: `qa/live-char-desktop-01-opening.png`, `live-char-desktop-02-speaking.png`, `live-char-desktop-03-voice-panel.png`, `live-char-desktop-04-brief-speaking.png`, `live-char-desktop-05-question.png`, `live-char-desktop-06-listening.png`, `live-char-desktop-07-thinking.png`, `live-char-desktop-08-feedback.png`, `live-char-desktop-09-analysis.png`, `live-char-desktop-10-no-tts.png`, `live-char-desktop-11-voice-preset.png`, `live-char-desktop-figure-{seojin,haeun,doyun}.png`, `live-char-mobile-01-opening.png` ~ `live-char-mobile-03-question.png`
+- 로컬 동일 세트: `qa/char-*.png` + `qa/character_report.json`
+- 재현 스크립트: `qa/character_check.py` (`--live`로 라이브)
+
+### 10.4 남은 확인
+
+- 헤드리스 Chromium에는 시스템 한국어 음성이 없어 **실제 음성 출력**은 들을 수 없었다. 캐릭터별 음성·피치·속도 매핑은 가짜 엔진으로 파라미터까지 검증했고, 실제 소리는 사용자의 Chrome/Android에 설치된 음성에 따라 달라진다(첫 진입 시 `voiceschanged`로 목록 갱신).
+- 캐릭터를 바꾸면 그 캐릭터의 기본 음성·속도로 돌아간다(사용자가 고른 음성은 캐릭터별이 아니라 현재 캐릭터에만 적용).
