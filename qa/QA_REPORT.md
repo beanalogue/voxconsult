@@ -301,3 +301,17 @@
 - `qa/landing-ko-desktop.png` · `qa/landing-en-desktop.png` · `qa/landing-ja-desktop.png` (1440 전체 페이지)
 - `qa/landing-ko-mobile.png` · `qa/landing-en-mobile.png` · `qa/landing-ja-mobile.png` (390 전체 페이지)
 - `qa/landing_report.json` — 언어별 렌더 텍스트·남은 한글 수·가로 스크롤·콘솔 에러
+
+### 12.5 라이브 클릭 검증 (사용자 동작 그대로)
+
+`https://beanalogue.github.io/voxconsult/` 에서 `?lang=ko`로 연 뒤 상단 `EN` → `JA`를 **실제 클릭**해 확인(`qa/landing_click_check.py --live`).
+
+| 클릭 | html lang | 헤드라인 | 모드 카드 1 | 랜딩 잔여 한글 | 결과 |
+|---|---|---|---|---|---|
+| (시작) KO | ko | 서면자문을, / 10분의 인터뷰로. | 자문 보내기 · 취합 | 885자(원문) | 기준 |
+| EN 클릭 | en | A written consultation, / in a ten-minute interview. | Send · collect | **0자** | 통과 |
+| JA 클릭 | ja | 書面諮問を、 / 10分のインタビューへ。 | 諮問を送る・集約 | **0자** | 통과 |
+| 다시 KO | ko | 서면자문을, / 10분의 인터뷰로. | 자문 보내기 · 취합 | — | 복귀 정상(탭 제목까지 한국어 복원) |
+
+- 콘솔 에러 0 · 실패 요청 0 · 가로 스크롤 0(1440·390) · 라이브 에셋 `?v=0.2.3.1`.
+- 증거: `qa/landing-click-live-ko.png` · `qa/landing-click-live-en.png` · `qa/landing-click-live-ja.png`, `qa/landing_report_live.json`.

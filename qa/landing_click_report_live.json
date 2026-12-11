@@ -1,0 +1,42 @@
+{
+ "ko": {
+  "html_lang": "ko",
+  "h1": "서면자문을,\n10분의 인터뷰로.",
+  "card1_h2": "자문 보내기 · 취합",
+  "card1_body": "1\n무엇을 넣는지\n\n자문요청 서류 — .hwp · .hwpx · .docx · .pdf · 텍스트 붙여넣기\n\n2\n무엇을 하는지\n\n응답자가 받을 AI 배경 브리핑과 인터뷰 질문을 미리 확인·조정하고, 6자리 PIN 초대 링크를 보냅니다\n\n3\n무엇을 얻는지\n\n원본 양식 그대로의 회신서 + 인터뷰 정리본을 수신합니다. 여러 명이면 패널 취합까지",
+  "card2_body": "1\n무엇을 넣는지\n\n의뢰자가 보낸 초대 링크·6자리 PIN, 또는 받은 서면자문 요청 서류를 직접 업로드·붙여넣기\n\n2\n무엇을 하는지\n\nSTEP 0 배경 브리핑 확인(🔊 배경 설명 듣기 · 추가 질문) → 말이나 글로 약 10분 인터뷰\n\n3\n무엇을 얻는지\n\n요청받은 원본 서면자문 양식 그대로 답변이 채워진 회신서를 완성·검수·내려받습니다",
+  "flow_h2": "묻는 사람도, 답하는 사람도\n빈칸을 보지 않습니다",
+  "panel_h2": "한 기관이 5~10명에게 보낼 때",
+  "footer": "서면자문을 인터뷰로. 모든 기관·인물·법령 인용은 데모용 예시입니다.",
+  "hangul_count": 885,
+  "ok": true,
+  "hangul_ok": true
+ },
+ "en": {
+  "html_lang": "en",
+  "h1": "A written consultation,\nin a ten-minute interview.",
+  "card1_h2": "Send · collect",
+  "card1_body": "1\nWhat you add\n\nThe consultation request — .hwp · .hwpx · .docx · .pdf · pasted text\n\n2\nWhat you do\n\nYou review and adjust the AI background briefing and interview questions the expert will receive, then send a six-digit PIN invite link.\n\n3\nWhat you get\n\nYou receive the reply letter in the original form plus the interview summary — and panel synthesis when several experts answer.",
+  "card2_body": "1\nWhat you add\n\nThe invite link and six-digit PIN from the requester, or upload or paste the request you received\n\n2\nWhat you do\n\nCheck the STEP 0 background briefing (🔊 listen to the briefing · ask more) → about ten minutes of interview, by voice or text\n\n3\nWhat you get\n\nFinish, review and download the reply letter, with your answers filled into the original consultation form",
+  "flow_h2": "Neither the asker nor the answerer\never faces a blank",
+  "panel_h2": "When one institution asks five to ten people",
+  "footer": "A written consultation, as an interview. Every institution, person and citation is sample data.",
+  "hangul_count": 0,
+  "ok": true,
+  "hangul_ok": true
+ },
+ "ja": {
+  "html_lang": "ja",
+  "h1": "書面諮問を、\n10分のインタビューへ。",
+  "card1_h2": "諮問を送る・集約",
+  "card1_body": "1\n入れるもの\n\n諮問依頼の書類 — .hwp · .hwpx · .docx · .pdf · テキスト貼り付け\n\n2\nすること\n\n回答者が受け取るAIの背景説明と質問を事前に確認・調整し、6桁のPIN招待リンクを送ります。\n\n3\n得られるもの\n\n原本様式そのままの回答書＋インタビュー整理本を受け取ります。複数名ならパネル集約まで。",
+  "card2_body": "1\n入れるもの\n\n依頼者が送った招待リンク・6桁PIN、または受け取った書面諮問の依頼書を直接アップロード・貼り付け\n\n2\nすること\n\nSTEP 0 背景説明を確認（🔊 背景説明を聞く・追加質問）→ 音声またはテキストで約10分のインタビュー\n\n3\n得られるもの\n\n依頼された原本の書面諮問様式そのままに回答が入った回答書を完成・確認・ダウンロードします",
+  "flow_h2": "尋ねる人も、答える人も、\n空欄を見ることはありません",
+  "panel_h2": "一つの機関が5〜10人に送るとき",
+  "footer": "書面諮問をインタビューに。機関・人物・法令の引用はすべてデモ用の例示です。",
+  "hangul_count": 0,
+  "ok": true,
+  "hangul_ok": true
+ },
+ "_errors": []
+}

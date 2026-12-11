@@ -1,0 +1,168 @@
+{
+ "desktop": {
+  "ko": {
+   "html_lang": "ko",
+   "active_lang_btn": "ko",
+   "h1": "서면자문을,\n10분의 인터뷰로.",
+   "lede": "요청서를 넣는 사람과 답하는 사람의 화면을 나눴습니다. 의뢰자는 응답자가 받을 AI 브리핑과 질문을 먼저 확인해 초대하고, 응답자는 배경 설명을 들은 뒤 말로 답합니다. 돌아오는 것은 원본 양식 그대로의 회신서입니다.",
+   "cta": "의뢰자로 시작\n응답자로 시작",
+   "trust": "무로그인 PIN 초대\n원본 양식 유지\n전문가 최종 검수",
+   "diagram": "의뢰자 모드\n자문 보내기\n\n01\n요청서 넣기\n02\n브리핑·질문 확인\n03\n회신서·정리본 수신\n초대 링크\nPIN 482913\n\n응답자 모드\n자문 답하기\n\n01\nPIN 입장·서류 넣기\n02\n배경 브리핑·인터뷰\n03\n원본 양식 회신서",
+   "card1": "의뢰자 모드\n\n자문 보내기 · 취합\n\n요청서를 넣고, 응답자가 받을 인터뷰를 확인한 뒤 링크를 보냅니다. 답이 도착하면 회신서와 인터뷰 정리본을 받습니다.\n\n1\n무엇을 넣는지\n\n자문요청 서류 — .hwp · .hwpx · .docx · .pdf · 텍스트 붙여넣기\n\n2\n무엇을 하는지\n\n응답자가 받을 AI 배경 브리핑과 인터뷰 질문을 미리 확인·조정하고, 6자리 PIN 초대 링크를 보냅니다\n\n3\n무엇을 얻는지\n\n원본 양식 그대로의 회신서 + 인터뷰 정리본을 수신합니다. 여러 명이면 패널 취합까지\n\n받는 결과물\n\n문\n회신서\n원본 양식 · 9칸 기입\n정\n인터뷰 정리본\n6문항 · 11분\n의뢰자로 시작",
+   "card2": "응답자 모드\n\n자문 답하기 · 회신\n\n초대 코드로 들어오거나 받은 요청서를 직접 넣으면, 배경 브리핑을 먼저 듣고 인터뷰가 시작됩니다. 답은 원본 양식 회신서가 됩니다.\n\n1\n무엇을 넣는지\n\n의뢰자가 보낸 초대 링크·6자리 PIN, 또는 받은 서면자문 요청 서류를 직접 업로드·붙여넣기\n\n2\n무엇을 하는지\n\nSTEP 0 배경 브리핑 확인(🔊 배경 설명 듣기 · 추가 질문) → 말이나 글로 약 10분 인터뷰\n\n3\n무엇을 얻는지\n\n요청받은 원본 서면자문 양식 그대로 답변이 채워진 회신서를 완성·검수·내려받습니다\n\n받는 결과물\n\n회\n원본 양식 회신서\n표·서체 유지 · 3종 톤 · 서명 묶음\n응답자로 시작",
+   "flow": "HOW IT WORKS\n\n묻는 사람도, 답하는 사람도\n빈칸을 보지 않습니다\n01\n해부\n\n요청서·법령·선례를 읽고, 양식의 기입 칸을 기준으로 질문을 역산합니다. 의뢰자는 이 질문을 미리 보고 고칠 수 있습니다.\n\n02\n인터뷰\n\n배경 브리핑 → Q + AI 가설 → 음성 답변 → 꼬리질문. 응답자는 설문지를 읽지 않고, 6자리 PIN만으로 들어옵니다.\n\n03\n조립\n\n말한 내용을 공문체로 다듬어 원본 양식 칸에 넣습니다. 응답자는 검수해 내려받고, 의뢰자는 회신서와 정리본을 함께 받습니다.",
+   "panel": "PANEL\n\n한 기관이 5~10명에게 보낼 때\n\n응답마다 다른 PIN 링크를 만들고, 결과는 공통 합의와 쟁점별 이견으로 자동 취합됩니다. 이견은 발언자 귀속 인용으로 남습니다.\n\n취합 미리보기\n이\n박\n정\n최\n4 / 5 응답\n참여 시점\n합의\n법적 성격\n이견\n재정 부담\n합의",
+   "footer": "voxconsult\nv0.2.3 · prototype\n\n서면자문을 인터뷰로. 모든 기관·인물·법령 인용은 데모용 예시입니다.\n\nGitHub\nMIT\n처음으로",
+   "hangul_lines": [
+    "서면자문을,10분의 인터뷰로.",
+    "요청서를 넣는 사람과 답하는 사람의 화면을 나눴습니다. 의뢰자는 응답자가 받을 AI 브리핑과 질문을 먼저 확인해 초대하고, 응답자는 배경 설명을 들은 뒤 말로 답합니다. 돌아오는 것은 원본 양식 그대로의 회신서입니다.",
+    "의뢰자로 시작",
+    "응답자로 시작",
+    "인터뷰 언어 한국어 · English · 日本語 — 외국인 전문가도 자국어로 답하고, 회신서는 요청서 원문 언어로 조립됩니다",
+    "무로그인 PIN 초대",
+    "원본 양식 유지",
+    "전문가 최종 검수",
+    "의뢰자 모드자문 보내기",
+    "01요청서 넣기",
+    "02브리핑·질문 확인",
+    "03회신서·정리본 수신"
+   ],
+   "hangul_count": 885,
+   "overflow": {
+    "sw": 1440,
+    "cw": 1440,
+    "offenders": []
+   },
+   "title": "voxconsult — 서면자문을 10분의 인터뷰로"
+  },
+  "en": {
+   "html_lang": "en",
+   "active_lang_btn": "en",
+   "h1": "A written consultation,\nin a ten-minute interview.",
+   "lede": "The person who sends the request and the expert who answers it get separate screens. The requester reviews the AI briefing and questions the expert will receive, then sends the invite; the expert hears the background and answers out loud. What comes back is the reply letter in the original form, unchanged.",
+   "cta": "Start as requester\nStart as responder",
+   "trust": "No sign-in, PIN invite\nOriginal form kept\nExpert's final review",
+   "diagram": "REQUESTER MODE\nSend the request\n\n01\nAdd the request\n02\nReview the briefing\n03\nReceive the reply\nInvite link\nPIN 482913\n\nRESPONDER MODE\nAnswer the request\n\n01\nEnter with the PIN\n02\nBriefing · interview\n03\nReply in the original form",
+   "card1": "Requester mode\n\nSend · collect\n\nAdd the request, review the interview the expert will receive, then send the link. When the answers arrive, you get the reply letter and the interview summary.\n\n1\nWhat you add\n\nThe consultation request — .hwp · .hwpx · .docx · .pdf · pasted text\n\n2\nWhat you do\n\nYou review and adjust the AI background briefing and interview questions the expert will receive, then send a six-digit PIN invite link.\n\n3\nWhat you get\n\nYou receive the reply letter in the original form plus the interview summary — and panel synthesis when several experts answer.\n\nWhat comes back\n\nR\nReply letter\nOriginal form · 9 cells\nS\nInterview summary\n6 questions · 11 min\nStart as requester",
+   "card2": "Responder mode\n\nAnswer · reply\n\nCome in with the invite code or add the request you received, hear the background briefing first, and the interview begins. Your answers become the reply letter in the original form.\n\n1\nWhat you add\n\nThe invite link and six-digit PIN from the requester, or upload or paste the request you received\n\n2\nWhat you do\n\nCheck the STEP 0 background briefing (🔊 listen to the briefing · ask more) → about ten minutes of interview, by voice or text\n\n3\nWhat you get\n\nFinish, review and download the reply letter, with your answers filled into the original consultation form\n\nWhat comes back\n\nR\nReply letter, original form\nTables and type kept · three tones · signature bundle\nStart as responder",
+   "flow": "HOW IT WORKS\n\nNeither the asker nor the answerer\never faces a blank\n01\nDissect\n\nWe read the request, the statute and the precedents, then work back from the form's cells to the questions. The requester sees every question in advance and can edit it.\n\n02\nInterview\n\nBriefing → question with an AI hypothesis → spoken answer → follow-up. The expert reads no questionnaire; the six-digit PIN is all they need.\n\n03\nAssemble\n\nWhat was said is polished into official prose and placed in the original form's cells. The expert reviews and downloads it; the requester receives the letter and the summary together.",
+   "panel": "PANEL\n\nWhen one institution asks five to ten people\n\nEach person gets their own PIN link, and the answers are synthesised into shared agreement and per-issue dissent. Dissent stays attributed to the person who raised it.\n\nSee the synthesis\n이\n박\n정\n최\n4 / 5 answered\nTiming\nAgreed\nLegal nature\nDissent\nFiscal burden\nAgreed",
+   "footer": "voxconsult\nv0.2.3 · prototype\n\nA written consultation, as an interview. Every institution, person and citation is sample data.\n\nGitHub\nMIT\nHome",
+   "hangul_lines": [],
+   "hangul_count": 0,
+   "overflow": {
+    "sw": 1440,
+    "cw": 1440,
+    "offenders": []
+   },
+   "title": "voxconsult — a ten-minute interview for a written consultation"
+  },
+  "ja": {
+   "html_lang": "ja",
+   "active_lang_btn": "ja",
+   "h1": "書面諮問を、\n10分のインタビューへ。",
+   "lede": "依頼書を入れる人と答える人の画面を分けました。依頼者は回答者が受け取るAIの背景説明と質問を先に確認して招待し、回答者は背景説明を聞いたうえで声で答えます。返ってくるのは原本様式そのままの回答書です。",
+   "cta": "依頼者として始める\n回答者として始める",
+   "trust": "ログイン不要のPIN招待\n原本様式を維持\n専門家の最終確認",
+   "diagram": "依頼者モード\n諮問を送る\n\n01\n依頼書を入れる\n02\n説明と質問を確認\n03\n回答書と整理本を受信\n招待リンク\nPIN 482913\n\n回答者モード\n諮問に答える\n\n01\nPINで入室・書類\n02\n背景説明・インタビュー\n03\n原本様式の回答書",
+   "card1": "依頼者モード\n\n諮問を送る・集約\n\n依頼書を入れ、回答者が受け取るインタビューを確認してからリンクを送ります。回答が届くと、回答書とインタビュー整理本を受け取ります。\n\n1\n入れるもの\n\n諮問依頼の書類 — .hwp · .hwpx · .docx · .pdf · テキスト貼り付け\n\n2\nすること\n\n回答者が受け取るAIの背景説明と質問を事前に確認・調整し、6桁のPIN招待リンクを送ります。\n\n3\n得られるもの\n\n原本様式そのままの回答書＋インタビュー整理本を受け取ります。複数名ならパネル集約まで。\n\n受け取る成果物\n\n書\n回答書\n原本様式・9欄記入\n整\nインタビュー整理本\n6問・11分\n依頼者として始める",
+   "card2": "回答者モード\n\n諮問に答える・返信\n\n招待コードで入るか、受け取った依頼書を直接入れると、背景説明を先に聞いてインタビューが始まります。答えは原本様式の回答書になります。\n\n1\n入れるもの\n\n依頼者が送った招待リンク・6桁PIN、または受け取った書面諮問の依頼書を直接アップロード・貼り付け\n\n2\nすること\n\nSTEP 0 背景説明を確認（🔊 背景説明を聞く・追加質問）→ 音声またはテキストで約10分のインタビュー\n\n3\n得られるもの\n\n依頼された原本の書面諮問様式そのままに回答が入った回答書を完成・確認・ダウンロードします\n\n受け取る成果物\n\n答\n原本様式の回答書\n表・書体を維持・3種トーン・署名一式\n回答者として始める",
+   "flow": "HOW IT WORKS\n\n尋ねる人も、答える人も、\n空欄を見ることはありません\n01\n解剖\n\n依頼書・法令・先例を読み、様式の記入欄を基準に質問を逆算します。依頼者はこの質問を事前に見て直せます。\n\n02\nインタビュー\n\n背景説明 → 質問とAI仮説 → 音声回答 → 追加質問。回答者はアンケートを読まず、6桁のPINだけで入ります。\n\n03\n組み立て\n\n話した内容を公文体に整えて原本様式の欄に入れます。回答者は確認してダウンロードし、依頼者は回答書と整理本を一緒に受け取ります。",
+   "panel": "PANEL\n\n一つの機関が5〜10人に送るとき\n\n回答ごとに別のPINリンクを作り、結果は共通の合意と論点別の異見に自動で集約されます。異見は発言者に帰属した引用として残ります。\n\n集約のプレビュー\n이\n박\n정\n최\n4 / 5 回答\n参加時期\n合意\n法的性格\n異見\n財政負担\n合意",
+   "footer": "voxconsult\nv0.2.3 · prototype\n\n書面諮問をインタビューに。機関・人物・法令の引用はすべてデモ用の例示です。\n\nGitHub\nMIT\n最初へ",
+   "hangul_lines": [],
+   "hangul_count": 0,
+   "overflow": {
+    "sw": 1440,
+    "cw": 1440,
+    "offenders": []
+   },
+   "title": "voxconsult — 書面諮問を10分のインタビューに"
+  }
+ },
+ "_desktop_errors": [],
+ "_desktop_failed": [],
+ "mobile": {
+  "ko": {
+   "html_lang": "ko",
+   "active_lang_btn": "ko",
+   "h1": "서면자문을,\n10분의 인터뷰로.",
+   "lede": "요청서를 넣는 사람과 답하는 사람의 화면을 나눴습니다. 의뢰자는 응답자가 받을 AI 브리핑과 질문을 먼저 확인해 초대하고, 응답자는 배경 설명을 들은 뒤 말로 답합니다. 돌아오는 것은 원본 양식 그대로의 회신서입니다.",
+   "cta": "의뢰자로 시작\n응답자로 시작",
+   "trust": "무로그인 PIN 초대\n원본 양식 유지\n전문가 최종 검수",
+   "diagram": "의뢰자 모드자문 보내기\n            \n              01요청서 넣기\n              02브리핑·질문 확인\n              03회신서·정리본 수신\n            \n          \n          \n            \n            초대 링크\n            PIN 482913\n          \n          \n            응답자 모드자문 답하기\n            \n              01PIN 입장·서류 넣기\n              02배경 브리핑·인터뷰\n              03원본 양식 회신서",
+   "card1": "의뢰자 모드\n\n자문 보내기 · 취합\n\n요청서를 넣고, 응답자가 받을 인터뷰를 확인한 뒤 링크를 보냅니다. 답이 도착하면 회신서와 인터뷰 정리본을 받습니다.\n\n1\n무엇을 넣는지\n\n자문요청 서류 — .hwp · .hwpx · .docx · .pdf · 텍스트 붙여넣기\n\n2\n무엇을 하는지\n\n응답자가 받을 AI 배경 브리핑과 인터뷰 질문을 미리 확인·조정하고, 6자리 PIN 초대 링크를 보냅니다\n\n3\n무엇을 얻는지\n\n원본 양식 그대로의 회신서 + 인터뷰 정리본을 수신합니다. 여러 명이면 패널 취합까지\n\n받는 결과물\n\n문\n회신서\n원본 양식 · 9칸 기입\n정\n인터뷰 정리본\n6문항 · 11분\n의뢰자로 시작",
+   "card2": "응답자 모드\n\n자문 답하기 · 회신\n\n초대 코드로 들어오거나 받은 요청서를 직접 넣으면, 배경 브리핑을 먼저 듣고 인터뷰가 시작됩니다. 답은 원본 양식 회신서가 됩니다.\n\n1\n무엇을 넣는지\n\n의뢰자가 보낸 초대 링크·6자리 PIN, 또는 받은 서면자문 요청 서류를 직접 업로드·붙여넣기\n\n2\n무엇을 하는지\n\nSTEP 0 배경 브리핑 확인(🔊 배경 설명 듣기 · 추가 질문) → 말이나 글로 약 10분 인터뷰\n\n3\n무엇을 얻는지\n\n요청받은 원본 서면자문 양식 그대로 답변이 채워진 회신서를 완성·검수·내려받습니다\n\n받는 결과물\n\n회\n원본 양식 회신서\n표·서체 유지 · 3종 톤 · 서명 묶음\n응답자로 시작",
+   "flow": "HOW IT WORKS\n\n묻는 사람도, 답하는 사람도\n빈칸을 보지 않습니다\n01\n해부\n\n요청서·법령·선례를 읽고, 양식의 기입 칸을 기준으로 질문을 역산합니다. 의뢰자는 이 질문을 미리 보고 고칠 수 있습니다.\n\n02\n인터뷰\n\n배경 브리핑 → Q + AI 가설 → 음성 답변 → 꼬리질문. 응답자는 설문지를 읽지 않고, 6자리 PIN만으로 들어옵니다.\n\n03\n조립\n\n말한 내용을 공문체로 다듬어 원본 양식 칸에 넣습니다. 응답자는 검수해 내려받고, 의뢰자는 회신서와 정리본을 함께 받습니다.",
+   "panel": "PANEL\n\n한 기관이 5~10명에게 보낼 때\n\n응답마다 다른 PIN 링크를 만들고, 결과는 공통 합의와 쟁점별 이견으로 자동 취합됩니다. 이견은 발언자 귀속 인용으로 남습니다.\n\n취합 미리보기\n이\n박\n정\n최\n4 / 5 응답\n참여 시점\n합의\n법적 성격\n이견\n재정 부담\n합의",
+   "footer": "voxconsult\nv0.2.3 · prototype\n\n서면자문을 인터뷰로. 모든 기관·인물·법령 인용은 데모용 예시입니다.\n\nGitHub\nMIT\n처음으로",
+   "hangul_lines": [
+    "서면자문을,10분의 인터뷰로.",
+    "요청서를 넣는 사람과 답하는 사람의 화면을 나눴습니다. 의뢰자는 응답자가 받을 AI 브리핑과 질문을 먼저 확인해 초대하고, 응답자는 배경 설명을 들은 뒤 말로 답합니다. 돌아오는 것은 원본 양식 그대로의 회신서입니다.",
+    "의뢰자로 시작",
+    "응답자로 시작",
+    "인터뷰 언어 한국어 · English · 日本語 — 외국인 전문가도 자국어로 답하고, 회신서는 요청서 원문 언어로 조립됩니다",
+    "무로그인 PIN 초대",
+    "원본 양식 유지",
+    "전문가 최종 검수",
+    "의뢰자 모드자문 보내기",
+    "01요청서 넣기",
+    "02브리핑·질문 확인",
+    "03회신서·정리본 수신"
+   ],
+   "hangul_count": 885,
+   "overflow": {
+    "sw": 390,
+    "cw": 390,
+    "offenders": []
+   },
+   "title": "voxconsult — 서면자문을 10분의 인터뷰로"
+  },
+  "en": {
+   "html_lang": "en",
+   "active_lang_btn": "en",
+   "h1": "A written consultation,\nin a ten-minute interview.",
+   "lede": "The person who sends the request and the expert who answers it get separate screens. The requester reviews the AI briefing and questions the expert will receive, then sends the invite; the expert hears the background and answers out loud. What comes back is the reply letter in the original form, unchanged.",
+   "cta": "Start as requester\nStart as responder",
+   "trust": "No sign-in, PIN invite\nOriginal form kept\nExpert's final review",
+   "diagram": "Requester modeSend the request\n            \n              01Add the request\n              02Review the briefing\n              03Receive the reply\n            \n          \n          \n            \n            Invite link\n            PIN 482913\n          \n          \n            Responder modeAnswer the request\n            \n              01Enter with the PIN\n              02Briefing · interview\n              03Reply in the original form",
+   "card1": "Requester mode\n\nSend · collect\n\nAdd the request, review the interview the expert will receive, then send the link. When the answers arrive, you get the reply letter and the interview summary.\n\n1\nWhat you add\n\nThe consultation request — .hwp · .hwpx · .docx · .pdf · pasted text\n\n2\nWhat you do\n\nYou review and adjust the AI background briefing and interview questions the expert will receive, then send a six-digit PIN invite link.\n\n3\nWhat you get\n\nYou receive the reply letter in the original form plus the interview summary — and panel synthesis when several experts answer.\n\nWhat comes back\n\nR\nReply letter\nOriginal form · 9 cells\nS\nInterview summary\n6 questions · 11 min\nStart as requester",
+   "card2": "Responder mode\n\nAnswer · reply\n\nCome in with the invite code or add the request you received, hear the background briefing first, and the interview begins. Your answers become the reply letter in the original form.\n\n1\nWhat you add\n\nThe invite link and six-digit PIN from the requester, or upload or paste the request you received\n\n2\nWhat you do\n\nCheck the STEP 0 background briefing (🔊 listen to the briefing · ask more) → about ten minutes of interview, by voice or text\n\n3\nWhat you get\n\nFinish, review and download the reply letter, with your answers filled into the original consultation form\n\nWhat comes back\n\nR\nReply letter, original form\nTables and type kept · three tones · signature bundle\nStart as responder",
+   "flow": "HOW IT WORKS\n\nNeither the asker nor the answerer\never faces a blank\n01\nDissect\n\nWe read the request, the statute and the precedents, then work back from the form's cells to the questions. The requester sees every question in advance and can edit it.\n\n02\nInterview\n\nBriefing → question with an AI hypothesis → spoken answer → follow-up. The expert reads no questionnaire; the six-digit PIN is all they need.\n\n03\nAssemble\n\nWhat was said is polished into official prose and placed in the original form's cells. The expert reviews and downloads it; the requester receives the letter and the summary together.",
+   "panel": "PANEL\n\nWhen one institution asks five to ten people\n\nEach person gets their own PIN link, and the answers are synthesised into shared agreement and per-issue dissent. Dissent stays attributed to the person who raised it.\n\nSee the synthesis\n이\n박\n정\n최\n4 / 5 answered\nTiming\nAgreed\nLegal nature\nDissent\nFiscal burden\nAgreed",
+   "footer": "voxconsult\nv0.2.3 · prototype\n\nA written consultation, as an interview. Every institution, person and citation is sample data.\n\nGitHub\nMIT\nHome",
+   "hangul_lines": [],
+   "hangul_count": 0,
+   "overflow": {
+    "sw": 390,
+    "cw": 390,
+    "offenders": []
+   },
+   "title": "voxconsult — a ten-minute interview for a written consultation"
+  },
+  "ja": {
+   "html_lang": "ja",
+   "active_lang_btn": "ja",
+   "h1": "書面諮問を、\n10分のインタビューへ。",
+   "lede": "依頼書を入れる人と答える人の画面を分けました。依頼者は回答者が受け取るAIの背景説明と質問を先に確認して招待し、回答者は背景説明を聞いたうえで声で答えます。返ってくるのは原本様式そのままの回答書です。",
+   "cta": "依頼者として始める\n回答者として始める",
+   "trust": "ログイン不要のPIN招待\n原本様式を維持\n専門家の最終確認",
+   "diagram": "依頼者モード諮問を送る\n            \n              01依頼書を入れる\n              02説明と質問を確認\n              03回答書と整理本を受信\n            \n          \n          \n            \n            招待リンク\n            PIN 482913\n          \n          \n            回答者モード諮問に答える\n            \n              01PINで入室・書類\n              02背景説明・インタビュー\n              03原本様式の回答書",
+   "card1": "依頼者モード\n\n諮問を送る・集約\n\n依頼書を入れ、回答者が受け取るインタビューを確認してからリンクを送ります。回答が届くと、回答書とインタビュー整理本を受け取ります。\n\n1\n入れるもの\n\n諮問依頼の書類 — .hwp · .hwpx · .docx · .pdf · テキスト貼り付け\n\n2\nすること\n\n回答者が受け取るAIの背景説明と質問を事前に確認・調整し、6桁のPIN招待リンクを送ります。\n\n3\n得られるもの\n\n原本様式そのままの回答書＋インタビュー整理本を受け取ります。複数名ならパネル集約まで。\n\n受け取る成果物\n\n書\n回答書\n原本様式・9欄記入\n整\nインタビュー整理本\n6問・11分\n依頼者として始める",
+   "card2": "回答者モード\n\n諮問に答える・返信\n\n招待コードで入るか、受け取った依頼書を直接入れると、背景説明を先に聞いてインタビューが始まります。答えは原本様式の回答書になります。\n\n1\n入れるもの\n\n依頼者が送った招待リンク・6桁PIN、または受け取った書面諮問の依頼書を直接アップロード・貼り付け\n\n2\nすること\n\nSTEP 0 背景説明を確認（🔊 背景説明を聞く・追加質問）→ 音声またはテキストで約10分のインタビュー\n\n3\n得られるもの\n\n依頼された原本の書面諮問様式そのままに回答が入った回答書を完成・確認・ダウンロードします\n\n受け取る成果物\n\n答\n原本様式の回答書\n表・書体を維持・3種トーン・署名一式\n回答者として始める",
+   "flow": "HOW IT WORKS\n\n尋ねる人も、答える人も、\n空欄を見ることはありません\n01\n解剖\n\n依頼書・法令・先例を読み、様式の記入欄を基準に質問を逆算します。依頼者はこの質問を事前に見て直せます。\n\n02\nインタビュー\n\n背景説明 → 質問とAI仮説 → 音声回答 → 追加質問。回答者はアンケートを読まず、6桁のPINだけで入ります。\n\n03\n組み立て\n\n話した内容を公文体に整えて原本様式の欄に入れます。回答者は確認してダウンロードし、依頼者は回答書と整理本を一緒に受け取ります。",
+   "panel": "PANEL\n\n一つの機関が5〜10人に送るとき\n\n回答ごとに別のPINリンクを作り、結果は共通の合意と論点別の異見に自動で集約されます。異見は発言者に帰属した引用として残ります。\n\n集約のプレビュー\n이\n박\n정\n최\n4 / 5 回答\n参加時期\n合意\n法的性格\n異見\n財政負担\n合意",
+   "footer": "voxconsult\nv0.2.3 · prototype\n\n書面諮問をインタビューに。機関・人物・法令の引用はすべてデモ用の例示です。\n\nGitHub\nMIT\n最初へ",
+   "hangul_lines": [],
+   "hangul_count": 0,
+   "overflow": {
+    "sw": 390,
+    "cw": 390,
+    "offenders": []
+   },
+   "title": "voxconsult — 書面諮問を10分のインタビューに"
+  }
+ },
+ "_mobile_errors": [],
+ "_mobile_failed": []
+}
