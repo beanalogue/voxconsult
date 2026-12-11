@@ -515,8 +515,8 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   display: flex; align-items: center; gap: 9px;
   font-size: 10.5px; letter-spacing: .13em; font-weight: 700; color: var(--muted);
 }
-.opening-label span {
-  width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center;
+.opening-label span:first-child {
+  width: 20px; height: 20px; flex-shrink: 0; border-radius: 50%; display: inline-grid; place-items: center;
   border: 1px solid var(--line-2); color: var(--bronze); font-family: var(--serif);
   font-size: 10px; letter-spacing: 0;
 }
