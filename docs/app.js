@@ -1979,6 +1979,8 @@
       try {
         const u = new SpeechSynthesisUtterance(text);
         u.lang = langMeta().speech;
+        // last requested speech language — read by the QA check and the voice panel
+        S.lastSpeech = u.lang;
         const v = resolveHostVoice();
         if (v) u.voice = v;
         u.pitch = hostChar().pitch;
@@ -2152,6 +2154,7 @@
     setHostLine(tt("studio.askListeningLine"), { typing: true });
     const rec = new SR();
     rec.lang = langMeta().speech;
+    S.lastRecLang = rec.lang;
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     S.askRec = rec;
@@ -2593,6 +2596,8 @@
      driving every screen. No user data passes through it. */
   window.__vox = {
     get lang() { return S.lang; },
+    get lastSpeech() { return S.lastSpeech || null; },
+    get lastRecLang() { return S.lastRecLang || null; },
     languages: LANGS,
     setLang,
     localizedSession,
