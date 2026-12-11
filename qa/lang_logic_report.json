@@ -1,0 +1,99 @@
+{
+ "loaded": true,
+ "langs": [
+  "ko",
+  "en",
+  "ja"
+ ],
+ "probes": {
+  "ko": {
+   "lang": "ko",
+   "sector": "공공정책",
+   "greet": "자문위원님, 안녕하십니까. 오늘 자문을 함께 정리할 AI 인터뷰어입니다. 질문부터 드리기 전에, 이 자문이 ",
+   "why1": "한국보건정책연구원이 「지역보건의료계획 수립 지침」 개정안을 검토하고 있습니다. 「지역보건법」 제7조는 시·도",
+   "agenda1": "참여의 법적 성격",
+   "chips": 4,
+   "qa": 7,
+   "q1field": "1. 자문 배경 및 핵심 쟁점",
+   "q1q": "이번 개정안에서 가장 견해가 갈릴 지점은 무엇이라고 보십니까?",
+   "q1guess": "참여의 법적 성격(권고↔의무)과 참여 시점이 핵심 쟁점이라는 가정",
+   "q1claims": 3,
+   "q1transcript": true,
+   "q3probe": true,
+   "ref1": "「지역보건법」 제7조",
+   "ref4note": "‘노력하여야 한다’는 연성 규정으로, 실효성 논란의 근거가 됩니다.",
+   "parse1": "표 3개 · 빈칸 12개 · 각주 4개",
+   "uiStage": "STEP 0 · 배경 브리핑",
+   "uiVoice": "지금 목소리: X · 피치 0.95 · 속도 0.95×",
+   "uiBubble": "Q01 답변"
+  },
+  "en": {
+   "lang": "en",
+   "sector": "Public policy",
+   "greet": "Good afternoon. I am the AI interviewer who will put this co",
+   "why1": "The Korea Institute for Health Policy is reviewing a draft a",
+   "agenda1": "Legal nature of participation",
+   "chips": 4,
+   "qa": 7,
+   "q1field": "1. Background and core issues",
+   "q1q": "Where do you expect the sharpest disagreement over this amen",
+   "q1guess": "That the legal nature (advisory or mandatory) and ",
+   "q1claims": 3,
+   "q1transcript": true,
+   "q3probe": true,
+   "ref1": "Regional Health Act, Article 7",
+   "ref4note": "‘Shall endeavour’ is a soft provision, w",
+   "parse1": "3 tables · 12 blanks · 4 footnotes",
+   "uiStage": "STEP 0 · Background briefing",
+   "uiVoice": "Voice now: X · pitch 0.95 · speed 0.95×",
+   "uiBubble": "Q01 answer"
+  },
+  "ja": {
+   "lang": "ja",
+   "sector": "公共政策",
+   "greet": "こんにちは。本日の諮問を一緒に整理するAIインタビュアーです。質問の前に、この諮問がなぜ依頼されたのか、私が何を読んでお",
+   "why1": "韓国保健政策研究院が「地域保健医療計画策定指針」の改正案を検討しています。「地域保健法」第7条は、市・道知事と市長・郡守",
+   "agenda1": "参加の法的性格",
+   "chips": 4,
+   "qa": 7,
+   "q1field": "1. 諮問の背景と核心論点",
+   "q1q": "今回の改正案で、最も見解が分かれるのはどこだとお考えですか。",
+   "q1guess": "参加の法的性格（勧告か義務か）と参加の時点が核心論点だという仮説",
+   "q1claims": 3,
+   "q1transcript": true,
+   "q3probe": true,
+   "ref1": "「地域保健法」第7条",
+   "ref4note": "「努めなければならない」という軟性規定で、実効性論争の根拠になります。",
+   "parse1": "表3個・空欄12個・脚注4個",
+   "uiStage": "STEP 0 · 背景説明",
+   "uiVoice": "現在の声：X · ピッチ 0.95 · 速度 0.95×",
+   "uiBubble": "Q01 回答"
+  }
+ },
+ "editGuard": {
+  "q": "제가 직접 고친 질문입니다",
+  "greet": "제가 고친 인사말",
+  "field": "1. Background and core issues"
+ },
+ "missing": [],
+ "uiCount": {
+  "en": 231,
+  "ja": 231
+ },
+ "ui": {
+  "en": 231,
+  "ja": 231,
+  "onlyEn": [],
+  "onlyJa": []
+ },
+ "htmlKeys": {
+  "count": 115,
+  "missingEn": [],
+  "missingJa": []
+ },
+ "jsKeys": {
+  "count": 71,
+  "missingEn": [],
+  "missingJa": []
+ }
+}

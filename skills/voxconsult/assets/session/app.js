@@ -4,11 +4,171 @@
   "use strict";
 
   const DATA = window.VOX_DATA || {};
+  const I18N = window.VOX_I18N || { ui: {}, hosts: {} };
+  const SCEN = window.VOX_I18N_SCEN || {};
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+  /* Interview languages. `ko` is the authored base of every scenario; `en` and
+     `ja` are overlaid from the scenario's i18n block (or the demo translations).
+     speech: BCP-47 tag for speechSynthesis / SpeechRecognition. */
+  const LANGS = {
+    ko: { code: "ko", speech: "ko-KR", label: "한국어", en: "Korean", ja: "韓国語" },
+    en: { code: "en", speech: "en-US", label: "English", en: "English", ja: "英語" },
+    ja: { code: "ja", speech: "ja-JP", label: "日本語", en: "Japanese", ja: "日本語" }
+  };
+  const LANG_KEY = "voxconsult.lang.v1";
+
+  /* ── language helpers ────────────────────────────────────────── */
+  function langCode() { return LANGS[S.lang] ? S.lang : "ko"; }
+  function langMeta() { return LANGS[langCode()]; }
+  function t(key, vars) {
+    const dict = (I18N.ui && I18N.ui[langCode()]) || {};
+    let out = dict[key];
+    if (out == null) return null;
+    if (vars) out = out.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? String(vars[k]) : m));
+    return out;
+  }
+  function tt(key, vars) {
+    const out = t(key, vars);
+    return out == null ? key : out;
+  }
+  function loadLang() {
+    let lang = "";
+    try { lang = window.localStorage.getItem(LANG_KEY) || ""; } catch (e) { /* storage is optional */ }
+    // an invite link may pin the interview language: ?lang=en
+    try {
+      const q = new URLSearchParams(window.location.search || "").get("lang") || "";
+      if (LANGS[q]) lang = q;
+    } catch (e) { /* URLSearchParams is optional */ }
+    if (!LANGS[lang]) {
+      const nav = String((navigator.language || "").split("-")[0]).toLowerCase();
+      lang = LANGS[nav] ? nav : "ko";
+    }
+    S.lang = LANGS[lang] ? lang : "ko";
+  }
+  function saveLang() {
+    try { window.localStorage.setItem(LANG_KEY, S.lang); } catch (e) { /* storage is optional */ }
+  }
+
+  /* Overlay a scenario's i18n block on the Korean base. Answers keep their ids.
+     A question the requester edited keeps its edited wording in every language. */
+  function localizedSession(session) {
+    if (!session) return session;
+    const lang = langCode();
+    if (lang === "ko") return session;
+    const demo = (session.key && SCEN[session.key] && SCEN[session.key][lang]) || null;
+    const own = (session.i18n && session.i18n[lang]) || null;
+    const ov = own || demo;
+    if (!ov) return session;
+    const out = Object.assign({}, session);
+    if (ov.sector) out.sector = ov.sector;
+    if (ov.parse) out.parse = ov.parse;
+    if (ov.opening) out.opening = ov.opening;
+    const bOv = (session.briefing && session.briefing.i18n && session.briefing.i18n[lang]) || (ov && ov.briefing) || null;
+    if (bOv) {
+      const merged = Object.assign({}, session.briefing, bOv);
+      if (session.briefing && session.briefing.greetEdited) merged.greet = session.briefing.greet;
+      out.briefing = merged;
+    }
+    const qs = (ov && ov.questions) || {};
+    out.questions = (session.questions || []).map(q => {
+      const o = qs[q.id] || (q.i18n && q.i18n[lang]) || null;
+      if (!o) return q;
+      const merged = Object.assign({}, q, o);
+      if (q._edited) merged.q = q.q;
+      return merged;
+    });
+    const rs = (ov && ov.refs) || {};
+    if (session.refs) {
+      const refs = {};
+      Object.keys(session.refs).forEach(id => {
+        const r = session.refs[id] || {};
+        const o = rs[id] || (r.i18n && r.i18n[lang]) || null;
+        refs[id] = o ? Object.assign({}, r, o) : r;
+      });
+      out.refs = refs;
+    }
+    return out;
+  }
+
+  function refreshView() { S.view = localizedSession(S.session); }
+  function viewS() { return S.view || S.session; }
+
+  const ORIG_TEXT = new WeakMap();
+  function origOf(el) {
+    let o = ORIG_TEXT.get(el);
+    if (!o) { o = { text: el.textContent, html: el.innerHTML, ph: el.getAttribute("placeholder"), aria: el.getAttribute("aria-label") }; ORIG_TEXT.set(el, o); }
+    return o;
+  }
+  function applyI18n(root) {
+    const scope = root || document;
+    document.documentElement.lang = langCode();
+    const title = t("doc.title");
+    if (title) document.title = title;
+    scope.querySelectorAll("[data-i18n]").forEach(el => {
+      const o = origOf(el);
+      const v = t(el.dataset.i18n);
+      el.textContent = v == null ? o.text : v;
+    });
+    scope.querySelectorAll("[data-i18n-html]").forEach(el => {
+      const o = origOf(el);
+      const v = t(el.dataset.i18nHtml);
+      el.innerHTML = v == null ? o.html : v;
+    });
+    scope.querySelectorAll("[data-i18n-ph]").forEach(el => {
+      const o = origOf(el);
+      const v = t(el.dataset.i18nPh);
+      el.setAttribute("placeholder", v == null ? (o.ph || "") : v);
+    });
+    scope.querySelectorAll("[data-i18n-aria]").forEach(el => {
+      const o = origOf(el);
+      const v = t(el.dataset.i18nAria);
+      el.setAttribute("aria-label", v == null ? (o.aria || "") : v);
+    });
+    syncLangUI();
+    updateAssembleLabels();
+  }
+
+  function updateAssembleLabels() {
+    const n = (S.session && S.session.questions ? S.session.questions.length : 6);
+    const cells = n + 3;
+    const set = (id, key, vars) => { const el = $(id); if (el) el.textContent = tt(key, vars); };
+    set("#as-1", "studio.assemble1", { n: n });
+    set("#as-2", "studio.assemble2");
+    set("#as-3", "studio.assemble3", { n: cells });
+    set("#as-4", "studio.assemble4");
+  }
+  function syncLangUI() {
+    $$("[data-lang]").forEach(b => {
+      const on = b.dataset.lang === langCode();
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    const note = $("#lang-note");
+    if (note) note.textContent = tt("top.langNote");
+  }
+
+  function setLang(lang, opts = {}) {
+    if (!LANGS[lang] || lang === S.lang) return;
+    S.lang = lang;
+    saveLang();
+    hostStop();
+    refreshView();
+    applyI18n(document);
+    if (S.session) renderSession();
+    if (S.draft) renderSend();
+    if (S.localResponse) renderInbox();
+    const active = $(".view.is-active");
+    if (active && active.id === "view-output") renderOutput();
+    if (active && active.id === "view-inbox") renderInbox();
+    if (!opts.silent) toast(`${langMeta().label} · ${langMeta().speech}`);
+  }
+
   const S = {
     mode: "requester",
+    lang: "ko",
+    view: null,
     session: null,
     draft: null,
     invited: false,
@@ -262,9 +422,17 @@
     const s = S.draft;
     if (!s) return;
     const b = s.briefing || {};
+    const loc = localizedSession(s) || s;
+    const lb = loc.briefing || b;
     const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
     const greet = $("#review-greet");
     if (greet) greet.value = b.greet || "";
+    const gPrev = $("#review-greet-preview");
+    if (gPrev) {
+      const shown = lb.greet && lb.greet !== b.greet ? lb.greet : "";
+      gPrev.hidden = !shown;
+      gPrev.innerHTML = shown ? `<b>${esc(langMeta().label)}</b>${esc(shown)}` : "";
+    }
     const why = $("#review-why");
     if (why) why.innerHTML = (b.why || []).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join("");
     const ctx = $("#review-context");
@@ -280,6 +448,12 @@
         <div><p class="ag-field">${esc(a.field)}</p><p class="ag-hint">${esc(a.hint || "")}</p></div>
       </li>`).join("");
     set("#review-count", `${s.questions.length}문항`);
+    const langNote = $("#review-lang-note");
+    if (langNote) {
+      langNote.textContent = langCode() === "ko"
+        ? "응답자 화면·질문·말풍선·음성이 한국어로 진행되고, 회신서도 요청서 원문 언어(한국어)로 조립됩니다."
+        : `응답자 화면·질문·말풍선·음성이 ${langMeta().label}로 진행되고, 회신서는 요청서 원문 언어(한국어)로 조립됩니다. 아래 미리보기가 응답자가 들을 문장입니다.`;
+    }
     renderReviewQuestions();
   }
 
@@ -287,10 +461,14 @@
     const list = $("#review-list");
     const s = S.draft;
     if (!list || !s) return;
+    const loc = localizedSession(s) || s;
+    const locQs = loc.questions || [];
     if (!s.questions.length) {
       list.innerHTML = `<li class="rq-empty">남은 질문이 없습니다. 아래에서 질문을 추가해 주세요.</li>`;
     } else {
-      list.innerHTML = s.questions.map((q, i) => `
+      list.innerHTML = s.questions.map((q, i) => {
+        const shown = locQs[i] && locQs[i].q && locQs[i].q !== q.q ? locQs[i].q : "";
+        return `
         <li class="rq">
           <div class="rq-head">
             <span class="rq-num">Q.${String(i + 1).padStart(2, "0")}</span>
@@ -298,11 +476,16 @@
             <button type="button" class="rq-del" data-del="${i}" aria-label="이 질문 빼기">빼기</button>
           </div>
           <textarea class="rq-input" data-q="${i}" rows="2" aria-label="질문 ${i + 1}">${esc(q.q)}</textarea>
-        </li>`).join("");
+          ${shown ? `<p class="rq-preview"><b>${esc(langMeta().label)}</b>${esc(shown)}</p>` : ""}
+        </li>`;
+      }).join("");
     }
     $$(".rq-input", list).forEach(ta => ta.addEventListener("input", () => {
       const i = Number(ta.dataset.q);
-      if (S.draft.questions[i]) S.draft.questions[i].q = ta.value;
+      if (S.draft.questions[i]) {
+        S.draft.questions[i].q = ta.value;
+        S.draft.questions[i]._edited = true;
+      }
     }));
     $$(".rq-del", list).forEach(btn => btn.addEventListener("click", () => {
       S.draft.questions.splice(Number(btn.dataset.del), 1);
@@ -397,6 +580,12 @@
   /* ── responder track ─────────────────────────────────────────── */
   function renderReplyState() {
     $$("#reply-track li").forEach((li, i) => li.classList.toggle("is-current", i === 0));
+    const langBlock = $("#reply-lang-block");
+    if (langBlock) {
+      if (langCode() === "ko") langBlock.textContent = "이 인터뷰는 한국어로 진행됩니다. 회신서도 요청서 원문 언어(한국어)로 조립됩니다.";
+      else langBlock.innerHTML = tt("reply.langBlock");
+      langBlock.hidden = false;
+    }
     const pins = $$("#pin-inputs input");
     if (pins.length) {
       const empty = pins.every(p => !p.value);
@@ -419,17 +608,19 @@
     S.askOpen = false;
     S.askThread = [];
     stopBriefing();
+    refreshView();
     renderSession();
     setView("studio", { noScroll: true });
     if (!opts.silent) window.scrollTo({ top: 0, behavior: "auto" });
   }
 
   function current() {
-    return S.session && S.session.questions ? S.session.questions[S.qi] : null;
+    const s = viewS();
+    return s && s.questions ? s.questions[S.qi] : null;
   }
 
   function renderSession() {
-    const s = S.session;
+    const s = viewS();
     if (!s) return;
     renderHost();
     const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
@@ -444,7 +635,7 @@
     if (back) {
       const to = S.origin === "send" ? "send" : (S.origin ? "reply" : "");
       back.hidden = !to;
-      if (to) back.textContent = to === "send" ? "← 의뢰자 모드" : "← 응답자 모드";
+      if (to) back.textContent = to === "send" ? tt("studio.backRequester") : tt("studio.backResponder");
     }
 
     const parseList = $("#parse-list");
@@ -461,7 +652,7 @@
 
   /* ── stage 0 · opening briefing ──────────────────────────────── */
   function renderStage() {
-    const s = S.session;
+    const s = viewS();
     if (!s) return;
     const opening = S.stage === "opening";
     const openCard = $("#opening-card");
@@ -472,7 +663,7 @@
     if (ans) ans.hidden = opening;
     const chip = $("#s-stage");
     if (chip) {
-      chip.textContent = opening ? "STEP 0 · 배경 브리핑" : "STEP 1 · 본 인터뷰";
+      chip.textContent = opening ? tt("studio.stage0") : tt("studio.stage1");
       chip.classList.toggle("is-next", !opening);
     }
     const rc = $("#ref-count");
@@ -485,12 +676,12 @@
   }
 
   function renderOpening() {
-    const s = S.session;
+    const s = viewS();
     if (!s) return;
     const b = s.briefing || {};
     const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
 
-    set("#opening-time", `약 ${s.minutes || 10}분`);
+    set("#opening-time", tt("studio.minutes", { n: s.minutes || 10 }));
     set("#opening-greet", b.greet || "질문에 들어가기 전에, 이 자문의 배경을 먼저 설명드리겠습니다.");
 
     const why = $("#opening-why");
@@ -509,7 +700,7 @@
             <p class="ctx-text">${esc(c.text)}</p>
           </div>
         </li>`).join("")
-        || `<li><span class="ctx-kind">자료</span><div><p class="ctx-text">연결된 참고자료가 없습니다.</p></div></li>`;
+        || `<li><span class="ctx-kind">${esc(tt("studio.ctxKind"))}</span><div><p class="ctx-text">${esc(tt("studio.noCtx"))}</p></div></li>`;
     }
 
     const agenda = $("#opening-agenda");
@@ -524,8 +715,8 @@
         </li>`).join("");
     }
 
-    set("#opening-count", `문항 ${s.questions.length}개 · 약 ${s.minutes || 10}분`);
-    set("#opening-time-note", b.timeNote || `문항 ${s.questions.length}개를 약 ${s.minutes || 10}분에 걸쳐 한 번에 하나씩 여쭙겠습니다.`);
+    set("#opening-count", tt("studio.openingCount", { n: s.questions.length, m: s.minutes || 10 }));
+    set("#opening-time-note", b.timeNote || tt("studio.openingTimeNote", { n: s.questions.length, m: s.minutes || 10 }));
 
     const chips = $("#ask-chips");
     if (chips) {
@@ -556,10 +747,10 @@
     if (!box) return;
     if (!S.askThread.length) { box.innerHTML = ""; return; }
     box.innerHTML = S.askThread.map(item => `
-      <div class="ask-q"><span>나</span>${esc(item.q)}</div>
+      <div class="ask-q"><span>${esc(tt("studio.me"))}</span>${esc(item.q)}</div>
       ${item.a
-        ? `<div class="ask-a"><span class="ask-who">AI 인터뷰어</span>${esc(item.a)}</div>`
-        : `<div class="ask-a is-typing"><span class="ask-who">AI 인터뷰어</span><span class="dots" aria-label="답변 준비 중"><i></i><i></i><i></i></span></div>`}`).join("");
+        ? `<div class="ask-a"><span class="ask-who">${esc(tt("studio.askWho"))}</span>${esc(item.a)}</div>`
+        : `<div class="ask-a is-typing"><span class="ask-who">${esc(tt("studio.askWho"))}</span><span class="dots" aria-label="${esc(tt("studio.thinking"))}"><i></i><i></i><i></i></span></div>`}`).join("");
     const last = box.lastElementChild;
     if (last) last.scrollIntoView({ block: "nearest" });
   }
@@ -568,7 +759,7 @@
     const b = (S.session && S.session.briefing) || {};
     const norm = String(question).replace(/\s+/g, "").toLowerCase();
     const hit = (b.qa || []).find(item => (item.keys || []).some(k => norm.includes(String(k).replace(/\s+/g, "").toLowerCase())));
-    return hit ? hit.a : (b.fallback || "제가 읽어 둔 자료에서 확인되는 범위까지 말씀드리겠습니다.");
+    return hit ? hit.a : (b.fallback || tt("studio.answerFallback"));
   }
 
   function askMore(text, spoken) {
@@ -604,21 +795,21 @@
   }
 
   function briefParts() {
-    const s = S.session;
+    const s = viewS();
     if (!s) return [];
     const b = s.briefing || {};
     const parts = [];
     if (b.greet) parts.push(b.greet);
     if (b.why && b.why.length) parts.push(...b.why);
     if (b.context && b.context.length) {
-      parts.push("제가 미리 읽어 둔 맥락은 다음과 같습니다.");
+      parts.push(tt("studio.briefContextLead"));
       b.context.forEach(c => parts.push(`${c.title}. ${c.text}`));
     }
     if (b.agenda && b.agenda.length) {
-      parts.push(`오늘 여쭐 핵심은 세 가지입니다. ${b.agenda.map((a, i) => `${i + 1}번, ${a.field}. ${a.hint || ""}`).join(" ")}`);
+      parts.push(tt("studio.briefAgendaLead", { items: b.agenda.map((a, i) => `${i + 1}. ${a.field}. ${a.hint || ""}`).join(" ") }));
     }
     if (b.timeNote) parts.push(b.timeNote);
-    parts.push("준비되시면 첫 질문으로 넘어가겠습니다.");
+    parts.push(tt("studio.briefReady"));
     return parts;
   }
 
@@ -628,7 +819,7 @@
     if (S.briefSpeaking) { stopBriefing(); return; }
     S.briefSpeaking = true;
     if (btn) btn.classList.add("is-speaking");
-    if (label) label.textContent = "읽기 멈추기";
+    if (label) label.textContent = tt("studio.listenStop");
     hostSay(briefParts(), { onDone: stopBriefing });
   }
 
@@ -640,7 +831,7 @@
     const btn = $("#btn-listen");
     const label = $("#listen-label");
     if (btn) btn.classList.remove("is-speaking");
-    if (label) label.textContent = "배경 설명 듣기";
+    if (label) label.textContent = tt("studio.listen");
   }
 
   function beginInterview() {
@@ -661,8 +852,9 @@
 
   function renderRail() {
     const list = $("#rail-list");
-    if (!list || !S.session) return;
-    list.innerHTML = S.session.questions.map((q, i) => {
+    const s0 = viewS();
+    if (!list || !s0) return;
+    list.innerHTML = s0.questions.map((q, i) => {
       const done = !!S.answers[q.id];
       const cur = i === S.qi && S.stage === "interview";
       return `<li><button class="rail-item ${done ? "is-done" : ""} ${cur ? "is-current" : ""}" data-q="${i}" type="button">
@@ -673,13 +865,13 @@
     }).join("");
     $$(".rail-item", list).forEach(btn => {
       btn.addEventListener("click", () => {
-        if (S.stage === "opening") { toast("배경 브리핑을 마친 뒤 문항을 열 수 있습니다."); return; }
+        if (S.stage === "opening") { toast(tt("studio.railLocked")); return; }
         const idx = Number(btn.dataset.q);
-        if (idx <= S.qi || S.answers[S.session.questions[idx].id]) {
+        if (idx <= S.qi || S.answers[viewS().questions[idx].id]) {
           S.qi = idx;
           renderRail(); renderQuestion(); renderCoverage();
         } else {
-          toast("아직 답하지 않은 문항입니다.");
+          toast(tt("studio.railUnanswered"));
         }
       });
     });
@@ -687,18 +879,19 @@
 
   function renderStream() {
     const stream = $("#stream");
-    if (!stream || !S.session) return;
+    const s = viewS();
+    if (!stream || !s) return;
     const parts = [];
     if (S.stage === "interview") {
-      const intro = (S.session.briefing && S.session.briefing.after) || S.session.opening;
-      if (intro) parts.push(`<div class="bubble bubble--ai"><span class="b-label">AI 인터뷰어</span>${esc(intro)}</div>`);
+      const intro = (s.briefing && s.briefing.after) || s.opening;
+      if (intro) parts.push(`<div class="bubble bubble--ai"><span class="b-label">${esc(tt("studio.askWho"))}</span>${esc(intro)}</div>`);
     }
-    S.session.questions.forEach((q, i) => {
+    s.questions.forEach((q, i) => {
       const a = S.answers[q.id];
       if (!a) return;
-      parts.push(`<div class="bubble bubble--answer"><span class="b-label">Q${String(i + 1).padStart(2, "0")} 답변</span>${esc(a.text)}</div>`);
+      parts.push(`<div class="bubble bubble--answer"><span class="b-label">${esc(tt("studio.answerBubble", { n: String(i + 1).padStart(2, "0") }))}</span>${esc(a.text)}</div>`);
       if (a.followup) {
-        parts.push(`<div class="bubble bubble--answer"><span class="b-label">보완</span>${esc(a.followup)}</div>`);
+        parts.push(`<div class="bubble bubble--answer"><span class="b-label">${esc(tt("studio.refine"))}</span>${esc(a.followup)}</div>`);
       }
       if (a.reflect) {
         parts.push(`<div class="bubble bubble--reflect">${esc(a.reflect)}</div>`);
@@ -711,8 +904,9 @@
 
   function renderCoverage() {
     const track = $("#coverage-track");
-    if (!track || !S.session) return;
-    const qs = S.session.questions;
+    const s = viewS();
+    if (!track || !s) return;
+    const qs = s.questions;
     const done = qs.filter(q => S.answers[q.id]).length;
     track.innerHTML = qs.map((q, i) => {
       const cls = S.answers[q.id] ? "is-done" : (i === S.qi && S.stage === "interview" ? "is-current" : "");
@@ -726,21 +920,21 @@
     if (pctEl) pctEl.textContent = String(pct);
     const note = $("#progress-note");
     if (note) note.textContent = S.stage === "opening"
-      ? `배경 브리핑 · 문항 ${qs.length}개`
-      : `${qs.length}개 문항 · ${done}개 완료`;
+      ? tt("studio.covProgressOpening", { n: qs.length })
+      : tt("studio.covProgress", { n: qs.length, d: done });
     const covNote = $("#cov-note");
     if (covNote) {
       covNote.textContent = S.stage === "opening"
-        ? "배경 브리핑 단계입니다. 이해하셨으면 아래에서 첫 질문을 시작하시면 됩니다."
+        ? tt("studio.covOpening")
         : done === qs.length
-          ? "모든 문항이 채워졌습니다. 회신서를 조립할 수 있습니다."
-          : `아직 ${qs.length - done}개 칸이 비어 있습니다. 대화 흐름을 따라가면 AI가 알아서 채웁니다.`;
+          ? tt("studio.covDone")
+          : tt("studio.covLeft", { n: qs.length - done });
     }
   }
 
   function renderQuestion() {
     const q = current();
-    if (!q || !S.session) return;
+    if (!q || !viewS()) return;
     const a = S.answers[q.id];
     const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
 
@@ -757,7 +951,7 @@
       updateCharCount();
     }
 
-    const refs = (q.refs || []).filter(id => S.session.refs && S.session.refs[id]);
+    const refs = (q.refs || []).filter(id => viewS().refs && viewS().refs[id]);
     const rc = $("#ref-count");
     if (rc && S.stage === "interview") rc.textContent = String(refs.length);
     ["#btn-refs", "#btn-refs-2"].forEach(sel => {
@@ -773,11 +967,11 @@
     const submit = $("#btn-submit");
     if (submit) {
       submit.textContent = a
-        ? (S.qi === S.session.questions.length - 1 ? "회신서 조립" : "다음 문항")
-        : "답변 제출";
+        ? (S.qi === viewS().questions.length - 1 ? tt("studio.assemble") : tt("studio.next"))
+        : tt("studio.submit");
     }
     const hint = $("#answer-hint");
-    if (hint) hint.textContent = a ? "답변을 저장했습니다. 보완할 내용이 있으면 고쳐 주세요." : "음성으로 편하게 말씀하세요";
+    if (hint) hint.textContent = a ? tt("studio.answerHintSaved") : tt("studio.answerHint");
 
     if (S.stage === "interview" && !S.hostSpeaking && S.hostState !== "listening" && S.hostState !== "thinking") {
       const line = a ? (a.reflect || "") : q.q;
@@ -803,12 +997,12 @@
     return `
       <div class="probe ${isPush ? "probe--pushback" : "probe--follow"}">
         <div class="probe-head">
-          ${isPush ? "2차 반박" : "꼬리 질문"}
-          ${isPush ? `<span class="persona">${esc(q.pushback.persona)} 시선</span>` : ""}
+          ${isPush ? esc(tt("studio.pushback")) : esc(tt("studio.followup"))}
+          ${isPush ? `<span class="persona">${esc(tt("studio.lens", { p: q.pushback.persona }))}</span>` : ""}
         </div>
         <p>${esc(probe.text)}</p>
-        <textarea id="probe-input" placeholder="${isPush ? "이 지적에 어떻게 답하시겠습니까? (선택)" : "짧게 보완해 주세요. (선택)"}">${esc(saved || "")}</textarea>
-        <button class="probe-skip" type="button" id="probe-skip">건너뛰고 다음으로</button>
+        <textarea id="probe-input" placeholder="${esc(isPush ? tt("studio.probePhPush") : tt("studio.probePhFollow"))}">${esc(saved || "")}</textarea>
+        <button class="probe-skip" type="button" id="probe-skip">${esc(tt("studio.probeSkip"))}</button>
       </div>`;
   }
 
@@ -833,7 +1027,7 @@
   function updateCharCount() {
     const input = $("#answer-input");
     const counter = $("#char-count");
-    if (counter) counter.textContent = `${input ? input.value.trim().length : 0}자`;
+    if (counter) counter.textContent = `${input ? input.value.trim().length : 0}${langCode() === "ko" ? "자" : tt("studio.charUnit")}`;
   }
 
   function submit() {
@@ -846,7 +1040,7 @@
     if (S.answers[q.id]) { advance(); return; }
 
     if (text.length < 8) {
-      toast("조금 더 구체적으로 말씀해 주세요. 한두 문장이면 충분합니다.");
+      toast(tt("studio.tooShort"));
       input.focus();
       return;
     }
@@ -873,7 +1067,7 @@
     const stillHere = () => S.session && current() && current().id === qid;
     hostStop();
     setHostState("thinking");
-    setHostLine("이 답변에서 잡힌 논지를 정리해 보겠습니다.", { typing: true });
+    setHostLine(tt("studio.thinkingLine"), { typing: true });
     window.setTimeout(() => {
       if (!stillHere()) return;
       hostSay([q.reflect || "", q.pushback ? q.pushback.text : (q.followup || "")]);
@@ -974,18 +1168,64 @@
       ${S.bundle ? bundleHTML() : ""}`;
 
     const formNote = $("#form-note");
-    if (formNote) formNote.textContent = `${S.session.file} · 기입 칸 ${(S.session.questions || []).length + 3}개에 매핑 (데모)`;
+    if (formNote) formNote.textContent = tt("output.formNote", { file: S.session.file, n: (S.session.questions || []).length + 3 });
     const toneNote = $("#tone-note");
     if (toneNote) {
       toneNote.textContent = S.tone === "official"
-        ? "사실은 그대로 두고 문장만 공문체로 바꿉니다."
+        ? tt("output.toneOfficialNote")
         : S.tone === "academic"
-          ? "‘~한다/~이다’체로 바꾸고 근거와 한정을 그대로 유지합니다."
-          : "한 문장 한 논지로 줄이고, 개조식 불릿으로 정리합니다.";
+          ? tt("output.toneAcademicNote")
+          : tt("output.toneBriefNote");
     }
+    renderCrossLingual();
     $$("#tone-switch button").forEach(b => b.classList.toggle("is-active", b.dataset.tone === S.tone));
+    const check1 = $("#check-1");
+    if (check1) check1.textContent = tt("output.check1", { n: (S.session.questions || []).length });
     const bundleToggle = $("#bundle-toggle");
     if (bundleToggle) bundleToggle.checked = S.bundle;
+  }
+
+  /* ── cross-lingual output · request language vs interview language ── */
+  function renderCrossLingual() {
+    const strip = $("#xl-strip");
+    if (!strip) return;
+    const lang = langCode();
+    if (lang === "ko" || !S.session) { strip.hidden = true; return; }
+    strip.hidden = false;
+    const orig = LANGS.ko;
+    const cur = langMeta();
+    const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+    set("#xl-title", tt("xl.title"));
+    const badges = $("#xl-badges");
+    if (badges) {
+      badges.innerHTML = `
+        <span class="xl-badge xl-badge--reply">${esc(tt("xl.badgeReply", { lang: orig.en }))}</span>
+        <span class="xl-badge xl-badge--interview">${esc(tt("xl.badgeInterview", { lang: cur.label }))}</span>`;
+    }
+    set("#xl-note", tt("xl.note", { lang: cur.label, orig: orig.en }));
+    const toggle = $("#btn-xl-toggle");
+    if (toggle) toggle.textContent = ($("#xl-body") && !$("#xl-body").hidden) ? tt("xl.close") : tt("xl.open");
+    set("#xl-compare-note", tt("xl.compareNote", { orig: orig.en, lang: cur.label }));
+    const list = $("#xl-list");
+    if (!list) return;
+    const baseQs = (S.session.questions || []);
+    const locQs = (viewS() && viewS().questions) || baseQs;
+    list.innerHTML = baseQs.map((bq, i) => {
+      const a = S.answers[bq.id];
+      const lq = locQs[i] || bq;
+      const qLocal = (lq.q && lq.q !== bq.q) ? lq.q : "";
+      return `<li class="xl-item">
+        <div class="xl-col xl-col--orig">
+          <p class="xl-label">${esc(tt("xl.qOriginal", { orig: orig.en }))}</p>
+          <p class="xl-q">${esc(bq.q)}</p>
+        </div>
+        <div class="xl-col xl-col--loc">
+          <p class="xl-label">${esc(tt("xl.aOriginal", { lang: cur.label }))}</p>
+          ${qLocal ? `<p class="xl-q xl-q--soft">${esc(qLocal)}</p>` : ""}
+          ${a ? `<p class="xl-a">${esc(a.text || "")}</p>` : `<p class="xl-a is-empty">${esc(tt("xl.empty"))}</p>`}
+        </div>
+      </li>`;
+    }).join("");
   }
 
   function bundleHTML() {
@@ -1128,13 +1368,20 @@
     const answered = Object.keys(S.answers || {}).length;
     if (!answered) return null;
     const expert = DATA.expert || {};
-    const interview = (s.questions || []).map(q => {
-      const a = S.answers[q.id] || {};
+    const loc = viewS() || s;
+    const baseQs = s.questions || [];
+    const locQs = loc.questions || baseQs;
+    const lang = langCode();
+    const interview = baseQs.map((bq, i) => {
+      const a = S.answers[bq.id] || {};
+      const lq = locQs[i] || bq;
       return {
-        q: q.q,
-        a: a.text || q.transcript || "",
+        q: bq.q,
+        qLocal: (lang !== "ko" && lq.q && lq.q !== bq.q) ? lq.q : "",
+        a: a.text || bq.transcript || "",
         followup: a.followup || "",
-        claims: (a.claims && a.claims.length ? a.claims : q.claims) || []
+        claims: (a.claims && a.claims.length ? a.claims : bq.claims) || [],
+        lang: lang
       };
     });
     const chars = interview.reduce((n, x) => n + (x.a || "").length, 0);
@@ -1150,6 +1397,9 @@
       done: stamp,
       minutes: minutes,
       status: "회신 완료",
+      lang: lang,
+      langLabel: langMeta().label,
+      origLabel: LANGS.ko.label,
       form: `${base}_${name}.hwpx`,
       note: `원본 양식 ${(s.questions || []).length + 3}칸 기입 · 서명 포함`,
       paper: {
@@ -1246,8 +1496,10 @@
             <p class="rcard-name">${esc(r.name)}${r.fresh ? `<em class="fresh-tag">방금 도착</em>` : ""}<span>${esc(r.affil || "")}</span></p>
             <p class="rcard-meta">회신 ${esc(r.done || "")} · 인터뷰 ${(r.interview || []).length}문항 · ${esc(String(r.minutes || 10))}분 · ${esc(r.note || "원본 양식 유지")}</p>
           </div>
+          ${r.lang && r.lang !== "ko" ? `<span class="lang-badge" title="${esc(tt("inbox.crossNote", { lang: r.langLabel || r.lang, lang2: r.origLabel || "한국어" }))}">${esc(String(r.langLabel || r.lang).slice(0, 3).toUpperCase())}</span>` : ""}
           <span class="badge badge-agree">${esc(r.status || "회신 완료")}</span>
         </header>
+        ${r.lang && r.lang !== "ko" ? `<p class="rcard-cross">${esc(tt("inbox.crossNote", { lang: r.langLabel || r.lang, lang2: r.origLabel || "한국어" }))}</p>` : ""}
         <div class="rcard-docs">
           <details class="doc-box">
             <summary>
@@ -1304,7 +1556,8 @@
     return `<ol class="iv-list">${list.map((it, i) => `
       <li>
         <p class="iv-q"><span>Q.${String(i + 1).padStart(2, "0")}</span>${esc(it.q)}</p>
-        <p class="iv-a">${esc(it.a || "미응답")}</p>
+        ${it.qLocal ? `<p class="iv-orig"><b>${esc(String(it.lang || "").toUpperCase())}</b>${esc(it.qLocal)}</p>` : ""}
+        <p class="iv-a">${it.lang && it.lang !== "ko" ? `<b class="iv-lang">${esc(String(it.lang).toUpperCase())}</b>` : ""}${esc(it.a || "미응답")}</p>
         ${it.followup ? `<p class="iv-follow"><b>보완</b> ${esc(it.followup)}</p>` : ""}
         ${(it.claims || []).length ? `<p class="iv-claims">${(it.claims || []).map(c => `<span>${esc(c)}</span>`).join("")}</p>` : ""}
       </li>`).join("")}</ol>`;
@@ -1379,10 +1632,11 @@
   /* ── reference drawer ────────────────────────────────────────── */
   function openDrawer() {
     if (!S.session) return;
+    const s = viewS();
     const refs = S.stage === "opening"
-      ? Object.keys(S.session.refs || {}).map(id => S.session.refs[id]).filter(Boolean)
-      : ((current() || {}).refs || []).map(id => S.session.refs && S.session.refs[id]).filter(Boolean);
-    if (!refs.length) { toast("이 문항에는 연결된 참고자료가 없습니다."); return; }
+      ? Object.keys(s.refs || {}).map(id => s.refs[id]).filter(Boolean)
+      : ((current() || {}).refs || []).map(id => s.refs && s.refs[id]).filter(Boolean);
+    if (!refs.length) { toast(tt("studio.noRefsForQ")); return; }
     S.refList = refs;
     S.refTab = 0;
     renderDrawerTabs();
@@ -1420,20 +1674,21 @@
       <p class="ref-head">${esc(r.head || "")}</p>
       <div class="ref-body">${text}</div>
       <p class="ref-note">${esc(r.note || "")}</p>
-      <p class="ref-demo">※ 데모용 예시 자료입니다. 스킬은 실제 법령·지침 원문을 확인해 연결합니다.</p>`;
+      <p class="ref-demo">${esc(tt("studio.refDemo"))}</p>`;
   }
 
   /* ── 인터뷰어 캐릭터 · 말풍선 · 목소리 ──────────────────────── */
   const HOST_KEY = "voxconsult.host.v1";
   const HOST_ORDER = ["seojin", "haeun", "doyun"];
-  const HOST_STATES = { idle: "대기", speaking: "말하는 중", listening: "듣는 중", thinking: "생각 중" };
+  const HOST_STATE_KEYS = { idle: "studio.stateIdle", speaking: "studio.stateSpeaking", listening: "studio.stateListening", thinking: "studio.stateThinking" };
   const HOST_RATES = [
-    { v: 0.85, label: "0.85× · 아주 차분" },
-    { v: 0.95, label: "0.95× · 차분" },
-    { v: 1, label: "1.00× · 보통" },
-    { v: 1.05, label: "1.05× · 또렷" },
-    { v: 1.15, label: "1.15× · 빠르게" }
+    { v: 0.85, key: "studio.rate085" },
+    { v: 0.95, key: "studio.rate095" },
+    { v: 1, key: "studio.rate100" },
+    { v: 1.05, key: "studio.rate105" },
+    { v: 1.15, key: "studio.rate115" }
   ];
+  function hostStateLabel(state) { return tt(HOST_STATE_KEYS[state] || "studio.stateIdle"); }
 
   function hostSVG(o) {
     return `<svg viewBox="0 0 120 120" role="img" aria-label="${esc(o.name)} 인터뷰어 캐릭터">
@@ -1538,7 +1793,11 @@
     try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
   }
 
-  function hostChar() { return HOSTS[S.hostChar] || HOSTS.seojin; }
+  function hostChar() {
+    const base = HOSTS[S.hostChar] || HOSTS.seojin;
+    const ov = I18N.hosts && I18N.hosts[langCode()] && I18N.hosts[langCode()][base.id];
+    return ov ? Object.assign({}, base, ov) : base;
+  }
 
   function loadHostPrefs() {
     try {
@@ -1564,12 +1823,14 @@
   function resolveHostVoice() {
     const vs = hostVoiceList();
     if (!vs.length) return null;
+    const speech = langMeta().speech;
+    const prefix = speech.slice(0, 2).toLowerCase();
     if (S.hostVoice) {
       const saved = vs.find(v => v.voiceURI === S.hostVoice);
-      if (saved) return saved;
+      if (saved && String(saved.lang || "").toLowerCase().indexOf(prefix) === 0) return saved;
     }
-    const ko = vs.filter(v => /^ko/i.test(v.lang || ""));
-    const pool = ko.length ? ko : vs;
+    const same = vs.filter(v => String(v.lang || "").toLowerCase().indexOf(prefix) === 0);
+    const pool = same.length ? same : vs;
     const pref = hostChar().prefer || [];
     for (let i = 0; i < pref.length; i += 1) {
       const hit = pool.find(v => String(v.name || "").toLowerCase().indexOf(pref[i]) >= 0);
@@ -1591,7 +1852,7 @@
     const host = $("#host");
     if (!host) return;
     host.dataset.state = state;
-    setHostText("#host-state-label", HOST_STATES[state] || HOST_STATES.idle);
+    setHostText("#host-state-label", hostStateLabel(state));
     const bubble = $("#host-bubble");
     if (bubble) bubble.classList.toggle("is-speaking", state === "speaking");
   }
@@ -1717,7 +1978,7 @@
       };
       try {
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = "ko-KR";
+        u.lang = langMeta().speech;
         const v = resolveHostVoice();
         if (v) u.voice = v;
         u.pitch = hostChar().pitch;
@@ -1749,19 +2010,19 @@
     const note = $("#host-voice-note");
     if (!note) return;
     if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
-      note.textContent = "이 브라우저는 음성 합성을 지원하지 않아, 말풍선 타이핑과 캐릭터 모션으로 진행합니다.";
+      note.textContent = tt("studio.voiceNone");
       return;
     }
     const v = resolveHostVoice();
-    const name = v ? `${v.name} (${v.lang})` : "브라우저 기본 음성";
-    note.textContent = `지금 목소리: ${name} · 피치 ${hostChar().pitch} · 속도 ${hostRate().toFixed(2)}×`;
+    const name = v ? `${v.name} (${v.lang})` : tt("studio.voiceBrowser");
+    note.textContent = tt("studio.voiceNote", { name: name, pitch: hostChar().pitch, rate: hostRate().toFixed(2) });
   }
 
   function fillHostVoiceSelect() {
     const sel = $("#host-voice-select");
     if (!sel) return;
     const vs = hostVoiceList();
-    const opts = [`<option value="">캐릭터 기본 음성</option>`].concat(
+    const opts = [`<option value="">${esc(tt("studio.voiceDefault"))}</option>`].concat(
       vs.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} · ${esc(v.lang)}</option>`)
     );
     sel.innerHTML = opts.join("");
@@ -1800,7 +2061,7 @@
     saveHostPrefs();
     renderHost();
     const c = hostChar();
-    if (!same) toast(`${c.name} · ${c.role}로 바꿨습니다.`);
+    if (!same) toast(tt("host.sampleChanged", { name: c.name, role: c.role }));
     hostSay(c.sample);
   }
 
@@ -1825,7 +2086,7 @@
 
     const rate = $("#host-rate-select");
     if (rate) {
-      rate.innerHTML = HOST_RATES.map(r => `<option value="${r.v}">${r.label}</option>`).join("");
+      rate.innerHTML = HOST_RATES.map(r => `<option value="${r.v}">${esc(tt(r.key))}</option>`).join("");
       rate.addEventListener("change", () => {
         S.hostRate = Number(rate.value);
         saveHostPrefs();
@@ -1876,7 +2137,7 @@
     const btn = $("#btn-ask-mic");
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      toast("이 브라우저에서는 음성 입력을 쓸 수 없습니다. 직접 적어 주세요.");
+      toast(tt("studio.micUnsupported"));
       return;
     }
     if (S.askRec) {
@@ -1888,9 +2149,9 @@
     }
     hostStop();
     setHostState("listening");
-    setHostLine("무엇이든 물어보세요. 듣고 있습니다.", { typing: true });
+    setHostLine(tt("studio.askListeningLine"), { typing: true });
     const rec = new SR();
-    rec.lang = "ko-KR";
+    rec.lang = langMeta().speech;
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     S.askRec = rec;
@@ -1899,7 +2160,7 @@
       const t = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : "";
       if (t) askMore(t, true);
     };
-    rec.onerror = () => toast("음성을 듣지 못했습니다. 직접 적어 주세요.");
+    rec.onerror = () => toast(tt("studio.micFailed"));
     rec.onend = () => {
       S.askRec = null;
       if (btn) btn.classList.remove("is-recording");
@@ -1920,7 +2181,7 @@
 
     hostStop();
     setHostState("listening");
-    setHostLine("네, 말씀하세요. 듣고 있습니다.", { typing: true });
+    setHostLine(tt("studio.listeningLine"), { typing: true });
     S.recording = true;
     btn.classList.add("is-recording");
     btn.setAttribute("aria-pressed", "true");
@@ -1946,7 +2207,7 @@
     if (label) label.textContent = "말로 답하기";
     typeTranscript(current() ? current().transcript : "");
     setHostState("idle");
-    setHostLine("말씀하신 내용을 답변 칸에 옮겼습니다. 고칠 부분이 있으면 다듬어 주세요.", { typing: true });
+    setHostLine(tt("studio.transcribedLine"), { typing: true });
   }
 
   function typeTranscript(text) {
@@ -2148,6 +2409,15 @@
   /* ── wiring ──────────────────────────────────────────────────── */
   function wire() {
     $$(".mode-tabs button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+    $$("[data-lang]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+    const xlToggle = $("#btn-xl-toggle");
+    if (xlToggle) xlToggle.addEventListener("click", () => {
+      const body = $("#xl-body");
+      if (!body) return;
+      body.hidden = !body.hidden;
+      xlToggle.setAttribute("aria-expanded", body.hidden ? "false" : "true");
+      xlToggle.textContent = body.hidden ? tt("xl.open") : tt("xl.close");
+    });
     window.addEventListener("hashchange", viewFromHash);
     initHost();
 
@@ -2249,6 +2519,7 @@
       if (S.draft) {
         S.draft.briefing = S.draft.briefing || {};
         S.draft.briefing.greet = greet.value;
+        S.draft.briefing.greetEdited = true;
       }
     });
     const addForm = $("#add-q-form");
@@ -2302,6 +2573,8 @@
   }
 
   function boot() {
+    loadLang();
+    applyI18n(document);
     wire();
     bootPresets();
     if (DATA.session) {
@@ -2315,4 +2588,17 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+
+  /* Debug/QA hook: lets a headless check read the language overlay without
+     driving every screen. No user data passes through it. */
+  window.__vox = {
+    get lang() { return S.lang; },
+    languages: LANGS,
+    setLang,
+    localizedSession,
+    view: viewS,
+    t: tt,
+    state: S,
+    applyI18n
+  };
 })();

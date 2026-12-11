@@ -1,7 +1,7 @@
 ---
 name: voxconsult
-description: Run a written consultation as two independent tracks. A requester parses the request (.hwp, .hwpx, .docx, .pdf, or pasted text), reviews the AI background briefing and questions the responder will receive, sends a 6-digit invite, then collects the reply letter in the original form plus an interview summary and panels. A responder enters by invite PIN or by uploading the request, hears the briefing, answers by voice, and reviews the filled original form. Use when handling a 서면자문 / written advisory request, filling a consultation reply form, inviting experts, collecting several opinions into one comparison, or converting a stiff questionnaire into an interview.
-argument-hint: "[파일경로 또는 요청서 텍스트] [--role requester|responder] [--out 회신서.hwpx]"
+description: Run a written consultation as two independent tracks, in Korean, English or Japanese. A requester parses the request (.hwp, .hwpx, .docx, .pdf, or pasted text), reviews the AI background briefing and questions the responder will receive, sends a 6-digit invite, then collects the reply letter in the original form plus an interview summary and panels. A responder enters by invite PIN or by uploading the request, hears the briefing, answers by voice, and reviews the filled original form. Use when handling a 서면자문 / written advisory request, filling a consultation reply form, inviting experts, collecting several opinions into one comparison, converting a stiff questionnaire into an interview, or interviewing a non-Korean expert in their own language and returning the reply letter in the requester's language.
+argument-hint: "[파일경로 또는 요청서 텍스트] [--role requester|responder] [--lang ko|en|ja] [--out 회신서.hwpx]"
 user-invocable: true
 allowed-tools: Read Write Edit Bash Glob Grep WebSearch WebFetch AskUserQuestion
 ---
@@ -39,6 +39,24 @@ The web session ships both sides as separate screens. In the skill, the role dec
 **On-screen interviewer** — the session stage gives the AI interviewer a face: three selectable SVG characters (서진 차분한 진행자 · 하은 명쾌한 분석가 · 도윤 친근한 대담자), each with a Web Speech voice preset (voice match, pitch, rate) that the responder can override and preview inside the studio. The greeting, each question, the follow-up and the pushback appear as the character's `“ … ”` speech bubble, and the figure moves through `idle` (breathing, blinking), `speaking` (mouth, voice wave), `listening` (nod) and `thinking` (glance, dots). Preferences persist in `localStorage`; when `speechSynthesis` is unavailable the bubble typing, progress highlight and motions still run.
 
 The requester must be able to change the greeting and the question list before the link is sent; those edits are what the responder sees and what the reply letter answers. The responder's answers plus the per-question follow-ups and claims become `04_output/interview_summary.md`, which travels with the reply letter.
+
+## Cross-lingual consultation
+
+The requester's language and the expert's language are not always the same — international joint research, a foreign reviewer on a panel, an overseas expert answering a Korean institute. Keep the two apart and never let one quietly replace the other.
+
+| | Language |
+|---|---|
+| **Request and reply letter** | the request's **original language**, unchanged. The form, fonts, cells and article numbering are the requester's. |
+| **Interview** | the **responder's language**, one of `ko` · `en` · `ja` (`--lang`). STEP 0 briefing (greeting, why, context, agenda, buttons), every `Q.01~` (`field`, `brief`, `q`, `guess`, `intent`, drawer summaries), the interviewer's name/role/intro and every `“ … ”` bubble line (greeting, question, follow-up, pushback, claim reflection), the TTS voice (`ko-KR` / `en-US` / `ja-JP`) and the speech-recognition language all switch together. |
+
+Rules:
+
+- **Scenario carries the languages.** Every localisable field takes an `i18n` block keyed by language code — `briefing.i18n.en`, `questions[].i18n.ja`, `refs[id].i18n.en`, plus a session-level `i18n` for `sector` and `parse`. `doc` (the reply letter skeleton) stays in the request's language; do not translate it. `build_session.py` passes these blocks through to `03_session/data.js` untouched.
+- **Same depth, not a summary.** The English/Japanese question is a rewrite of the same interview, not a shorter one: same `claims`, same follow-up, same pushback persona, same drawer citation, same sector-neutral honorific ("the expert" / 「先生」 rather than a default title). If a language block is missing, say so — do not fall back to Korean silently and do not let the expert answer Korean questions in an English session.
+- **Assemble in the requester's language.** After an EN/JA interview, `doc.sections` are written in the request's original language from the expert's answers, and `interview_summary.md` keeps the expert's own words with an `EN`/`JA` tag per answer plus the question as the request set it. The reply letter's sentences must be traceable to that original text; never machine-translate a number, name or citation.
+- **Character tone survives the switch.** Pitch and rate belong to the character (서진 · 하은 · 도윤), the voice belongs to the language: match a voice whose `lang` starts with the selected code, keep the same pitch/rate, and fall back to the browser default rather than speaking Korean with English text.
+- **Requester edits win.** If the requester edits the greeting or a question before issuing the invite, that edited wording is used in every language; never overwrite it with the pre-translated variant.
+- **State the languages in the hand-off.** Tell the requester which language the expert was interviewed in and that the letter is in the request's language, so nobody signs a letter they think was written in the other language.
 
 ## Pipeline
 
@@ -102,6 +120,7 @@ Write `02_scenario.json`:
 - `meta`: requester, title, deadline, fee, attachments, expected minutes.
 - `briefing` 호칭: the expert's sector ranges across 학계·의료·법조·산업·공공, and only some of them are called 교수. Do not use a sector-bound title such as "교수님" as the default greeting. If the request or expert profile gives a title, use it (`"이하준 교수님"`, `"김 변호사님"`, `"박 실장님"`); if not, open with `"자문위원님"` or `"선생님"`. The same rule applies to every line the session says out loud — greeting, follow-ups and closing.
 - `briefing`: what the AI interviewer says **before Q.01** — `greet` (one line, sitting down), `why[]` (two short paragraphs: why this request now, the decision behind it, the deadline), `context[]` (2–3 points already verified, each `{kind, title, text}`), `agenda[]` (the three things the session settles, each `{field, hint}`), `timeNote`, `after` (the line that opens Q.01), `chips[]` (suggested follow-ups), `qa[]` (`{keys[], a}` answers for `배경·자료 더 물어보기`) and `fallback` (what to say when the question runs past the material). Every fact in it must come from `meta`/`refs`/the parsed request — see `references/interview-design.md` §2.
+- `briefing.i18n.{en,ja}`, `questions[].i18n.{en,ja}`, `refs[id].i18n.{en,ja}`, session-level `i18n.{en,ja}`: the same content in the interview languages, with `qa[].keys` translated too (the keyword match runs in the interview language). See **Cross-lingual consultation** above.
 - `questions[]`: 5–7 items, each with `field` (the form cell it fills), `short`, `brief` (2–3 sentences), `q`, `guess` (a falsifiable hypothesis), `intent`, `refs[]`, `claims[]` (what to extract), `followup` when the answer is likely thin, and `pushback` with a real reviewer persona.
 - `refs{}`: the drawer contents — statute article, guideline excerpt, precedent — each with a highlighted phrase and one line on why it matters.
 - `doc`: the reply letter skeleton the model will fill from answers in Stage 4.
@@ -120,7 +139,7 @@ python3 -m http.server 8787 --directory 03_session
 
 - The session opens on **Step 0 · 배경 브리핑**: why the request exists, the 2–3 points already read, the three questions ahead and the minutes. Q.01 stays hidden until the expert presses `네, 이해했습니다 · 첫 질문 시작`.
 - The session is a static app: no account, no server-side transcript. A PIN in the invite link is the only gate.
-- Speech output uses the browser's Web Speech API; speech input uses the mic plus the browser recognizer when available, otherwise the expert types. Both paths write the same answer field.
+- Speech output uses the browser's Web Speech API; speech input uses the mic plus the browser recognizer when available, otherwise the expert types. Both paths write the same answer field. The TTS utterance `lang` and the recognizer `lang` follow the selected interview language (`ko-KR` / `en-US` / `ja-JP`), and `?lang=en` on the session URL pins it.
 - The reference drawer stays closed until the expert asks for a citation.
 - Answers autosave to `localStorage`; the expert can download `03_answers.json` at the end, or the requester can collect it from the same device.
 
@@ -158,6 +177,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/voxconsult/scripts/assemble.py" \
 9. **Human final check**: the expert confirms the assembled document before it is sent. State this in the hand-off.
 10. **Requester preview**: the greeting and every question shown to the requester before the invite match what the responder sees, and the edited wording reaches the assembled letter.
 11. **Two documents delivered**: the requester receives the reply letter in the original form and the interview summary; the responder receives the reply letter alone. Neither document contains a claim absent from the other.
+12. **Cross-lingual integrity**: in an EN/JA session no Korean sentence leaks into the briefing, question, bubble, drawer or TTS language; the TTS `lang` matches the selected language; the reply letter is in the request's original language with an original-text comparison, and the summary keeps the expert's own words with a language tag.
 
 ## Failure modes
 

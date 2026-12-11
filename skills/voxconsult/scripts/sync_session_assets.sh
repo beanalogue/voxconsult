@@ -6,5 +6,5 @@ ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 SRC="$ROOT/web"
 DEST="$ROOT/skills/voxconsult/assets/session"
 mkdir -p "$DEST"
-cp "$SRC"/index.html "$SRC"/styles.css "$SRC"/app.js "$SRC"/data.js "$DEST"/
+cp "$SRC"/index.html "$SRC"/styles.css "$SRC"/app.js "$SRC"/data.js "$SRC"/i18n.js "$SRC"/i18n-scen.js "$DEST"/
 echo "synced web/ → $DEST"

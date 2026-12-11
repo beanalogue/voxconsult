@@ -56,6 +56,10 @@ def normalize(scenario: dict, answers: dict, pin: str) -> dict:
         "refs": scenario.get("refs", {}),
         "doc": scenario.get("doc", {}),
         "bundle": scenario.get("bundle", {}),
+        # cross-lingual interview: scenario-level overlays (sector, parse) for
+        # languages other than the request's. briefing/questions/refs carry
+        # their own `i18n` blocks and pass through above untouched.
+        "i18n": scenario.get("i18n", {}),
     }
 
     # stable field ids: explicit, else document order
