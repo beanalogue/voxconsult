@@ -105,4 +105,5 @@
 - **규칙 명문화**: 자문위원의 직군(학계·의료·법조·산업·공공)이 다양하므로 '교수님' 등 특정 직군 호칭을 기본값으로 쓰지 않는다. 요청서·전문가 프로필에 지정된 호칭이 있으면 그것을, 없으면 '자문위원님' 또는 '선생님'을 쓴다. — `SKILL.md`(Stage 2 `briefing` · 품질 게이트 8), `references/interview-design.md` §2, `README.md`(인터뷰 설계 원칙)에 반영.
 - **전수 검색**: `교수님` 잔존 0건. 남은 "교수"는 샘플 인물의 직위(이하준 교수·경력요약서)와 예시 본문(학회지·한의약)으로, 예시 사례로서 유지.
 - **라이브 확인** (https://beanalogue.github.io/voxconsult/, 배포 커밋 `7d5d09c`): 세 프리셋 모두 STEP 0 인사가 "자문위원님, 안녕하십니까"로 표시됨. 증거: `qa/live-greeting-honorific.png`(공공정책), `qa/live-greeting-industry.png`(산업/규제).
-- **미실시**: 로컬 Playwright 재실행은 이 환경의 Chromium 라이브러리(`libnspr4.so`) 부재로 불가하여, 라이브 URL 실측으로 대체했다. `data.js` 문법은 esprima 파싱으로 확인.
+- **검수**: `qa/run_opening_qa.py`를 로컬 Chromium(`LD_LIBRARY_PATH=/workspace/work/chromedeps/root/usr/lib/x86_64-linux-gnu`)으로 재실행 — 데스크톱 1440·모바일 390에서 STEP 0 진입 시 Q.01 비노출, 후속 질문·Q.01 전환·프리셋 3종 모두 통과. 콘솔 에러 **0건**, 실패 요청 **0건**, 모바일 가로 스크롤 **0px**. 증거: `qa/universal-desktop-01-opening.png`(인사 "자문위원님, 안녕하십니까"), `qa/universal-mobile-01-opening.png`, `qa/universal-desktop-opening-{research,industry}.png`.
+- **data.js 문법**: esprima 파싱 통과(3개 사본 동일).
