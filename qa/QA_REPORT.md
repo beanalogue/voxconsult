@@ -315,3 +315,14 @@
 
 - 콘솔 에러 0 · 실패 요청 0 · 가로 스크롤 0(1440·390) · 라이브 에셋 `?v=0.2.3.1`.
 - 증거: `qa/landing-click-live-ko.png` · `qa/landing-click-live-en.png` · `qa/landing-click-live-ja.png`, `qa/landing_report_live.json`.
+
+### 12.6 함께 고친 옆자리 누수 (같은 다국어 결함)
+
+첫 화면을 고치며 EN/JA 스튜디오에서 한국어가 새던 두 곳을 같이 잡았다(사전에는 키가 있는데 화면이 그 키를 쓰지 않던 곳).
+
+| 위치 | 증상 | 수정 |
+|---|---|---|
+| 응답자 PIN 입장 토스트 2종 (`#btn-pin`) | EN/JA에서도 `초대 코드 확인 · 응답자 화면을 엽니다.` | `tt("reply.pinToast6"·"reply.pinToastOk")`로 사전 사용, KO 문구도 사전에 명시 |
+| 오른쪽 `이 답변에서 잡힌 논지` 빈 상태 | EN/JA에서 `답변을 제출하면 정리됩니다.` | `#claims .claims-empty`에 `data-i18n="studio.claimsEmpty"` + 렌더 경로도 `tt()` 사용 |
+
+- 실측: KO/EN/JA 각각 PIN 미입력·입장 토스트와 빈 논지 문구가 해당 언어로 표시, 콘솔 에러 0.

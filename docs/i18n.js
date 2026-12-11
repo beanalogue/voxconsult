@@ -66,6 +66,7 @@ window.VOX_I18N = {
       "studio.micUnsupported": "이 브라우저에서는 음성 입력을 쓸 수 없습니다. 직접 적어 주세요.",
       "studio.micFailed": "음성을 듣지 못했습니다. 직접 적어 주세요.",
       "studio.charUnit": "자",
+      "studio.claimsEmpty": "답변을 제출하면 정리됩니다.",
       "studio.mic": "말로 답하기",
       "studio.answer": "답변",
       "studio.stateIdle": "대기",
@@ -83,6 +84,8 @@ window.VOX_I18N = {
       "studio.assemble4": "경력 · 수당명세서 · 서명",
 
       "reply.langBlock": "이 인터뷰는 <b>한국어</b>로 진행됩니다. 회신서도 요청서 원문 언어(<b>한국어</b>)로 조립됩니다.",
+      "reply.pinToast6": "6자리 초대 코드를 입력해 주세요. 데모 코드는 482913입니다.",
+      "reply.pinToastOk": "초대 코드 확인 · 응답자 화면을 엽니다.",
 
       "output.formNote": "{file} · 기입 칸 {n}개에 매핑 (데모)",
       "output.toneOfficialNote": "사실은 그대로 두고 문장만 공문체로 바꿉니다.",

@@ -993,7 +993,7 @@
     const box = $("#claims");
     if (!box) return;
     if (!a || !a.claims || !a.claims.length) {
-      box.innerHTML = `<li class="claims-empty">답변을 제출하면 정리됩니다.</li>`;
+      box.innerHTML = `<li class="claims-empty">${esc(tt("studio.claimsEmpty"))}</li>`;
       return;
     }
     box.innerHTML = a.claims.map(c => `<li>${esc(c)}</li>`).join("");
@@ -2431,12 +2431,12 @@
     const pinBtn = $("#btn-pin");
     if (pinBtn) pinBtn.addEventListener("click", () => {
       const code = pins.map(p => p.value).join("");
-      if (code.length !== 6) { toast("6자리 초대 코드를 입력해 주세요. 데모 코드는 482913입니다."); return; }
+      if (code.length !== 6) { toast(tt("reply.pinToast6")); return; }
       S.pin = code;
       S.origin = "invite";
       const session = S.invitedSession || (DATA.presets && DATA.presets.policy);
       if (!session) { toast("열 수 있는 자문이 없습니다."); return; }
-      toast("초대 코드 확인 · 응답자 화면을 엽니다.");
+      toast(tt("reply.pinToastOk"));
       window.setTimeout(() => startSession(session), 400);
     });
   }
