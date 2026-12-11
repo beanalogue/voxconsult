@@ -1,5 +1,7 @@
 /* voxconsult — prototype interactions
-   No framework, no network calls, no storage of personal data. */
+   No framework, no storage of personal data. The only network calls are the
+   free, key-less translation endpoints used when the responder asks to hear the
+   interview in a language the demo was not authored in (see translateText). */
 (function () {
   "use strict";
 
@@ -26,6 +28,51 @@
   };
   const LANG_KEY = "voxconsult.lang.v1";
 
+  /* Major international languages the responder may also hear and answer in.
+     The picker offers only these plus the four interview languages above, so a
+     device that ships dozens of regional voices (Konkani, Welsh, …) no longer
+     floods the dropdown. `speech` is what speechSynthesis / SpeechRecognition
+     take; `tl` is what the free translation endpoints take; `label` is the
+     language's own name and `ko` its Korean name. */
+  const MAJOR = [
+    { code: "id", speech: "id-ID", tl: "id", label: "Bahasa Indonesia", ko: "인도네시아어" },
+    { code: "ms", speech: "ms-MY", tl: "ms", label: "Bahasa Melayu", ko: "말레이어" },
+    { code: "vi", speech: "vi-VN", tl: "vi", label: "Tiếng Việt", ko: "베트남어" },
+    { code: "th", speech: "th-TH", tl: "th", label: "ไทย", ko: "태국어" },
+    { code: "es", speech: "es-ES", tl: "es", label: "Español", ko: "스페인어" },
+    { code: "fr", speech: "fr-FR", tl: "fr", label: "Français", ko: "프랑스어" },
+    { code: "de", speech: "de-DE", tl: "de", label: "Deutsch", ko: "독일어" },
+    { code: "it", speech: "it-IT", tl: "it", label: "Italiano", ko: "이탈리아어" },
+    { code: "pt", speech: "pt-BR", tl: "pt", label: "Português", ko: "포르투갈어" },
+    { code: "ru", speech: "ru-RU", tl: "ru", label: "Русский", ko: "러시아어" },
+    { code: "ar", speech: "ar-SA", tl: "ar", label: "العربية", ko: "아랍어" },
+    { code: "hi", speech: "hi-IN", tl: "hi", label: "हिन्दी", ko: "힌디어" },
+    { code: "tr", speech: "tr-TR", tl: "tr", label: "Türkçe", ko: "터키어" }
+  ];
+  const MAJOR_BY = {};
+  MAJOR.forEach(m => { MAJOR_BY[m.code] = m; });
+
+  /* every language the voice picker offers; the four interview languages keep
+     their UI metadata from LANGS */
+  function speechMeta(code) {
+    if (LANGS[code]) return LANGS[code];
+    return MAJOR_BY[code] || LANGS.ko;
+  }
+  /* the name shown in the picker: native name, plus the Korean name on a KO page */
+  function pickLabel(code) {
+    if (LANGS[code]) return langName(code);
+    const m = MAJOR_BY[code];
+    if (!m) return String(code || "");
+    return (langCode() === "ko" && m.ko) ? `${m.label} · ${m.ko}` : m.label;
+  }
+  /* the name used inside a sentence ("…로 읽습니다"): one name only */
+  function spokenLangName(code) {
+    if (LANGS[code]) return langName(code);
+    const m = MAJOR_BY[code];
+    if (!m) return String(code || "");
+    return langCode() === "ko" ? m.ko : m.label;
+  }
+
   /* ── language helpers ────────────────────────────────────────── */
   function langCode() { return LANGS[S.lang] ? S.lang : "ko"; }
   function langMeta() { return LANGS[langCode()]; }
@@ -33,6 +80,25 @@
   function langName(code) {
     const m = LANGS[code] || LANGS.ko;
     return (m.name && m.name[langCode()]) || m.label;
+  }
+
+  /* ── voice language (what the interviewer speaks, may differ from the page) ──
+     Default: the page language, read with the authored text and the native
+     audio. Choosing another language translates each line on the fly and reads
+     it with that language's system voice. */
+  function voiceLangCode() {
+    const c = S.hostVoiceLang;
+    if (c && (LANGS[c] || MAJOR_BY[c])) return c;
+    return langCode();
+  }
+  function voiceLangMeta() { return speechMeta(voiceLangCode()); }
+  function isVoiceTranslated() { return voiceLangCode() !== langCode(); }
+  function voiceLabel() { return pickLabel(voiceLangCode()); }
+  function translateSource() { return langCode() === "zh" ? "zh-CN" : langCode(); }
+  function translateTarget(code) {
+    if (code === "zh") return "zh-CN";
+    const m = MAJOR_BY[code];
+    return m ? m.tl : code;
   }
   function t(key, vars) {
     const dict = (I18N.ui && I18N.ui[langCode()]) || {};
@@ -166,15 +232,16 @@
     S.lang = lang;
     saveLang();
     hostStop();
-    // a voice picked for the previous language would read the new language with
-    // the wrong pronunciation — go back to the native voice when it no longer fits
+    // the voice follows the page language again: an authored line keeps its
+    // native audio, a translated reading would no longer match the page text
+    S.hostVoiceLang = lang;
     if (S.hostVoice) {
       const v = hostVoiceList().find(x => x.voiceURI === S.hostVoice);
-      if (!v || langPrefix(v.lang) !== langPrefix(langMeta().speech)) {
+      if (!v || langTag(v.lang) !== langTag(langMeta().speech)) {
         S.hostVoice = "";
-        saveHostPrefs();
       }
     }
+    saveHostPrefs();
     refreshView();
     applyI18n(document);
     if (S.session) renderSession();
@@ -217,6 +284,7 @@
     askRec: null,
     hostChar: "seojin",
     hostVoice: "",
+    hostVoiceLang: "",
     hostRate: null,
     hostState: "idle",
     hostToken: 0,
@@ -227,7 +295,10 @@
     audioEl: null,
     lastEngine: "",
     lastVoiceURI: "",
-    bubbleText: ""
+    lastSpoken: "",
+    lastTranslate: null,
+    bubbleText: "",
+    bubbleSeq: 0
   };
 
   const PRESET_ORDER = ["policy", "research", "industry"];
@@ -802,7 +873,7 @@
     // 첫 인사는 캐릭터가 말풍선으로 건넨다(카드 안 같은 문장은 인쇄용으로 남긴다).
     if (!S.hostSpeaking && S.hostState !== "listening" && S.hostState !== "thinking") {
       const greet = b.greet || "질문에 들어가기 전에, 이 자문의 배경을 먼저 설명드리겠습니다.";
-      if (S.bubbleText !== greet) setHostLine(greet, { typing: true });
+      if (S.bubbleText !== greet) showBubble(greet, { typing: true });
       setHostState("idle");
     }
   }
@@ -1008,6 +1079,7 @@
     set("#q-field", q.field);
     set("#q-brief", q.brief);
     set("#q-text", q.q);
+    renderQTranslation(q.q);
     set("#guess-text", q.guess);
     set("#intent-text", q.intent || "");
 
@@ -1043,10 +1115,44 @@
 
     if (S.stage === "interview" && !S.hostSpeaking && S.hostState !== "listening" && S.hostState !== "thinking") {
       const line = a ? (a.reflect || "") : q.q;
-      if (line && S.bubbleText !== line) setHostLine(line, { typing: false });
+      if (line && S.bubbleText !== line) showBubble(line, { typing: false });
       setHostState("idle");
     }
     syncDock();
+  }
+
+  /* The question card keeps the requester's own language (it is what the reply
+     letter is assembled from). When the responder hears another language, a
+     translated copy sits under it, in the same place as the spoken line. */
+  function renderQTranslation(pageText) {
+    const box = $("#q-translated");
+    if (!box) return;
+    const card = $("#question-card");
+    const tl = voiceLangCode();
+    if (tl === langCode() || !pageText || S.stage !== "interview") {
+      box.hidden = true;
+      box.textContent = "";
+      box.classList.remove("is-pending");
+      if (card) card.classList.remove("is-translated");
+      return;
+    }
+    const want = normSpeech(pageText);
+    box.hidden = false;
+    box.classList.add("is-pending");
+    box.textContent = tt("studio.translating");
+    if (card) card.classList.add("is-translated");
+    translateText(pageText, tl).then(res => {
+      const cur = $("#q-text");
+      if (!res || !res.text) {
+        box.hidden = true;
+        box.textContent = "";
+        if (card) card.classList.remove("is-translated");
+        return;
+      }
+      if (!cur || normSpeech(cur.textContent) !== want) return;
+      box.classList.remove("is-pending");
+      box.textContent = res.text;
+    });
   }
 
   function renderClaims(a) {
@@ -1138,7 +1244,7 @@
     const stillHere = () => S.session && current() && current().id === qid;
     hostStop();
     setHostState("thinking");
-    setHostLine(tt("studio.thinkingLine"), { typing: true });
+    showBubble(tt("studio.thinkingLine"), { typing: true });
     window.setTimeout(() => {
       if (!stillHere()) return;
       hostSay([q.reflect || "", q.pushback ? q.pushback.text : (q.followup || "")]);
@@ -1895,13 +2001,14 @@
       const prefs = JSON.parse(raw) || {};
       if (HOSTS[prefs.id]) S.hostChar = prefs.id;
       if (typeof prefs.voiceURI === "string") S.hostVoice = prefs.voiceURI;
+      if (typeof prefs.voiceLang === "string" && (LANGS[prefs.voiceLang] || MAJOR_BY[prefs.voiceLang])) S.hostVoiceLang = prefs.voiceLang;
       if (typeof prefs.rate === "number") S.hostRate = prefs.rate;
     } catch (e) { /* storage is optional */ }
   }
 
   function saveHostPrefs() {
     try {
-      window.localStorage.setItem(HOST_KEY, JSON.stringify({ id: S.hostChar, voiceURI: S.hostVoice, rate: S.hostRate }));
+      window.localStorage.setItem(HOST_KEY, JSON.stringify({ id: S.hostChar, voiceURI: S.hostVoice, voiceLang: S.hostVoiceLang, rate: S.hostRate }));
     } catch (e) { /* storage is optional */ }
   }
 
@@ -1910,22 +2017,25 @@
   }
 
   function langPrefix(tag) { return String(tag || "").toLowerCase().slice(0, 2); }
+  /* the language subtag of a BCP-47 tag. Full subtag, not two letters: "kok-IN"
+     (Konkani) must never count as "ko" (Korean). */
+  function langTag(tag) { return String(tag || "").toLowerCase().split("-")[0]; }
 
   /* The voice actually used by speechSynthesis.
-     - a voice the responder picked in the dropdown always wins, whatever its
-       language (a Bahasa-Indonesia expert may deliberately choose that voice);
-     - otherwise only a voice of the interview language is accepted. Falling
-       back to the Korean system voice is what used to read English and
-       Japanese text with Korean pronunciation. */
-  function resolveHostVoice() {
+     - a voice the responder picked in the dropdown always wins, as long as it
+       belongs to the language being spoken;
+     - otherwise only a voice of that language is accepted. Falling back to the
+       Korean system voice is what used to read English and Japanese text with
+       Korean pronunciation. */
+  function resolveHostVoice(speechTag) {
     const vs = hostVoiceList();
     if (!vs.length) return null;
+    const prefix = langTag(speechTag || voiceLangMeta().speech);
     if (S.hostVoice) {
       const saved = vs.find(v => v.voiceURI === S.hostVoice);
-      if (saved) return saved;
+      if (saved && langTag(saved.lang) === prefix) return saved;
     }
-    const prefix = langPrefix(langMeta().speech);
-    const same = vs.filter(v => langPrefix(v.lang) === prefix);
+    const same = vs.filter(v => langTag(v.lang) === prefix);
     if (!same.length) return null;
     const pref = hostChar().prefer || [];
     for (let i = 0; i < pref.length; i += 1) {
@@ -1944,11 +2054,14 @@
     return counts;
   }
 
-  /* speech recognition follows the chosen voice, so an expert can also answer
-     in that language, not only listen in it */
+  /* speech recognition follows the language being spoken (and the chosen
+     voice's tag when it belongs to that language), so an expert can also answer
+     in Bahasa Indonesia after choosing it, not only listen in it */
   function recLang() {
+    const tag = voiceLangMeta().speech;
     const v = S.hostVoice ? hostVoiceList().find(x => x.voiceURI === S.hostVoice) : null;
-    return (v && v.lang) || langMeta().speech;
+    if (v && langTag(v.lang) === langTag(tag)) return v.lang;
+    return tag;
   }
 
   /* ── pre-rendered audio lookup ──────────────────────────────── */
@@ -1991,6 +2104,100 @@
     return hostChar().rate;
   }
 
+  /* ── free, key-less translation ─────────────────────────────────
+     Used only when the responder picks a language other than the page language.
+     Three endpoints are tried in order and the first non-empty answer wins:
+       1. translate.googleapis.com/translate_a/single (gtx) — the one asked for;
+       2. clients5.google.com/translate_a/t (Chrome's dict client) — the same
+          machine often answers this one when gtx replies 429;
+       3. api.mymemory.translated.net — an independent fallback.
+     Results are cached per (source, target, sentence) so reading the same
+     briefing twice moves no bytes. Nothing but the sentence on screen is sent:
+     no answers, no name, no PIN. If every endpoint fails, the caller keeps the
+     original text and tells the responder. */
+  const TR_CACHE = new Map();
+  const TR_LIMIT = 600;
+
+  function fetchJSON(url, ms) {
+    return new Promise((resolve, reject) => {
+      let ctrl = null;
+      let timer = 0;
+      try { ctrl = typeof AbortController !== "undefined" ? new AbortController() : null; } catch (e) { ctrl = null; }
+      if (ctrl) timer = window.setTimeout(() => { try { ctrl.abort(); } catch (e) { /* noop */ } }, ms);
+      const done = () => { if (timer) clearTimeout(timer); };
+      fetch(url, ctrl ? { signal: ctrl.signal, credentials: "omit" } : { credentials: "omit" })
+        .then(r => { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(v => { done(); resolve(v); })
+        .catch(e => { done(); reject(e); });
+    });
+  }
+
+  function trGoogle(text, sl, tl) {
+    const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=" + encodeURIComponent(sl) +
+      "&tl=" + encodeURIComponent(tl) + "&dt=t&q=" + encodeURIComponent(text);
+    return fetchJSON(url, 3600).then(data => {
+      if (!Array.isArray(data) || !Array.isArray(data[0])) return "";
+      return data[0].map(seg => (seg && seg[0]) || "").join("").trim();
+    });
+  }
+  trGoogle.engine = "google";
+
+  function trChromeClient(text, sl, tl) {
+    const url = "https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=" + encodeURIComponent(sl) +
+      "&tl=" + encodeURIComponent(tl) + "&q=" + encodeURIComponent(text);
+    return fetchJSON(url, 4800).then(data => {
+      const flat = [];
+      const walk = v => {
+        if (typeof v === "string") { if (v.trim()) flat.push(v.trim()); return; }
+        if (Array.isArray(v)) v.forEach(walk);
+      };
+      walk(data);
+      return flat.join(" ").trim();
+    });
+  }
+  trChromeClient.engine = "google-clients";
+
+  function trMyMemory(text, sl, tl) {
+    const pair = langPrefix(sl) + "|" + langPrefix(tl);
+    const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) +
+      "&langpair=" + encodeURIComponent(pair);
+    return fetchJSON(url, 5200).then(data => {
+      const d = data && data.responseData;
+      const out = d && d.translatedText ? String(d.translatedText).trim() : "";
+      if (!out || /MYMEMORY WARNING/i.test(out)) return "";
+      if (data && data.responseStatus != null && String(data.responseStatus) !== "200") return "";
+      return out;
+    });
+  }
+  trMyMemory.engine = "mymemory";
+
+  function translateText(text, code) {
+    const src = normSpeech(text);
+    const sl = translateSource();
+    const tl = translateTarget(code || voiceLangCode());
+    if (!src || !tl || langPrefix(tl) === langPrefix(sl)) return Promise.resolve({ text: src, engine: "none", tl });
+    const key = sl + ">" + tl + "|" + src;
+    if (TR_CACHE.has(key)) return Promise.resolve({ text: TR_CACHE.get(key), engine: "cache", tl });
+    const tries = [trGoogle, trChromeClient, trMyMemory];
+    let chain = Promise.resolve(null);
+    tries.forEach(fn => {
+      chain = chain.then(hit => {
+        if (hit) return hit;
+        return fn(src, sl, tl).then(out => (out ? { text: out, engine: fn.engine } : null)).catch(() => null);
+      });
+    });
+    return chain.then(hit => {
+      if (!hit) {
+        S.lastTranslate = { sl, tl, engine: "none", ok: false };
+        return { text: "", engine: "none", tl };
+      }
+      TR_CACHE.set(key, hit.text);
+      if (TR_CACHE.size > TR_LIMIT) TR_CACHE.delete(TR_CACHE.keys().next().value);
+      S.lastTranslate = { sl, tl, engine: hit.engine, ok: true };
+      return { text: hit.text, engine: hit.engine, tl };
+    });
+  }
+
   function setHostText(sel, text) { const el = $(sel); if (el) el.textContent = text; }
 
   function setHostState(state) {
@@ -2008,12 +2215,22 @@
     if (bar) bar.style.width = `${Math.round(Math.max(0, Math.min(1, ratio)) * 100)}%`;
   }
 
+  function setHostOrig(text) {
+    const el = $("#host-orig");
+    if (!el) return;
+    const t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+    el.hidden = !t;
+    el.textContent = t ? tt("studio.origLine", { text: t }) : "";
+  }
+
   function setHostLine(text, opts = {}) {
     const line = $("#host-line");
     const live = $("#host-live");
     const full = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
     S.bubbleText = full;
+    S.bubbleSeq = (S.bubbleSeq || 0) + 1;
     if (live) live.textContent = full;
+    setHostOrig(opts.orig || "");
     if (!line) return;
     clearInterval(S.hostTyping);
     S.hostTyping = null;
@@ -2054,6 +2271,31 @@
     setHostFlow(1);
   }
 
+  /* A page-language line shown in the bubble without being spoken (the
+     greeting, a status line). When the responder hears another language the
+     translation takes its place and the original stays underneath; the page
+     language line only appears if the translation is slow or unavailable, so
+     the bubble does not flip from Korean to Indonesian in front of them. */
+  function showBubble(pageText, opts = {}) {
+    const text = String(pageText == null ? "" : pageText);
+    const tl = voiceLangCode();
+    if (tl === langCode()) { setHostLine(text, opts); return; }
+    const want = normSpeech(text);
+    const seq = S.bubbleSeq || 0;
+    let mine = -1;
+    const slow = window.setTimeout(() => {
+      if (S.bubbleSeq !== seq) return;
+      mine = (S.bubbleSeq || 0) + 1;
+      setHostLine(text, opts);
+    }, 800);
+    translateText(text, tl).then(res => {
+      window.clearTimeout(slow);
+      if (S.bubbleSeq !== seq && S.bubbleSeq !== mine) return;
+      if (!res || !res.text) { setHostLine(text, opts); return; }
+      setHostLine(res.text, Object.assign({}, opts, { orig: want }));
+    });
+  }
+
   function estimateSpeech(text) {
     const len = String(text || "").length;
     return Math.max(1600, Math.min(9000, Math.round((len * 110) / Math.max(0.85, hostRate()))));
@@ -2087,8 +2329,8 @@
     const token = S.hostToken;
     const canSynth = opts.tts !== false && ("speechSynthesis" in window) && typeof SpeechSynthesisUtterance !== "undefined";
     const quiet = opts.bubble === false;
+    const typing = opts.typing !== false;
     setHostState(opts.state || "speaking");
-    if (!quiet) setHostLine(parts[0], { typing: opts.typing !== false });
     let idx = 0;
 
     const done = () => {
@@ -2101,13 +2343,15 @@
       }, 380);
     };
 
-    const next = () => {
+    /* one page-language part → whatever runs now (audio, browser voice)
+       speakOut receives the text actually read (translated, when it is) and the
+       BCP-47 tag to read it with. */
+    const speakOut = (pageText, outText, speechTag) => {
       if (token !== S.hostToken) return;
-      if (idx >= parts.length) { done(); return; }
-      const text = parts[idx];
-      idx += 1;
-      if (idx > 1 && !quiet) setHostLine(text, { typing: true });
-      const est = estimateSpeech(text);
+      const spoken = String(outText == null ? pageText : outText);
+      const translated = langTag(speechTag) !== langTag(langMeta().speech) || spoken !== pageText;
+      if (!quiet) setHostLine(spoken, { typing, orig: translated && spoken !== pageText ? pageText : "" });
+      const est = estimateSpeech(spoken);
       let settled = false;
       const advance = (keepPace) => {
         if (settled) return;
@@ -2123,12 +2367,13 @@
       const synth = () => {
         if (!canSynth) { S.hostTimer = window.setTimeout(next, est); return; }
         try {
-          const u = new SpeechSynthesisUtterance(text);
-          const v = resolveHostVoice();
+          const u = new SpeechSynthesisUtterance(spoken);
+          const v = resolveHostVoice(speechTag);
           // the engine reads a voice with the voice's own tag; setting u.lang to
           // the page language instead is what made a picked voice do nothing
-          u.lang = (v && v.lang) || langMeta().speech;
+          u.lang = (v && v.lang) || speechTag;
           if (v) u.voice = v;
+          S.lastSpoken = spoken;
           S.lastSpeech = u.lang;
           S.lastVoiceURI = v ? v.voiceURI : "";
           S.lastEngine = "browser";
@@ -2142,7 +2387,7 @@
             advance(err !== "interrupted" && err !== "canceled");
           };
           S.hostSpeaking = true;
-          S.hostWatchdog = window.setTimeout(() => advance(true), speechWatchdog(text));
+          S.hostWatchdog = window.setTimeout(() => advance(true), speechWatchdog(spoken));
           // 음성 엔진이 시작 신호조차 주지 않는 환경(보이스 없음)이면 말풍선 속도로 넘어간다
           window.setTimeout(() => {
             if (started || settled) return;
@@ -2156,11 +2401,13 @@
       };
 
       // 1) an authored line, read by the native voice baked into the app — used
-      //    unless the responder deliberately picked a system voice;
-      // 2) otherwise the browser voice, validated against the language.
-      const entry = (opts.tts === false || S.hostVoice) ? null : audioEntry(text);
+      //    only while the interview language is the page language, unless the
+      //    responder deliberately picked a system voice. A translated reading
+      //    never plays an MP3: the file holds the page-language sentence.
+      const entry = (opts.tts === false || S.hostVoice || spoken !== pageText) ? null : audioEntry(pageText);
       if (entry) {
         const el = hostAudioEl();
+        S.lastSpoken = pageText;
         S.lastSpeech = "audio:" + entry.f;
         S.lastEngine = "native";
         S.hostSpeaking = true;
@@ -2181,44 +2428,83 @@
       }
       synth();
     };
+
+    const next = () => {
+      if (token !== S.hostToken) return;
+      if (idx >= parts.length) { done(); return; }
+      const text = parts[idx];
+      idx += 1;
+      const tl = voiceLangCode();
+      const tag = voiceLangMeta().speech;
+      if (tl === langCode() || opts.tts === false) { speakOut(text, text, langMeta().speech); return; }
+      // a translated reading: the page-language line appears only if the
+      // translation is slow, so a fast answer goes straight to the other language
+      const slow = window.setTimeout(() => {
+        if (token === S.hostToken && !quiet) setHostLine(text, { typing });
+      }, 800);
+      translateText(text, tl).then(res => {
+        window.clearTimeout(slow);
+        if (token !== S.hostToken) return;
+        if (!res || !res.text) {
+          toast(tt("studio.translateFailed", { lang: spokenLangName(tl) }));
+          speakOut(text, text, langMeta().speech);
+          return;
+        }
+        speakOut(text, res.text, tag);
+      });
+    };
     next();
   }
 
   function renderHostVoiceNote() {
     const note = $("#host-voice-note");
-    const counts = voiceCounts();
     const hasSynth = ("speechSynthesis" in window) && typeof SpeechSynthesisUtterance !== "undefined";
+    const vs = hostVoiceList();
+    const tl = voiceLangCode();
+    const langPlain = spokenLangName(tl);
+    const prefix = langTag(voiceLangMeta().speech);
+    const same = vs.filter(v => langTag(v.lang) === prefix);
+    const picked = S.hostVoice ? vs.find(v => v.voiceURI === S.hostVoice) : null;
+    const translated = tl !== langCode();
     // engine chip next to the character: which voice the responder is hearing
     const chip = $("#host-engine");
     if (chip) {
-      const explicit = S.hostVoice ? hostVoiceList().find(v => v.voiceURI === S.hostVoice) : null;
-      chip.textContent = explicit
-        ? tt("studio.enginePicked", { name: explicit.name })
-        : tt("studio.engineNative", { lang: langMeta().label });
-      chip.dataset.engine = explicit ? "picked" : "native";
+      if (translated) {
+        chip.textContent = tt("studio.engineTranslated", { lang: langPlain });
+        chip.dataset.engine = "translated";
+      } else if (picked) {
+        chip.textContent = tt("studio.enginePicked", { name: picked.name });
+        chip.dataset.engine = "picked";
+      } else {
+        chip.textContent = tt("studio.engineNative", { lang: langMeta().label });
+        chip.dataset.engine = "native";
+      }
     }
     if (!note) return;
     if (!hasSynth) {
       note.textContent = tt("studio.voiceNone");
       return;
     }
-    const picked = S.hostVoice ? hostVoiceList().find(v => v.voiceURI === S.hostVoice) : null;
-    const total = counts.ko + counts.en + counts.ja + counts.zh;
-    const countsLine = tt("studio.voiceCounts", { ko: counts.ko, en: counts.en, ja: counts.ja, zh: counts.zh });
+    if (translated) {
+      note.textContent = same.length
+        ? tt("studio.voiceTrans", { lang: langPlain, n: same.length })
+        : tt("studio.voiceTransNoVoice", { lang: langPlain });
+      return;
+    }
+    const countsLine = tt("studio.voiceCountFor", { lang: langPlain, n: same.length });
     if (picked) {
       note.textContent = tt("studio.voicePicked", { name: picked.name, lang: picked.lang }) + " · " + countsLine;
       return;
     }
-    const langCount = counts[langCode()] || 0;
-    if (!total) {
-      note.textContent = tt("studio.voiceZero") + " · " + countsLine;
+    if (!vs.length) {
+      note.textContent = tt("studio.voiceZero");
       return;
     }
-    if (!langCount) {
+    if (!same.length) {
       note.textContent = tt("studio.voiceMissing", { lang: langMeta().label }) + " · " + countsLine;
       return;
     }
-    note.textContent = tt("studio.voiceNative", { lang: langMeta().label, n: langCount }) + " · " + countsLine;
+    note.textContent = tt("studio.voiceNative", { lang: langMeta().label, n: same.length }) + " · " + countsLine;
   }
 
   function fillHostRateSelect() {
@@ -2228,31 +2514,51 @@
     rate.value = String(hostRate());
   }
 
-  /* Every system voice, grouped: the interview language first, every other
-     language below. Picking any of them is honoured at once (see
-     resolveHostVoice) — including Bahasa Indonesia, for an expert who answers
-     in a language the demo was not authored in. */
+  /* The language the interviewer speaks. Only the four interview languages and
+     the major international ones are offered, so a device's full voice list
+     (Konkani, Welsh, …) never floods the picker. The page language leads the
+     recommended group; the rest follow. */
+  function fillHostLangSelect() {
+    const sel = $("#host-lang-select");
+    if (!sel) return;
+    const cur = voiceLangCode();
+    const rec = Object.keys(LANGS).filter(code => LANGS[code]);
+    rec.sort((a, b) => (a === langCode() ? -1 : b === langCode() ? 1 : 0));
+    const opt = code => {
+      const label = pickLabel(code) + (code === langCode() ? " · " + tt("studio.voiceLangPage") : "");
+      return `<option value="${esc(code)}">${esc(label)}</option>`;
+    };
+    sel.innerHTML =
+      `<optgroup label="${esc(tt("studio.voiceLangRec"))}">` + rec.map(opt).join("") + "</optgroup>" +
+      `<optgroup label="${esc(tt("studio.voiceLangMajor"))}">` + MAJOR.map(m => opt(m.code)).join("") + "</optgroup>";
+    sel.value = cur;
+  }
+
+  /* The voices of the chosen language only. A language with no installed voice
+     stays selectable: the translation is still shown and read with the device's
+     default voice (see hostSay / resolveHostVoice). */
   function fillHostVoiceSelect() {
     const sel = $("#host-voice-select");
     if (!sel) return;
     const vs = hostVoiceList();
-    const prefix = langPrefix(langMeta().speech);
+    const tl = voiceLangCode();
+    const prefix = langTag(voiceLangMeta().speech);
     const byName = (a, b) => String(a.name || "").localeCompare(String(b.name || ""));
-    const same = vs.filter(v => langPrefix(v.lang) === prefix).sort(byName);
-    const other = vs.filter(v => langPrefix(v.lang) !== prefix).sort(byName);
+    const same = vs.filter(v => langTag(v.lang) === prefix).sort(byName);
     const opt = v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} · ${esc(v.lang)}</option>`;
-    const opts = [`<option value="">${esc(tt("studio.voiceAuto", { lang: langMeta().label }))}</option>`];
+    const autoKey = tl !== langCode() ? "studio.voiceAutoDevice" : "studio.voiceAuto";
+    const opts = [`<option value="">${esc(tt(autoKey, { lang: spokenLangName(tl) }))}</option>`];
     if (same.length) {
-      opts.push(`<optgroup label="${esc(tt("studio.voiceThisLang", { lang: langMeta().label, n: same.length }))}">` + same.map(opt).join("") + "</optgroup>");
-    }
-    if (other.length) {
-      opts.push(`<optgroup label="${esc(tt("studio.voiceOtherLang", { n: other.length }))}">` + other.map(opt).join("") + "</optgroup>");
+      opts.push(`<optgroup label="${esc(tt("studio.voiceThisLang", { lang: pickLabel(tl), n: same.length }))}">` + same.map(opt).join("") + "</optgroup>");
+    } else {
+      opts.push(`<option value="" disabled>${esc(tt("studio.voiceNoVoiceShort", { lang: pickLabel(tl) }))}</option>`);
     }
     sel.innerHTML = opts.join("");
-    sel.value = (S.hostVoice && vs.some(v => v.voiceURI === S.hostVoice)) ? S.hostVoice : "";
+    sel.value = (S.hostVoice && same.some(v => v.voiceURI === S.hostVoice)) ? S.hostVoice : "";
     sel.disabled = vs.length === 0;
     const rate = $("#host-rate-select");
     if (rate) rate.value = String(hostRate());
+    fillHostLangSelect();
     renderHostVoiceNote();
   }
 
@@ -2295,6 +2601,22 @@
     hostSay(c.sample);
   }
 
+  /* Pick the language the interviewer speaks. A language other than the page
+     language turns on live translation of every line and reads it with that
+     language's system voice; the page language turns back to authored text and
+     the pre-rendered native audio. */
+  function setHostVoiceLang(code) {
+    const next = (LANGS[code] || MAJOR_BY[code]) ? code : langCode();
+    S.hostVoiceLang = next;
+    S.hostVoice = "";
+    saveHostPrefs();
+    fillHostVoiceSelect();
+    renderHostVoiceNote();
+    if (next === langCode()) toast(`${langMeta().label} · ${langMeta().speech}`);
+    else toast(tt("studio.voiceLangToast", { lang: spokenLangName(next) }));
+    previewHostVoice();
+  }
+
   function initHost() {
     loadHostPrefs();
     const picker = $("#host-picker");
@@ -2320,6 +2642,13 @@
         saveHostPrefs();
         renderHostVoiceNote();
         previewHostVoice();
+      });
+    }
+    const langSel = $("#host-lang-select");
+    if (langSel) {
+      langSel.addEventListener("change", () => {
+        if (langSel.value === voiceLangCode()) { renderHostVoiceNote(); return; }
+        setHostVoiceLang(langSel.value);
       });
     }
     const toggle = $("#btn-voice");
@@ -2369,7 +2698,7 @@
     }
     hostStop();
     setHostState("listening");
-    setHostLine(tt("studio.askListeningLine"), { typing: true });
+    showBubble(tt("studio.askListeningLine"), { typing: true });
     const rec = new SR();
     rec.lang = recLang();
     S.lastRecLang = rec.lang;
@@ -2402,7 +2731,7 @@
 
     hostStop();
     setHostState("listening");
-    setHostLine(tt("studio.listeningLine"), { typing: true });
+    showBubble(tt("studio.listeningLine"), { typing: true });
     S.recording = true;
     btn.classList.add("is-recording");
     btn.setAttribute("aria-pressed", "true");
@@ -2434,7 +2763,7 @@
     syncDock();
     typeTranscript(current() ? current().transcript : "");
     setHostState("idle");
-    setHostLine(tt("studio.transcribedLine"), { typing: true });
+    showBubble(tt("studio.transcribedLine"), { typing: true });
   }
 
   function typeTranscript(text) {
@@ -2837,6 +3166,12 @@
     get lastEngine() { return S.lastEngine || null; },
     get lastVoice() { return S.lastVoiceURI || null; },
     get lastRecLang() { return S.lastRecLang || null; },
+    get lastSpoken() { return S.lastSpoken || null; },
+    get lastTranslate() { return S.lastTranslate || null; },
+    get voiceLang() { return voiceLangCode(); },
+    setVoiceLang: code => setHostVoiceLang(code),
+    translate: (text, code) => translateText(text, code),
+    major: MAJOR.map(m => ({ code: m.code, speech: m.speech, label: m.label })),
     voiceCounts,
     voices: () => hostVoiceList().map(v => ({ name: v.name, lang: v.lang, voiceURI: v.voiceURI })),
     audioFor: text => audioEntry(text),

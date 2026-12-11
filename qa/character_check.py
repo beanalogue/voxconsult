@@ -41,7 +41,7 @@ async def main():
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
         page.on("console", lambda m: errors.append(f"{m.type}: {m.text}") if m.type == "error" else None)
         page.on("requestfailed", lambda r: failed.append(f"{r.url} :: {r.failure}"))
-        await page.goto(URL + "#/studio")
+        await page.goto(URL + "?lang=ko#/studio")
         await page.wait_for_timeout(1500)
 
         report["host_visible"] = await page.is_visible("#host")
@@ -151,7 +151,7 @@ async def main():
         m = await browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
         m.on("console", lambda msg: errors.append(f"mobile {msg.type}: {msg.text}") if msg.type == "error" else None)
         m.on("requestfailed", lambda r: failed.append(f"mobile {r.url} :: {r.failure}"))
-        await m.goto(URL + "#/studio")
+        await m.goto(URL + "?lang=ko#/studio")
         await m.wait_for_timeout(1400)
         report["mobile_host_visible"] = await m.is_visible("#host")
         report["mobile_bubble"] = (await m.inner_text("#host-line"))[:30]
@@ -168,7 +168,7 @@ async def main():
         # ── 음성 API가 없는 환경 ────────────────────────────────────
         n = await browser.new_page(viewport={"width": 1280, "height": 860})
         await n.add_init_script("try { delete window.speechSynthesis; } catch (e) {} try { delete window.SpeechSynthesisUtterance; } catch (e) {}")
-        await n.goto(URL + "#/studio")
+        await n.goto(URL + "?lang=ko#/studio")
         await n.wait_for_timeout(1200)
         report["no_tts_api"] = await n.evaluate("() => ({ synth: typeof window.speechSynthesis, utt: typeof window.SpeechSynthesisUtterance })")
         await n.click("#btn-begin")
@@ -205,7 +205,10 @@ async def main():
           };
           Object.defineProperty(window, "speechSynthesis", { value: mock, configurable: true });
         })()""")
-        await v.goto(URL + "#/studio")
+        # the preset check exercises speechSynthesis, so the native MP3s are
+        # blocked here; the character sample then falls back to the system voice
+        await v.route("**/audio/**", lambda route: route.abort())
+        await v.goto(URL + "?lang=ko#/studio")
         await v.wait_for_timeout(1000)
         mapped = {}
         for cid in ("seojin", "haeun", "doyun"):

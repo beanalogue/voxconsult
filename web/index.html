@@ -524,6 +524,7 @@
 
             <blockquote class="host-bubble" id="host-bubble">
               <p class="host-line is-empty" id="host-line" aria-hidden="true"></p>
+              <p class="host-orig" id="host-orig" hidden></p>
               <span class="host-flow" aria-hidden="true"><i id="host-flow-bar"></i></span>
             </blockquote>
             <p class="visually-hidden" id="host-live" aria-live="polite"></p>
@@ -543,6 +544,7 @@
             </div>
 
             <div class="host-voice" id="host-voice" hidden>
+              <label class="host-field"><span data-i18n="studio.voiceLang">언어</span><select id="host-lang-select"></select></label>
               <label class="host-field"><span data-i18n="studio.voice">음성</span><select id="host-voice-select"></select></label>
               <label class="host-field"><span data-i18n="studio.rate">속도</span><select id="host-rate-select"></select></label>
               <p class="host-voice-note" id="host-voice-note"></p>
@@ -617,6 +619,7 @@
               </button>
             </div>
             <h3 class="q-text" id="q-text"></h3>
+            <p class="q-translated" id="q-translated" hidden></p>
             <div class="q-guess" id="q-guess">
               <span class="guess-label"><svg><use href="#i-spark"/></svg><span data-i18n="studio.guess">AI 가설</span></span>
               <p id="guess-text"></p>

@@ -158,8 +158,11 @@ async def run_lang(page, lang, report):
     await page.wait_for_timeout(500)
     d["inbox_badge"] = await read(page, ".rcard .lang-badge")
     d["inbox_cross"] = await read(page, ".rcard-cross")
+    # a hash change keeps the finished interview in memory; reload so the next
+    # language starts from STEP 0 again
     await page.goto(URL + "#/studio")
-    await page.wait_for_timeout(400)
+    await page.reload()
+    await page.wait_for_timeout(900)
 
     report[lang] = d
 

@@ -99,26 +99,26 @@
  },
  "missing": [],
  "uiCount": {
-  "en": 325,
-  "ja": 325,
-  "zh": 325
+  "en": 339,
+  "ja": 339,
+  "zh": 339
  },
  "ui": {
-  "en": 325,
-  "ja": 325,
-  "zh": 325,
+  "en": 339,
+  "ja": 339,
+  "zh": 339,
   "onlyEn": [],
   "onlyJa": [],
   "missingZh": []
  },
  "htmlKeys": {
-  "count": 177,
+  "count": 178,
   "missingEn": [],
   "missingJa": [],
   "missingZh": []
  },
  "jsKeys": {
-  "count": 85,
+  "count": 94,
   "missingEn": [],
   "missingJa": [],
   "missingZh": []
