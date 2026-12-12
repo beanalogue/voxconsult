@@ -867,6 +867,9 @@
 
   const add = {
     ko: {
+      "output.download": "내려받기",
+      "output.protoTitle": "데모 데이터 안내",
+      "output.protoBody": "화면의 문서는 예시 데이터입니다. 스킬은 같은 구조로 실제 .hwpx/.docx 칸에 기입합니다.",
       "inbox.statusDone": "회신 완료",
       "inbox.markLetter": "회",
       "inbox.markSummary": "정",
