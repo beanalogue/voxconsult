@@ -100,6 +100,29 @@
     const m = MAJOR_BY[code];
     return m ? m.tl : code;
   }
+  /* ── 글의 언어 ──────────────────────────────────────────────────
+     화면 언어(langCode)와 말풍선에 표시되는 글의 언어는 다를 수 있다. 응답자 모드에서
+     인터뷰어가 일본어로 말하면 화면은 한국어인 채 말풍선만 일본어가 되는데,
+     한국어 문서의 `word-break: keep-all`를 그대로 물려받아 일본어·중국어가
+     한 줄로 뻗어 카드 밖으로 넘쳤다. 글자 종류로 언어를 읽어 요소의 `lang`을
+     정하고, CSS가 그 `lang`으로 줄바꿈을 고른다. */
+  function contentLang(text) {
+    const s = String(text == null ? "" : text);
+    if (/[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9f]/.test(s)) return "ja";
+    if (/[\uac00-\ud7af\u1100-\u11ff\u3131-\u318f]/.test(s)) return "ko";
+    if (/[\u4e00-\u9fff\u3400-\u4dbf]/.test(s)) return "zh";
+    if (/[\u0600-\u06ff]/.test(s)) return "ar";
+    if (/[\u0e00-\u0e7f]/.test(s)) return "th";
+    if (/[\u0900-\u097f]/.test(s)) return "hi";
+    return "";
+  }
+  function setContentLang(el, text) {
+    if (!el) return;
+    const code = contentLang(text);
+    if (code) el.setAttribute("lang", code);
+    else el.removeAttribute("lang");
+  }
+
   function t(key, vars) {
     const dict = (I18N.ui && I18N.ui[langCode()]) || {};
     let out = dict[key];
@@ -452,6 +475,9 @@
     $$(".preset", grid).forEach(btn => {
       btn.addEventListener("click", () => openDraft(DATA.presets[btn.dataset.preset]));
     });
+    // the sample titles are the request's own words: mark their language so
+    // Korean ones keep keep-all even on an EN/JA/ZH screen
+    $$(".preset h4", grid).forEach(h => setContentLang(h, h.textContent));
   }
 
   /* ── requester track ─────────────────────────────────────────── */
@@ -723,6 +749,7 @@
     const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
 
     set("#s-title", s.title);
+    setContentLang($("#s-title"), s.title);
     set("#s-org", s.org);
     set("#s-doc", s.docNo || "");
     set("#s-min", s.minutes || 10);
@@ -1080,6 +1107,7 @@
     set("#q-field", q.field);
     set("#q-brief", q.brief);
     set("#q-text", q.q);
+    setContentLang($("#q-text"), q.q);
     renderQTranslation(q.q);
     set("#guess-text", q.guess);
     set("#intent-text", q.intent || "");
@@ -1133,6 +1161,7 @@
     if (tl === langCode() || !pageText || S.stage !== "interview") {
       box.hidden = true;
       box.textContent = "";
+      box.removeAttribute("lang");
       box.classList.remove("is-pending");
       if (card) card.classList.remove("is-translated");
       return;
@@ -1147,12 +1176,14 @@
       if (!res || !res.text) {
         box.hidden = true;
         box.textContent = "";
+        box.removeAttribute("lang");
         if (card) card.classList.remove("is-translated");
         return;
       }
       if (!cur || normSpeech(cur.textContent) !== want) return;
       box.classList.remove("is-pending");
       box.textContent = res.text;
+      setContentLang(box, res.text);
     });
   }
 
@@ -2453,6 +2484,7 @@
     const t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
     el.hidden = !t;
     el.textContent = t ? tt("studio.origLine", { text: t }) : "";
+    setContentLang(el, t);
   }
 
   function setHostLine(text, opts = {}) {
@@ -2464,6 +2496,7 @@
     if (live) live.textContent = full;
     setHostOrig(opts.orig || "");
     if (!line) return;
+    setContentLang(line, full);
     clearInterval(S.hostTyping);
     S.hostTyping = null;
     if (!full) {
