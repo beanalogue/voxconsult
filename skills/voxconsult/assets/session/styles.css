@@ -2849,6 +2849,15 @@ html .work-head p {
 .ai-error-body { font-size: 11.5px; line-height: 1.65; color: #6E4A4A; overflow-wrap: anywhere; }
 .ai-error-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
+/* a dropped PDF with no text layer: say it plainly beside the paste box */
+.file-warn {
+  margin-top: 12px; padding: 12px 15px; border: 1px solid #E0CFA8; border-radius: 12px;
+  background: #FBF7EC; display: grid; gap: 4px;
+}
+.file-warn[hidden] { display: none; }
+.file-warn-title { font-size: 12.5px; font-weight: 700; color: #7A5A1E; }
+.file-warn-body { font-size: 11.5px; line-height: 1.65; color: #6B5A38; overflow-wrap: anywhere; }
+
 /* AI hypotheses are labelled guesses, set apart from the request's facts */
 .ai-hypo { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .ai-hypo li {

@@ -36,8 +36,8 @@
 | | **웹 앱** (GitHub Pages) | **클로드 코드 스킬** (`/voxconsult`) |
 |---|---|---|
 | 실행 | 브라우저. 정적 페이지라 서버가 없다 | Claude Code 세션 (Python 3.10+) |
-| 입력 | `.hwpx` · `.docx` · `.txt` · `.md` · `.eml` · 붙여넣은 본문 | `.hwp` · `.hwpx` · `.docx` · `.pdf` · 텍스트 (5종) |
-| 바이너리 `.hwp` · `.pdf` | 브라우저에서 읽지 못한다. 본문을 붙여넣어 같은 점검을 한다 | `hwp5txt`/LibreOffice 변환, PDF 텍스트 추출(스캔본은 OCR) |
+| 입력 | `.hwpx` · `.docx` · `.pdf`(텍스트) · `.txt` · `.md` · `.eml` · 붙여넣은 본문 | `.hwp` · `.hwpx` · `.docx` · `.pdf` · 텍스트 (5종) |
+| 바이너리 `.hwp` · 스캔 `.pdf` | 브라우저에서 읽지 못한다. 본문을 붙여넣어 같은 점검을 한다 | `hwp5txt`/LibreOffice 변환, PDF 텍스트 추출(스캔본은 OCR) |
 | AI | BYOK(내 API 키)를 연결하면 실제 모델, 키가 없으면 샘플 데모 | 실행 중인 클로드 세션 |
 | **회신서** | **요청서의 문항 순서대로 조립한 표준 서신** `.docx` · `.md` · `.txt` | **원본 `.hwpx`/`.docx`의 표·서체·페이지 설정을 유지한 채** `{{token}}` 자리에 기입 |
 | 인터뷰 정리본 | O (`.docx`/`.md`/`.txt`) | O (`interview_summary.md`) |
@@ -111,7 +111,7 @@ https://beanalogue.github.io/voxconsult/
 - 방식은 **정규표현식 기반 룰 베이스**다. 마스킹을 위해 원문을 외부 서버나 AI로 보냈다가 돌려받는 과정이 없다. `detectPII()`가 4개 규칙으로 찾고, 겹치는 구간은 한 번만 처리한다.
 - 가린 본문만 AI로 보낸다. 원문은 이 브라우저 밖으로 나가지 않는다.
 - **한계** — 계좌번호, 상세주소, 본문 속 이름, 여권·외국인등록번호, 사업자번호처럼 **비정형이거나 형식이 다양한 정보는 아직 걸러지지 않는다.** 20,000자까지만 읽고, 붙여넣은 본문도 같은 규칙을 적용한다. 비정형 개인정보 탐지(사전·형태소·모델 보조)와 사용자 지정 규칙은 추후 개선 항목이다.
-- 스캔 PDF·바이너리 `.hwp`는 브라우저에서 본문을 읽지 못한다. 이때는 데모 본문으로 점검을 보여 주고, **본문을 붙여넣으면** 같은 규칙이 실제로 돈다.
+- `.pdf`(텍스트 레이어가 있는 PDF)와 바이너리 `.hwp`, 스캔 PDF는 서로 다르다. 텍스트 PDF는 아래 4.8처럼 브라우저에서 바로 읽고, **스캔 PDF·바이너리 `.hwp`는 본문을 붙여넣으면** 같은 규칙이 실제로 돈다. 스캔 PDF를 넣으면 데모 본문으로 넘기지 않고 "스캔 PDF(텍스트 레이어 없음)라 본문을 직접 붙여넣어 주세요"라고 안내한다.
 
 ### 4.5 AI 연결(BYOK) — 무엇이 어디로 가는가
 
@@ -144,11 +144,19 @@ https://beanalogue.github.io/voxconsult/
 
 한 기관이 5~10명에게 같은 요청서를 돌릴 때, 문항별로 응답을 모아 **2명 이상이 모두 답했고 답변이 실제로 겹칠 때(단어 겹침 0.4 이상)만 합의**로 표시하고, 1명뿐이면 `단일 응답`으로 둔다. 평균으로 뭉개지 않고, 이견은 **발언자 귀속 인용**으로 남긴다. 무응답과 반대를 구분하고, 2차 라운드가 필요한 항목을 표시한다.
 
+### 4.8 PDF는 텍스트 레이어를 브라우저에서 직접 읽는다
+
+- `pdf.js` 3.11.174(Apache-2.0)를 `web/vendor/pdfjs/`에 번들해 `docs/`와 스킬 사본에 함께 넣는다. 본체(`pdf.min.js`)와 워커(`pdf.worker.min.js`) 모두 **같은 출처**에서 받으므로 CDN도, PDF 업로드도 없다. 렌더링·평가는 쓰지 않고 `disableEval` 성격의 `isEvalSupported: false`로 텍스트만 뽑는다.
+- 드롭한 PDF는 `getTextContent()`로 페이지별 텍스트를 모아 y좌표로 줄을 묶고, 항목 사이 간격이 글자 높이의 14%를 넘을 때만 띄어쓴다. 한국어 PDF에서 음절마다 띄어쓰기가 생기는 일 없이 `임상시험 계획 승인`처럼 붙어 나온다.
+- 한도는 **앞 30페이지 · 20,000자**다. 문서 절단 여부는 화면에 따로 알리지 않는다.
+- **스캔 PDF(텍스트 레이어 없음, `text.trim().length < 20`)는 읽은 척하지 않는다.** 데모 요청서로 넘기지 않고 드롭존 아래에 "스캔 PDF(텍스트 레이어 없음)입니다 — 본문을 직접 붙여넣어 주세요"를 띄우고, 붙여넣기 칸으로 안내한다(브라우저 내 OCR 없음). 암호가 걸렸거나 손상된 PDF도 같은 자리에 "PDF 본문을 읽지 못했습니다"로 안내한다.
+- 추출한 본문은 기존과 똑같이 **4종 PII 마스킹 → 가린 본문만 AI로** 흘러간다. 검수는 `qa/pdf_e2e.py`가 한국어·영어 PDF, 스캔 PDF, 암호 PDF, 4개 국어 문구를 로컬과 라이브에서 확인한다.
+
 ## 5. 개인정보와 보안
 
 **데이터 흐름 3단계 — 화면에서 그대로 보여 준다**
 
-1. **브라우저 로컬 파싱** — `.hwpx`/`.docx`는 압축 안의 문서 XML(`word/document.xml`, `Contents/section*.xml`)을 `DecompressionStream`으로 직접 풀어 텍스트만 읽고, `.txt`/`.md`/`.eml`/`.csv`는 그대로 읽는다. 파일은 업로드하지 않는다.
+1. **브라우저 로컬 파싱** — `.hwpx`/`.docx`는 압축 안의 문서 XML(`word/document.xml`, `Contents/section*.xml`)을 `DecompressionStream`으로 직접 풀어 텍스트만 읽고, `.pdf`는 pdf.js로 텍스트 레이어만 뽑고, `.txt`/`.md`/`.eml`/`.csv`는 그대로 읽는다. 파일은 업로드하지 않는다.
 2. **민감정보 비식별** — 위 4종 규칙으로 가린 뒤 질문을 만든다.
 3. **AI · 세션 종료** — BYOK로 가린 본문만 제공자에게 가거나, 키가 없으면 데모로 돈다. 답변은 서버에 저장하지 않고, 탭을 닫으면 세션이 사라진다.
 
@@ -264,6 +272,7 @@ voxconsult/
 │       ├── assemble.py
 │       └── sync_session_assets.sh
 ├── web/                          # 웹앱 개발 원본
+│   └── vendor/pdfjs/             # pdf.js 3.11.174 (Apache-2.0) — PDF 텍스트 추출
 ├── docs/                         # GitHub Pages 빌드 (web/ + audio)
 ├── qa/                           # 검수 스크립트와 스크린샷
 └── tools/build_voice_audio.py    # edge-tts 음성 재생성
@@ -286,13 +295,15 @@ python3 qa/voice_check.py
 python3 qa/byok_unit.py
 # 두 브라우저 초대 E2E
 python3 qa/invite_e2e.py
+# PDF 텍스트 추출 → PII 마스킹 → 질문 생성 (스캔 PDF·암호 PDF 분기 포함)
+python3 qa/pdf_samples.py && python3 qa/pdf_e2e.py   # --live 로 라이브 검수
 ```
 
 음성 재생성: `python3 tools/build_voice_audio.py --langs ko,en,ja,zh` (edge-tts + ffmpeg, 24 kbps mono).
 
 ## 10. 요구 사항
 
-- **웹 앱** — 최신 Chromium/Safari. 음성은 Web Speech API(있으면)와 타이핑을 함께 제공한다. `DecompressionStream`이 없는 브라우저에서는 `.docx`/`.hwpx` 본문을 읽지 못하므로 붙여넣기로 안내한다.
+- **웹 앱** — 최신 Chromium/Safari. 음성은 Web Speech API(있으면)와 타이핑을 함께 제공한다. `DecompressionStream`이 없는 브라우저에서는 `.docx`/`.hwpx` 본문을 읽지 못하므로 붙여넣기로 안내한다. PDF 텍스트 추출은 페이지에 번들된 pdf.js가 하므로 별도 설치가 필요 없다.
 - **스킬** — Python 3.10+, `python-docx`, `pymupdf`(`pip install python-docx pymupdf`). `.hwp`는 `pyhwp` 또는 한글/LibreOffice, 스캔 PDF는 `ocrmypdf` + `tesseract -kor`.
 
 ## 11. 로드맵

@@ -117,7 +117,7 @@
     "reply.directTag": "自己放入",
     "reply.directH3": "用收到的委托书开始",
     "reply.directSub": "上传邮件里的委托文件，或粘贴正文，访谈会以同样方式准备。",
-    "reply.dropLabel": "选择文件 — HWPX · DOCX · TXT",
+    "reply.dropLabel": "选择文件 — HWPX · DOCX · PDF · TXT",
     "reply.dropHint": "也可以拖到这里",
     "reply.pastePh": "或粘贴委托邮件正文（20 字以上）",
     "reply.pasteBtn": "用粘贴的委托",

@@ -8,7 +8,8 @@
 <!-- v0.5.1 — 실제 BYOK AI 연결(브라우저 직접 호출) · #invite= 해시 초대 링크 + 6자리 PIN ·
      응답 패키지(.voxconsult.json) 내려받기·불러오기 · 여러 응답 패널 취합 -->
 <!-- v1.0.0 — 첫 배포: 화면 문구를 실제 구현에 맞춤(웹은 문항 순서대로 조립한 표준 서신 .docx,
-     원본 표·서체 기입은 /voxconsult 스킬) · 브라우저가 읽는 형식 명시 · 보안 안내 문구 정정 -->
+     원본 표·서체 기입은 /voxconsult 스킬) · 브라우저가 읽는 형식 명시 · 보안 안내 문구 정정
+     · PDF는 pdf.js로 텍스트 레이어를 브라우저에서 직접 읽고, 스캔 PDF는 붙여넣기를 안내 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>voxconsult — 서면자문을 10분의 인터뷰로</title>
 <meta name="description" content="의뢰자는 요청서를 넣고 응답자가 받을 AI 브리핑·질문을 확인해 초대하고, 응답자는 인터뷰어(서진·하은·도윤)의 배경 브리핑과 질문에 한국어·English·日本語·中文으로 말로 답해, 요청서 원문 언어 그대로의 회신서를 받습니다.">
@@ -18,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=1.0.0">
+<link rel="stylesheet" href="styles.css?v=1.0.0-pdf">
 </head>
 <body>
 
@@ -232,7 +233,7 @@
           <li data-track="1">
             <button type="button" class="rail-step" data-goto="1">
               <span class="tk-num">01</span>
-              <span class="tk-body"><b data-i18n="send.track1">요청서 넣기</b><i data-i18n="send.track1i">HWPX · DOCX · TXT · MD · 메일 본문</i></span>
+              <span class="tk-body"><b data-i18n="send.track1">요청서 넣기</b><i data-i18n="send.track1i">HWPX · DOCX · PDF · TXT · MD · 메일 본문</i></span>
             </button>
           </li>
           <li data-track="2">
@@ -326,9 +327,9 @@
               <input type="file" id="file-input" multiple accept=".hwp,.hwpx,.doc,.docx,.pdf,.txt,.md,.eml" hidden>
               <svg class="drop-icon"><use href="#i-upload"/></svg>
               <p class="drop-title" data-i18n="send.dropTitle">파일을 끌어 놓거나 클릭해 선택하세요</p>
-              <p class="drop-sub" data-i18n="send.dropSub">HWPX · DOCX · TXT · MD · 메일 본문</p>
+              <p class="drop-sub" data-i18n="send.dropSub">HWPX · DOCX · PDF · TXT · MD · 메일 본문</p>
               <div class="drop-foot">
-                <span data-i18n="send.dropFoot1">HWP·PDF는 본문을 붙여넣으면 됩니다</span>
+                <span data-i18n="send.dropFoot1">HWP(구버전)·스캔 PDF는 본문을 붙여넣으면 됩니다</span>
                 <span data-i18n="send.dropFoot2">로컬 처리 · 외부 전송 없음</span>
               </div>
             </div>
@@ -341,6 +342,12 @@
                 <button class="btn btn-ghost" id="btn-paste" data-i18n="send.pasteBtn">텍스트로 시작</button>
               </div>
             </div>
+          </div>
+
+          <!-- 스캔 PDF·읽기 실패한 PDF: 데모로 넘기지 않고 붙여넣기를 안내 -->
+          <div class="file-warn" id="file-warn" hidden role="alert">
+            <p class="file-warn-title" id="file-warn-title" data-i18n="send.scanPdfTitle">스캔 PDF(텍스트 레이어 없음)입니다</p>
+            <p class="file-warn-body" id="file-warn-body" data-i18n="send.scanPdfBody">이미지로만 된 PDF라 브라우저에서 글자를 꺼낼 수 없습니다. 본문을 직접 붙여넣어 주세요 — 같은 민감정보 점검과 질문 생성이 그대로 돌아갑니다.</p>
           </div>
 
           <ul class="trust-badges" aria-label="보안 안내 열기" data-i18n-aria="trust.aria">
@@ -594,7 +601,7 @@
           <input type="file" id="r-file-input" accept=".hwp,.hwpx,.doc,.docx,.pdf,.txt,.md,.eml" hidden>
           <div class="mini-drop" id="r-dropzone" tabindex="0" role="button" aria-label="자문요청 파일 선택">
             <svg><use href="#i-upload"/></svg>
-            <span id="r-file-name" data-i18n="reply.dropLabel">파일 선택 — HWPX · DOCX · TXT</span>
+            <span id="r-file-name" data-i18n="reply.dropLabel">파일 선택 — HWPX · DOCX · PDF · TXT</span>
             <i data-i18n="reply.dropHint">여기로 끌어 놓아도 됩니다</i>
           </div>
           <textarea id="r-paste" rows="3" placeholder="또는 요청 메일 본문을 붙여넣기 (20자 이상)" data-i18n-ph="reply.pastePh"></textarea>
@@ -1114,7 +1121,7 @@
         <span class="sec-num">01</span>
         <span class="sec-icon" aria-hidden="true"><svg><use href="#i-paper"/></svg></span>
         <h3 data-i18n="sec.s1t">브라우저 로컬 파싱</h3>
-        <p data-i18n="sec.s1d">HWP·HWPX·DOCX·PDF 파일을 서버에 올리지 않고, 이 브라우저에서 열어 표와 기입 칸을 읽습니다.</p>
+        <p data-i18n="sec.s1d">HWPX·DOCX는 압축 안의 문서 XML을, PDF는 텍스트 레이어를, TXT·MD는 본문을 이 브라우저에서 직접 엽니다. 파일은 서버에 올리지 않습니다.</p>
         <span class="sec-tag" data-i18n="sec.s1tag">외부 전송 없음</span>
       </li>
       <li class="sec-step">
@@ -1228,12 +1235,16 @@
 <script src="i18n-scen.js?v=1.0.0"></script>
 <script src="i18n-zh.js?v=1.0.0"></script>
 <script src="i18n-scen-zh.js?v=1.0.0"></script>
-<script src="i18n-v05.js?v=1.0.0"></script>
+<script src="i18n-v05.js?v=1.0.0-pdf"></script>
 <script src="i18n-v051.js?v=1.0.0"></script>
 <script src="data.js?v=1.0.0"></script>
 <script src="audio/manifest.js?v=1.0.0"></script>
 <script src="voxcodec.js?v=1.0.0"></script>
 <script src="byok.js?v=1.0.0"></script>
-<script src="app.js?v=1.0.0"></script>
+<!-- pdf.js 3.11.174 (Apache-2.0, bundled locally under vendor/pdfjs) — reads the
+     text layer of a dropped PDF in this browser; the worker is never fetched
+     from a CDN. Text extraction only: no rendering, no eval. -->
+<script src="vendor/pdfjs/pdf.min.js?v=1.0.0"></script>
+<script src="app.js?v=1.0.0-pdf"></script>
 </body>
 </html>

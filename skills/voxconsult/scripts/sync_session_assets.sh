@@ -20,6 +20,14 @@ rm -rf "$DOCS/audio"
 cp -r "$SRC/audio" "$DOCS/audio"
 
 for f in "${CODE[@]}"; do cp "$SRC/$f" "$DEST/$f"; done
+
+# pdf.js (Apache-2.0) ships beside the page: the worker is loaded from the same
+# origin, so a dropped PDF's text is read without a CDN or an upload.
+for D in "$DOCS" "$DEST"; do
+  rm -rf "$D/vendor/pdfjs"
+  mkdir -p "$D/vendor"
+  cp -r "$SRC/vendor/pdfjs" "$D/vendor/pdfjs"
+done
 mkdir -p "$DEST/audio"
 cat > "$DEST/audio/manifest.js" <<'JS'
 /* The pre-rendered interviewer audio lives with the demo (docs/audio, 14 MB).

@@ -239,6 +239,7 @@
     });
     syncLangUI();
     updateAssembleLabels();
+    renderFileWarn();
   }
 
   function updateAssembleLabels() {
@@ -304,6 +305,8 @@
     pii: [],
     piiOpen: false,
     piiDemo: false,
+    fileWarn: null,
+    lastDoc: null,
     resultsShown: false,
     localResponse: null,
     origin: null,
@@ -3223,6 +3226,7 @@
       if (fileInput) fileInput.value = "";
       S.uploaded = null;
       S.pendingSession = null;
+      hideFileWarn();
       const pii = $("#pii-banner");
       if (pii) pii.hidden = true;
     });
@@ -3477,9 +3481,77 @@
       .replace(/\n{3,}/g, "\n\n")
       .trim();
   }
+  /* ── PDF text layer (pdf.js, bundled under vendor/pdfjs) ──────────
+     Text PDFs are opened in this browser; nothing is uploaded. A scan PDF has
+     no text layer and the app runs no OCR, so the caller is told to paste.
+     Items are grouped into lines by their y position and joined by the gap
+     between them, which keeps Korean syllable runs together while keeping
+     real word spacing. */
+  const PDF_MAX_PAGES = 30;
+  function pdfItemsToText(items) {
+    const lines = [];
+    let line = null;
+    (items || []).forEach(item => {
+      const raw = typeof item.str === "string" ? item.str : "";
+      const tr = item.transform || null;
+      if (!raw || !tr) return;
+      const x = tr[4];
+      const y = tr[5];
+      const h = Math.abs(tr[3]) || item.height || 10;
+      if (!line || Math.abs(line.y - y) > Math.max(1.6, h * 0.55)) {
+        line = { y: y, h: h, parts: [] };
+        lines.push(line);
+      }
+      line.parts.push({ x: x, w: item.width || 0, s: raw });
+    });
+    return lines.map(line => {
+      let out = "";
+      let end = null;
+      line.parts.slice().sort((a, b) => a.x - b.x).forEach(p => {
+        if (end !== null) {
+          const gap = p.x - end;
+          if (gap > Math.max(1.2, line.h * 0.14) && !/\s$/.test(out) && !/^\s/.test(p.s)) out += " ";
+        }
+        out += p.s;
+        end = p.x + (p.w || 0);
+      });
+      return out.replace(/\s+$/, "");
+    }).filter(l => l.trim()).join("\n");
+  }
+  async function readPdfText(file) {
+    const lib = window.pdfjsLib;
+    if (!lib) return null;
+    try { lib.GlobalWorkerOptions.workerSrc = "vendor/pdfjs/pdf.worker.min.js"; } catch (e) { /* keep the default */ }
+    const data = new Uint8Array(await file.arrayBuffer());
+    const doc = await lib.getDocument({ data: data, isEvalSupported: false }).promise;
+    try {
+      const pages = [];
+      const total = Math.min(doc.numPages || 1, PDF_MAX_PAGES);
+      for (let i = 1; i <= total; i += 1) {
+        const page = await doc.getPage(i);
+        const content = await page.getTextContent();
+        const text = pdfItemsToText(content.items);
+        if (text) pages.push(text);
+        page.cleanup();
+      }
+      const text = pages.join("\n\n").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+      return { text: text.slice(0, 20000), pages: doc.numPages || total, scan: text.length < 20 };
+    } finally {
+      try { doc.destroy(); } catch (e) { /* already gone */ }
+    }
+  }
   async function readDocText(file) {
     if (!file) return null;
     const ext = (String(file.name).split(".").pop() || "").toLowerCase();
+    if (ext === "pdf" || (file.type && file.type === "application/pdf")) {
+      try {
+        const pdf = await readPdfText(file);
+        if (pdf) return pdf;
+        return { text: "", failed: true };
+      } catch (e) {
+        return { text: "", failed: true };
+      }
+    }
     try {
       if (/^(txt|md|eml|csv|text)$/.test(ext) || (file.type && file.type.indexOf("text/") === 0)) {
         const text = await file.text();
@@ -3526,6 +3598,30 @@
     showPII(S.pii || [], { demo: S.piiDemo });
   }
 
+  /* A PDF with no text layer (a scan) or one that will not open cannot be read
+     here. Say exactly that next to the drop zone and point at the paste box,
+     instead of running the check on the demo request as if it were the file. */
+  function showFileWarn(kind) {
+    const box = $("#file-warn");
+    S.fileWarn = kind === "error" ? "error" : "scan";
+    if (!box) return;
+    box.hidden = false;
+    renderFileWarn();
+  }
+  function renderFileWarn() {
+    if (!S.fileWarn) return;
+    const pre = S.fileWarn === "error" ? "send.pdfError" : "send.scanPdf";
+    const title = $("#file-warn-title");
+    const body = $("#file-warn-body");
+    if (title) title.textContent = tt(pre + "Title");
+    if (body) body.textContent = tt(pre + "Body");
+  }
+  function hideFileWarn() {
+    S.fileWarn = null;
+    const box = $("#file-warn");
+    if (box) box.hidden = true;
+  }
+
   function fillParseResult(session, file) {
     const box = $("#parse-result");
     if (!box) return;
@@ -3560,6 +3656,7 @@
     if (parse) parse.hidden = true;
     const pii = $("#pii-banner");
     if (pii) pii.hidden = true;
+    hideFileWarn();
     box.hidden = false;
     box.classList.remove("is-done");
     S.piiOpen = false;
@@ -3585,8 +3682,20 @@
     const started = Date.now();
     let body = opts.text || "";
     let unreadable = false;
+    let read = null;
     if (opts.file) {
-      const read = await readDocText(opts.file);
+      read = await readDocText(opts.file);
+      if (read && (read.scan || read.failed)) {
+        /* stop before the checklist finishes: no demo body, no false "read" */
+        box.hidden = true;
+        const input = $("#file-input");
+        if (input) input.value = "";
+        S.uploaded = null;
+        S.pendingSession = null;
+        showFileWarn(read.scan ? "scan" : "error");
+        toast(tt(read.scan ? "send.scanPdfToast" : "send.pdfErrorToast"));
+        return;
+      }
       if (read && read.text) body = read.text;
       else unreadable = true;
     }
@@ -3598,6 +3707,14 @@
     await wait(INTAKE_MS);
     const hits = detectPII(body);
     mark(1, "done");
+    S.lastDoc = {
+      name: opts.file ? opts.file.name : "",
+      ext: opts.file ? (String(opts.file.name).split(".").pop() || "").toLowerCase() : "text",
+      pages: (read && read.pages) || 0,
+      chars: body.length,
+      pii: hits.length,
+      demo: unreadable
+    };
 
     mark(2, "active");
     const ctx = { session, opts, body, masked: maskBody(body, hits), hits, unreadable };
@@ -5021,6 +5138,7 @@
     get lastRecLang() { return S.lastRecLang || null; },
     get lastSpoken() { return S.lastSpoken || null; },
     get lastTranslate() { return S.lastTranslate || null; },
+    get lastDoc() { return S.lastDoc || null; },
     get voiceLang() { return voiceLangCode(); },
     setVoiceLang: code => setHostVoiceLang(code),
     get prep() { return { code: TR.code, state: TR.state, done: TR.done, total: TR.total, lines: TR.lines, sample: !!TR.sample }; },
