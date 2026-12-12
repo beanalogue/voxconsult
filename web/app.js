@@ -3692,6 +3692,7 @@
         if (input) input.value = "";
         S.uploaded = null;
         S.pendingSession = null;
+        S.lastDoc = null;
         showFileWarn(read.scan ? "scan" : "error");
         toast(tt(read.scan ? "send.scanPdfToast" : "send.pdfErrorToast"));
         return;
