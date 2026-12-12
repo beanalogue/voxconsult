@@ -1,5 +1,32 @@
 # voxconsult — QA 검수 기록
 
+## v0.5.0 — 상용 SaaS급 사용성·디자인·보안 (2026-12-12)
+
+- **대상**: `web/` = `docs/`(GitHub Pages) = `skills/voxconsult/assets/session/` (md5 일치)
+- **라이브**: https://beanalogue.github.io/voxconsult/?v=0.5.0
+- **재현**: `LD_LIBRARY_PATH=/workspace/.chromelibs/root/usr/lib/x86_64-linux-gnu python3 qa/v05_check.py --live --shots` (로컬은 `--live` 없이)
+- **결과**: **통과** — 4개 언어 × (1440×900, 390×844) = 8회 주행, 실패 0건, 콘솔 에러 0건, 가로 넘침 0px
+- **기록**: `qa/v05_report_live.json` · 스크린샷 `qa/v05-live-*.png`
+
+| 항목 | 기준 | 결과 |
+|---|---|---|
+| 콘솔·페이지 에러 | 0건 | **0건** (4개 언어 × 2 폭) |
+| 가로 넘침 | 0px | **0px** (진입·인테이크 후·03 스텝·수신함·패널) |
+| 첫 진입 단계 집중 | 01만 펼침, 02·03 접힘 | **통과** (8/8) |
+| 샘플 선택 → 인테이크 3단계 | 체크리스트 3단계 진행 후 02 열림 | **통과** |
+| PII 배너 | 감지 3건 · 비식별 값 표시 | **통과** (`02-****-1234` · `s***@example.kr` · `880312-1******`) |
+| 보안 모달 | 상단·배지·푸터에서 열림, Esc 닫힘 | **통과** |
+| 실제 다운로드 | `.docx`(ZIP + word/document.xml) · `.md` · `.txt` | **통과** — 회신서 8.6KB, 인터뷰 정리본 11.3KB, 수신함 회신서 8.2KB |
+| 03 스텝 접근 | 레일에서 열림, 데모 응답 4건 | **통과** |
+| 혼용 언어 | EN·JA·ZH 의뢰자 화면에 한국어 UI 0건 | **통과** (문서 본문·인명·파일명은 요청서 원문 언어로 유지) |
+
+스크린샷(리포지토리 보관 21장 — 검증 시에는 4개 언어 × 2폭 50장을 모두 캡처해 확인):
+`v05-live-pii-{ko,en,ja,zh}-1440.png`, `v05-live-security-{ko,en,ja,zh}-1440.png`,
+`v05-live-intake-{ko,en,ja,zh}-390.png`, `v05-live-step3-ko-1440.png`, `v05-live-step3-en-390.png`,
+`v05-live-inbox-{ko,en,ja,zh}-{1440|390}.png`, `v05-live-panel-ko-1440.png`,
+`v05-live-output.png`, `v05-live-inbox-doc.png`.
+
+
 - **일자**: 2026-12-11
 - **대상**: `web/` (개발 원본) = `docs/` (GitHub Pages 배포본)
 - **방법**: 로컬 HTTP 서버 + Playwright Chromium, 실제 클릭·입력으로 전 화면 통과

@@ -1,0 +1,484 @@
+{
+ "url": "file:///workspace/work/voxconsult/web/index.html",
+ "runs": [
+  {
+   "lang": "ko",
+   "w": 1440,
+   "errors": [],
+   "entry_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "step_panels": [
+    "send-step1:open",
+    "send-step2:collapsed",
+    "send-step3:collapsed"
+   ],
+   "intake_visible": true,
+   "intake_stages": [
+    "is-active",
+    "",
+    ""
+   ],
+   "step2_open": true,
+   "pii_text": "개인정보 3건 감지 → 비식별 처리 후 질문 추출 준비 완료",
+   "pii_hidden": false,
+   "pii_items": [
+    "전화번호 02-2100-1234 → 02-****-1234",
+    "이메일 seoyeon.park@example.kr → s***@example.kr",
+    "주민등록번호 880312-1234567 → 880312-1******"
+   ],
+   "modal_open": true,
+   "modal_steps": [
+    "브라우저 로컬 파싱",
+    "민감정보 비식별",
+    "학습에 쓰지 않는 AI · 세션 종료 시 파기"
+   ],
+   "modal_closed": true,
+   "step3_reachable": true,
+   "demo_rows": 4,
+   "rail_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "send_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "inbox_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "panel_overflow": {
+    "scroll": 0,
+    "bad": []
+   }
+  },
+  {
+   "lang": "ko",
+   "w": 390,
+   "errors": [],
+   "entry_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "step_panels": [
+    "send-step1:open",
+    "send-step2:collapsed",
+    "send-step3:collapsed"
+   ],
+   "intake_visible": true,
+   "intake_stages": [
+    "is-active",
+    "",
+    ""
+   ],
+   "step2_open": true,
+   "pii_text": "개인정보 3건 감지 → 비식별 처리 후 질문 추출 준비 완료",
+   "pii_hidden": false,
+   "pii_items": [
+    "전화번호 02-2100-1234 → 02-****-1234",
+    "이메일 seoyeon.park@example.kr → s***@example.kr",
+    "주민등록번호 880312-1234567 → 880312-1******"
+   ],
+   "modal_open": true,
+   "modal_steps": [
+    "브라우저 로컬 파싱",
+    "민감정보 비식별",
+    "학습에 쓰지 않는 AI · 세션 종료 시 파기"
+   ],
+   "modal_closed": true,
+   "step3_reachable": true,
+   "demo_rows": 4,
+   "rail_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "send_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "inbox_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "panel_overflow": {
+    "scroll": 0,
+    "bad": []
+   }
+  },
+  {
+   "lang": "en",
+   "w": 1440,
+   "errors": [],
+   "entry_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "step_panels": [
+    "send-step1:open",
+    "send-step2:collapsed",
+    "send-step3:collapsed"
+   ],
+   "intake_visible": true,
+   "intake_stages": [
+    "is-active",
+    "",
+    ""
+   ],
+   "step2_open": true,
+   "pii_text": "3 personal details detected → masked before any question was drafted",
+   "pii_hidden": false,
+   "pii_items": [
+    "Phone 02-2100-1234 → 02-****-1234",
+    "Email seoyeon.park@example.kr → s***@example.kr",
+    "National ID 880312-1234567 → 880312-1******"
+   ],
+   "modal_open": true,
+   "modal_steps": [
+    "Parsed locally in your browser",
+    "Sensitive data masked",
+    "No training on your data · gone when the session ends"
+   ],
+   "modal_closed": true,
+   "step3_reachable": true,
+   "demo_rows": 4,
+   "rail_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "send_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_send": [],
+   "inbox_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_inbox": [],
+   "panel_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_panel": []
+  },
+  {
+   "lang": "en",
+   "w": 390,
+   "errors": [],
+   "entry_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "step_panels": [
+    "send-step1:open",
+    "send-step2:collapsed",
+    "send-step3:collapsed"
+   ],
+   "intake_visible": true,
+   "intake_stages": [
+    "is-active",
+    "",
+    ""
+   ],
+   "step2_open": true,
+   "pii_text": "3 personal details detected → masked before any question was drafted",
+   "pii_hidden": false,
+   "pii_items": [
+    "Phone 02-2100-1234 → 02-****-1234",
+    "Email seoyeon.park@example.kr → s***@example.kr",
+    "National ID 880312-1234567 → 880312-1******"
+   ],
+   "modal_open": true,
+   "modal_steps": [
+    "Parsed locally in your browser",
+    "Sensitive data masked",
+    "No training on your data · gone when the session ends"
+   ],
+   "modal_closed": true,
+   "step3_reachable": true,
+   "demo_rows": 4,
+   "rail_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "send_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_send": [],
+   "inbox_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_inbox": [],
+   "panel_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_panel": []
+  },
+  {
+   "lang": "ja",
+   "w": 1440,
+   "errors": [],
+   "entry_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "step_panels": [
+    "send-step1:open",
+    "send-step2:collapsed",
+    "send-step3:collapsed"
+   ],
+   "intake_visible": true,
+   "intake_stages": [
+    "is-active",
+    "",
+    ""
+   ],
+   "step2_open": true,
+   "pii_text": "個人情報3件を検出 → 匿名化して質問の抽出準備が完了",
+   "pii_hidden": false,
+   "pii_items": [
+    "電話番号 02-2100-1234 → 02-****-1234",
+    "メール seoyeon.park@example.kr → s***@example.kr",
+    "住民登録番号 880312-1234567 → 880312-1******"
+   ],
+   "modal_open": true,
+   "modal_steps": [
+    "ブラウザ内で解析",
+    "機微情報の匿名化",
+    "学習に使わないAI・セッション終了時に破棄"
+   ],
+   "modal_closed": true,
+   "step3_reachable": true,
+   "demo_rows": 4,
+   "rail_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "send_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_send": [],
+   "inbox_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_inbox": [],
+   "panel_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_panel": []
+  },
+  {
+   "lang": "ja",
+   "w": 390,
+   "errors": [],
+   "entry_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "step_panels": [
+    "send-step1:open",
+    "send-step2:collapsed",
+    "send-step3:collapsed"
+   ],
+   "intake_visible": true,
+   "intake_stages": [
+    "is-active",
+    "",
+    ""
+   ],
+   "step2_open": true,
+   "pii_text": "個人情報3件を検出 → 匿名化して質問の抽出準備が完了",
+   "pii_hidden": false,
+   "pii_items": [
+    "電話番号 02-2100-1234 → 02-****-1234",
+    "メール seoyeon.park@example.kr → s***@example.kr",
+    "住民登録番号 880312-1234567 → 880312-1******"
+   ],
+   "modal_open": true,
+   "modal_steps": [
+    "ブラウザ内で解析",
+    "機微情報の匿名化",
+    "学習に使わないAI・セッション終了時に破棄"
+   ],
+   "modal_closed": true,
+   "step3_reachable": true,
+   "demo_rows": 4,
+   "rail_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "send_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_send": [],
+   "inbox_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_inbox": [],
+   "panel_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_panel": []
+  },
+  {
+   "lang": "zh",
+   "w": 1440,
+   "errors": [],
+   "entry_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "step_panels": [
+    "send-step1:open",
+    "send-step2:collapsed",
+    "send-step3:collapsed"
+   ],
+   "intake_visible": true,
+   "intake_stages": [
+    "is-active",
+    "",
+    ""
+   ],
+   "step2_open": true,
+   "pii_text": "检测到 3 项个人信息 → 已脱敏并准备提取问题",
+   "pii_hidden": false,
+   "pii_items": [
+    "电话 02-2100-1234 → 02-****-1234",
+    "邮箱 seoyeon.park@example.kr → s***@example.kr",
+    "身份证号 880312-1234567 → 880312-1******"
+   ],
+   "modal_open": true,
+   "modal_steps": [
+    "浏览器本地解析",
+    "敏感信息脱敏",
+    "不用于训练的 AI · 会话结束即销毁"
+   ],
+   "modal_closed": true,
+   "step3_reachable": true,
+   "demo_rows": 4,
+   "rail_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "send_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_send": [],
+   "inbox_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_inbox": [],
+   "panel_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_panel": []
+  },
+  {
+   "lang": "zh",
+   "w": 390,
+   "errors": [],
+   "entry_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "step_panels": [
+    "send-step1:open",
+    "send-step2:collapsed",
+    "send-step3:collapsed"
+   ],
+   "intake_visible": true,
+   "intake_stages": [
+    "is-active",
+    "",
+    ""
+   ],
+   "step2_open": true,
+   "pii_text": "检测到 3 项个人信息 → 已脱敏并准备提取问题",
+   "pii_hidden": false,
+   "pii_items": [
+    "电话 02-2100-1234 → 02-****-1234",
+    "邮箱 seoyeon.park@example.kr → s***@example.kr",
+    "身份证号 880312-1234567 → 880312-1******"
+   ],
+   "modal_open": true,
+   "modal_steps": [
+    "浏览器本地解析",
+    "敏感信息脱敏",
+    "不用于训练的 AI · 会话结束即销毁"
+   ],
+   "modal_closed": true,
+   "step3_reachable": true,
+   "demo_rows": 4,
+   "rail_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "send_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_send": [],
+   "inbox_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_inbox": [],
+   "panel_overflow": {
+    "scroll": 0,
+    "bad": []
+   },
+   "hangul_panel": []
+  }
+ ],
+ "errors": [],
+ "failures": [],
+ "downloads": {
+  "output_docx": {
+   "name": "voxconsult_회신서_정책자문_2026-118.docx",
+   "bytes": 8639
+  },
+  "docx_parts": [
+   "[Content_Types].xml",
+   "_rels/.rels",
+   "word/document.xml",
+   "word/styles.xml",
+   "word/_rels/document.xml.rels"
+  ],
+  "docx_xml_ok": true,
+  "docx_has_title": true,
+  "output_md": {
+   "name": "voxconsult_회신서_정책자문_2026-118.md",
+   "bytes": 1828
+  },
+  "md_head": "# 「지역보건의료계획 수립 지침」 개정안 검토 의견\n\n- 문서번호: 정책자문 2026-118\n- 수신: 한국보건정책연구원장\n- 발신: 자문위원 이하준\n- 일자: 2026. 12. 11.\n\n---\n\n귀 원에서 요청하신",
+  "output_txt": {
+   "name": "voxconsult_회신서_정책자문_2026-118.txt",
+   "bytes": 1789
+  },
+  "inbox_docx": {
+   "name": "voxconsult_회신서_정책자문_2026-118.docx",
+   "bytes": 8246
+  },
+  "inbox_docx_ok": true,
+  "interview_docx": {
+   "name": "voxconsult_인터뷰정리본_이하준.docx",
+   "bytes": 11320
+  }
+ },
+ "runs_count": 8,
+ "ok": true
+}
