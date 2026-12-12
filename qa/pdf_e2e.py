@@ -102,7 +102,7 @@ def new_page(browser, base, lang="ko", ai=False, port=None):
     page.on("request", lambda r: report["requests"].append({"url": r.url}) if "pdfjs" in r.url or "pdf.worker" in r.url else None)
     if ai:
         page.route(f"http://127.0.0.1:{port}/v1/chat/completions", fake_ai)
-    page.goto(f"{base}/index.html?lang={lang}" + ("&v=1.0.0-pdf" if LIVE_RUN else "") + "#/send")
+    page.goto(f"{base}/index.html?lang={lang}" + ("&v=1.0.0-20261212" if LIVE_RUN else "") + "#/send")
     page.wait_for_timeout(900)
     return ctx, page
 
@@ -224,7 +224,7 @@ def main():
         for lang in ("en", "ja", "zh"):
             ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
             page = ctx.new_page()
-            page.goto(f"{base}/index.html?lang={lang}" + ("&v=1.0.0-pdf" if LIVE_RUN else "") + "#/send")
+            page.goto(f"{base}/index.html?lang={lang}" + ("&v=1.0.0-20261212" if LIVE_RUN else "") + "#/send")
             page.wait_for_timeout(800)
             drop(page, "scan-ko.pdf")
             page.wait_for_selector("#file-warn:not([hidden])", timeout=20000)
