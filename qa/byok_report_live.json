@@ -245,6 +245,17 @@
   ],
   "letter_calls": 5,
   "pkg_answer_count": 3,
+  "tone": "academic",
+  "tone_sections": [
+   "개정안의 참여 조항은 권고 수준으로 판단된다.",
+   "계획 수립 초기 단계에 참여하는 것이 적절하다.",
+   "인력이 없는 지자체는 광역 지원으로 보완하여야 한다."
+  ],
+  "tone_true": [
+   "official:false",
+   "academic:true",
+   "brief:false"
+  ],
   "err_card": true,
   "err_text": "OpenAI가 API 키를 거부했습니다 (401). 키를 다시 붙여넣고, 키에 이 모델 사용 권한이 있는지 확인해 주세요. — Incorrect API key provided",
   "err_network": "OpenAI에 연결하지 못했습니다. 브라우저에서 제공자 도메인으로 직접 연결하지 못했습니다(CORS·네트워크·광고 차단 확장). 데모 모드로 계속할 수 있습니다.",
