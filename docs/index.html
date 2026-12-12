@@ -7,6 +7,8 @@
      .docx/.md/.txt 실제 파일 내려받기 · 의뢰자 화면 KO·EN·JA·ZH 완역 -->
 <!-- v0.5.1 — 실제 BYOK AI 연결(브라우저 직접 호출) · #invite= 해시 초대 링크 + 6자리 PIN ·
      응답 패키지(.voxconsult.json) 내려받기·불러오기 · 여러 응답 패널 취합 -->
+<!-- v1.0.0 — 첫 배포: 화면 문구를 실제 구현에 맞춤(웹은 문항 순서대로 조립한 표준 서신 .docx,
+     원본 표·서체 기입은 /voxconsult 스킬) · 브라우저가 읽는 형식 명시 · 보안 안내 문구 정정 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>voxconsult — 서면자문을 10분의 인터뷰로</title>
 <meta name="description" content="의뢰자는 요청서를 넣고 응답자가 받을 AI 브리핑·질문을 확인해 초대하고, 응답자는 인터뷰어(서진·하은·도윤)의 배경 브리핑과 질문에 한국어·English·日本語·中文으로 말로 답해, 요청서 원문 언어 그대로의 회신서를 받습니다.">
@@ -16,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=0.5.1">
+<link rel="stylesheet" href="styles.css?v=1.0.0">
 </head>
 <body>
 
@@ -50,7 +52,7 @@
       <svg viewBox="0 0 24 24"><use href="#i-mic"/></svg>
     </span>
     <span class="brand-word">voxconsult</span>
-    <span class="brand-badge">v0.5.1</span>
+    <span class="brand-badge">v1.0.0</span>
   </a>
   <div class="lang-switch" role="group" aria-label="인터뷰 언어" data-i18n-aria="top.lang">
     <span class="lang-switch-label" data-i18n="top.lang">인터뷰 언어</span>
@@ -86,7 +88,7 @@
         <div class="hero-copy">
           <p class="eyebrow" data-i18n-html="start.eyebrow"><span></span>WRITTEN CONSULTATION, TWO SIDES</p>
           <h1 data-i18n-html="start.h1">서면자문을,<br><em>10분의 인터뷰</em>로.</h1>
-          <p class="lede" data-i18n="start.lede">요청서를 넣으면 AI가 배경과 질문을 준비하고, 전문가는 말로 답합니다. 돌아오는 것은 원본 양식 그대로의 회신서입니다.</p>
+          <p class="lede" data-i18n="start.lede">요청서를 넣으면 AI가 배경과 질문을 준비하고, 전문가는 말로 답합니다. 돌아오는 것은 문항 순서대로 채운 회신서(.docx)입니다.</p>
           <ul class="format-chips" aria-label="지원 형식" data-i18n-aria="start.formatsAria">
             <li>HWP</li><li>HWPX</li><li>DOCX</li><li>PDF</li><li>TEXT</li>
           </ul>
@@ -97,7 +99,7 @@
           <p class="hero-lang" data-i18n-html="start.heroLang"><b>인터뷰 언어</b> 한국어 · English · 日本語 · 中文</p>
           <ul class="trust">
             <li><svg><use href="#i-lock"/></svg><span data-i18n="start.trust1">무로그인 PIN 초대</span></li>
-            <li><svg><use href="#i-check"/></svg><span data-i18n="start.trust2">원본 양식 유지</span></li>
+            <li><svg><use href="#i-check"/></svg><span data-i18n="start.trust2">회신서 .docx 내려받기</span></li>
             <li><svg><use href="#i-check"/></svg><span data-i18n="start.trust3">전문가 최종 검수</span></li>
           </ul>
         </div>
@@ -121,7 +123,7 @@
             <div class="diagram-card">
               <span class="diagram-step" data-i18n-html="start.diagRes1"><b>01</b>PIN 입장·서류 넣기</span>
               <span class="diagram-step" data-i18n-html="start.diagRes2"><b>02</b>배경 브리핑·인터뷰</span>
-              <span class="diagram-step" data-i18n-html="start.diagRes3"><b>03</b>원본 양식 회신서</span>
+              <span class="diagram-step" data-i18n-html="start.diagRes3"><b>03</b>회신서 (.docx)</span>
             </div>
           </div>
         </figure>
@@ -161,7 +163,7 @@
           <div class="track-row">
             <span class="track-th"><b>3</b><span data-i18n="start.rowGet">얻기</span></span>
             <p data-i18n="start.tReq3">회신서 + 인터뷰 정리본</p>
-            <p data-i18n="start.tRes3">원본 양식 회신서</p>
+            <p data-i18n="start.tRes3">회신서 (.docx)</p>
           </div>
           <div class="track-row track-row--cta">
             <span class="track-th" aria-hidden="true"></span>
@@ -180,7 +182,7 @@
           <li>
             <span class="flow-num">01</span>
             <h3 data-i18n="start.flow1H">해부</h3>
-            <p data-i18n="start.flow1P">요청서·법령·선례를 읽고, 양식의 기입 칸을 기준으로 질문을 역산합니다. 의뢰자는 이 질문을 미리 보고 고칠 수 있습니다.</p>
+            <p data-i18n="start.flow1P">요청서의 기입 칸을 기준으로 질문을 역산합니다. 의뢰자는 이 질문을 미리 보고 고칠 수 있습니다.</p>
           </li>
           <li>
             <span class="flow-num">02</span>
@@ -190,7 +192,7 @@
           <li>
             <span class="flow-num">03</span>
             <h3 data-i18n="start.flow3H">조립</h3>
-            <p data-i18n="start.flow3P">말한 내용을 공문체로 다듬어 원본 양식 칸에 넣습니다. 응답자는 검수해 내려받고, 의뢰자는 회신서와 정리본을 함께 받습니다.</p>
+            <p data-i18n="start.flow3P">말한 내용을 공문체로 다듬어 문항 순서대로 회신서를 조립합니다. 응답자는 검수해 내려받고, 의뢰자는 회신서와 정리본을 함께 받습니다.</p>
           </li>
         </ol>
       </section>
@@ -225,12 +227,12 @@
         <a class="back" href="#/start" data-i18n="send.back">← 모드 선택</a>
         <p class="eyebrow" data-i18n="send.eyebrow">REQUESTER · 자문 보내기 · 취합</p>
         <h2 data-i18n="send.h1">요청서를 넣고, 응답자가 받을 인터뷰를 확인한 뒤 링크를 보냅니다</h2>
-        <p class="mode-sub" data-i18n="send.sub">응답자가 STEP 0에서 들을 배경 브리핑과 질문을 먼저 보고 고칠 수 있습니다. 답이 도착하면 원본 양식 회신서와 인터뷰 정리본을 받습니다.</p>
+        <p class="mode-sub" data-i18n="send.sub">응답자가 STEP 0에서 들을 배경 브리핑과 질문을 먼저 보고 고칠 수 있습니다. 답이 도착하면 회신서(.docx)와 인터뷰 정리본을 받습니다.</p>
         <ol class="track track--rail" id="send-track">
           <li data-track="1">
             <button type="button" class="rail-step" data-goto="1">
               <span class="tk-num">01</span>
-              <span class="tk-body"><b data-i18n="send.track1">요청서 넣기</b><i data-i18n="send.track1i">HWP · HWPX · DOCX · PDF · 텍스트</i></span>
+              <span class="tk-body"><b data-i18n="send.track1">요청서 넣기</b><i data-i18n="send.track1i">HWPX · DOCX · TXT · MD · 메일 본문</i></span>
             </button>
           </li>
           <li data-track="2">
@@ -242,7 +244,7 @@
           <li data-track="3">
             <button type="button" class="rail-step" data-goto="3">
               <span class="tk-num">03</span>
-              <span class="tk-body"><b data-i18n="send.track3">회신서 · 인터뷰 받기</b><i data-i18n="send.track3i">원본 양식 + 정리본 + 패널 취합</i></span>
+              <span class="tk-body"><b data-i18n="send.track3">회신서 · 인터뷰 받기</b><i data-i18n="send.track3i">회신서 + 정리본 + 패널 취합</i></span>
             </button>
           </li>
         </ol>
@@ -253,7 +255,7 @@
         <div class="vf-head">
           <p class="eyebrow" data-i18n="vf.eyebrow">BEFORE → AFTER</p>
           <h3 id="vf-title" data-i18n="vf.title">빈 양식 하나가, 채워진 회신서로 돌아옵니다</h3>
-          <p class="vf-sub" data-i18n="vf.sub">요청서를 넣고 10분 인터뷰를 마치면, 표·서체·기입 칸을 그대로 둔 회신서를 받습니다.</p>
+          <p class="vf-sub" data-i18n="vf.sub">요청서를 넣고 10분 인터뷰를 마치면, 문항 순서대로 채운 회신서(.docx)를 받습니다.</p>
         </div>
         <ol class="vf-flow">
           <li class="vf-card">
@@ -312,7 +314,7 @@
           <span class="work-num">01</span>
           <div>
             <h3 data-i18n="send.p1h">요청서 넣기</h3>
-            <p data-i18n="send.p1p">양식은 그대로 두고 문항·기입 칸만 읽습니다. 5종 입력 모두 같은 표준 스키마로 정규화합니다.</p>
+            <p data-i18n="send.p1p">본문을 브라우저에서 읽어 문항을 뽑습니다. 원본 표·서체에 직접 기입하는 것은 /voxconsult 스킬이 맡습니다.</p>
           </div>
           <span class="work-state" id="step1-state" data-i18n="send.p1state">파일 또는 텍스트</span>
           <button class="step-open" type="button" data-goto="1" hidden><span data-i18n="send.stepOpen">열기</span><svg><use href="#i-chevron"/></svg></button>
@@ -324,9 +326,9 @@
               <input type="file" id="file-input" multiple accept=".hwp,.hwpx,.doc,.docx,.pdf,.txt,.md,.eml" hidden>
               <svg class="drop-icon"><use href="#i-upload"/></svg>
               <p class="drop-title" data-i18n="send.dropTitle">파일을 끌어 놓거나 클릭해 선택하세요</p>
-              <p class="drop-sub" data-i18n="send.dropSub">HWP · HWPX · DOCX · PDF · TXT · 최대 20MB</p>
+              <p class="drop-sub" data-i18n="send.dropSub">HWPX · DOCX · TXT · MD · 메일 본문</p>
               <div class="drop-foot">
-                <span data-i18n="send.dropFoot1">스캔 PDF는 OCR로 읽습니다</span>
+                <span data-i18n="send.dropFoot1">HWP·PDF는 본문을 붙여넣으면 됩니다</span>
                 <span data-i18n="send.dropFoot2">로컬 처리 · 외부 전송 없음</span>
               </div>
             </div>
@@ -342,7 +344,7 @@
           </div>
 
           <ul class="trust-badges" aria-label="보안 안내 열기" data-i18n-aria="trust.aria">
-            <li><button type="button" data-open-security><svg><use href="#i-lock"/></svg><span data-i18n="trust.local">100% 브라우저 로컬 처리</span></button></li>
+            <li><button type="button" data-open-security><svg><use href="#i-lock"/></svg><span data-i18n="trust.local">파싱·마스킹은 브라우저에서</span></button></li>
             <li><button type="button" data-open-security><svg><use href="#i-mask"/></svg><span data-i18n="trust.mask">민감정보 자동 마스킹</span></button></li>
             <li><button type="button" data-open-security><svg><use href="#i-shield"/></svg><span data-i18n="trust.noserver">서버 미저장</span></button></li>
             <li class="trust-mit"><span data-i18n="trust.mit">MIT 오픈소스</span></li>
@@ -493,7 +495,7 @@
           <span class="work-num">03</span>
           <div>
             <h3 data-i18n="send.p3h">회신서 · 인터뷰 정리본 받기</h3>
-            <p data-i18n="send.p3p">응답자가 인터뷰를 마치면 원본 양식 그대로 채워진 회신서와 문항별 인터뷰 정리본이 도착합니다. 여러 명이면 패널 취합으로 이어집니다.</p>
+            <p data-i18n="send.p3p">응답자가 인터뷰를 마치면 문항 순서대로 채운 회신서(.docx·.md·.txt)와 문항별 인터뷰 정리본이 도착합니다. 여러 명이면 패널 취합으로 이어집니다.</p>
           </div>
           <span class="work-state" id="results-state">대기 중</span>
           <button class="step-open" type="button" data-goto="3" hidden><span data-i18n="send.stepOpen">열기</span><svg><use href="#i-chevron"/></svg></button>
@@ -538,7 +540,7 @@
         <a class="back" href="#/start" data-i18n="reply.modeToggle">← 모드 선택</a>
         <p class="eyebrow" data-i18n="reply.eyebrow">RESPONDER · 자문 답하기 · 회신</p>
         <h2 data-i18n="reply.h2">받은 자문서를 넣거나 초대 코드로 들어오면, 10분 인터뷰가 시작됩니다</h2>
-        <p class="mode-sub" data-i18n="reply.sub">배경 브리핑을 먼저 듣고 질문에 말로 답하면, 요청받은 서면자문 양식 그대로 회신서가 완성됩니다. 가입도 로그인도 없습니다.</p>
+        <p class="mode-sub" data-i18n="reply.sub">배경 브리핑을 먼저 듣고 질문에 말로 답하면, 요청서의 문항 순서대로 회신서가 완성됩니다. 가입도 로그인도 없습니다.</p>
         <p class="lang-block" id="reply-lang-block"></p>
         <ol class="track track--responder" id="reply-track">
           <li data-track="1">
@@ -551,7 +553,7 @@
           </li>
           <li data-track="3">
             <span class="tk-num">03</span>
-            <div><b data-i18n="reply.track3">원본 양식 회신서</b><i data-i18n="reply.track3i">완성 · 검수 · 내려받기</i></div>
+            <div><b data-i18n="reply.track3">회신서 (.docx)</b><i data-i18n="reply.track3i">완성 · 검수 · 내려받기</i></div>
           </li>
         </ol>
       </header>
@@ -592,7 +594,7 @@
           <input type="file" id="r-file-input" accept=".hwp,.hwpx,.doc,.docx,.pdf,.txt,.md,.eml" hidden>
           <div class="mini-drop" id="r-dropzone" tabindex="0" role="button" aria-label="자문요청 파일 선택">
             <svg><use href="#i-upload"/></svg>
-            <span id="r-file-name" data-i18n="reply.dropLabel">파일 선택 — HWP · HWPX · DOCX · PDF</span>
+            <span id="r-file-name" data-i18n="reply.dropLabel">파일 선택 — HWPX · DOCX · TXT</span>
             <i data-i18n="reply.dropHint">여기로 끌어 놓아도 됩니다</i>
           </div>
           <textarea id="r-paste" rows="3" placeholder="또는 요청 메일 본문을 붙여넣기 (20자 이상)" data-i18n-ph="reply.pastePh"></textarea>
@@ -607,16 +609,16 @@
       <section class="outcome-strip">
         <div class="outcome-copy">
           <p class="eyebrow">WHAT YOU GET</p>
-          <h3 data-i18n="reply.outcomeH3">마치면, 요청받은 원본 양식 그대로의 회신서</h3>
+          <h3 data-i18n="reply.outcomeH3">마치면, 요청서 문항 순서대로 채운 회신서</h3>
           <ul>
-            <li data-i18n="reply.outcome1">요청서의 표·서체·기입 칸을 유지한 회신서 1부</li>
+            <li data-i18n="reply.outcome1">요청서 문항 순서대로 채운 회신서 1부 (.docx)</li>
             <li data-i18n="reply.outcome2">공문체 · 학술체 · 개조식 3종 비교</li>
             <li data-i18n="reply.outcome3">경력요약서 · 수당지급명세서 · 서명 묶음</li>
             <li data-i18n="reply.outcome4">민감 정보(주민등록번호·계좌·주소)는 직접 기입</li>
           </ul>
         </div>
         <figure class="outcome-paper" aria-hidden="true">
-          <div class="op-head"><span>서면자문 회신서</span><b>원본 양식</b></div>
+          <div class="op-head"><span>서면자문 회신서</span><b>회신서 양식</b></div>
           <div class="op-line op-line--title"></div>
           <div class="op-meta"><i></i><i></i></div>
           <div class="op-paras"><i></i><i></i><i></i><i></i></div>
@@ -855,7 +857,7 @@
         <div>
           <p class="eyebrow" data-i18n="output.eyebrow">ASSEMBLED REPLY</p>
           <h2 data-i18n="output.h2">회신서가 완성되었습니다</h2>
-          <p class="output-sub" data-i18n="output.sub">원본 양식의 칸과 서체를 유지한 채 조립했습니다. 톤을 바꿔 비교하고, 검수한 뒤 내려받으세요.</p>
+          <p class="output-sub" data-i18n="output.sub">요청서의 문항 순서대로 조립한 표준 서신입니다. 원본 표·서체에 직접 기입하려면 /voxconsult 스킬을 쓰세요. 톤을 바꿔 비교하고, 검수한 뒤 내려받으세요.</p>
         </div>
         <div class="output-actions">
           <a class="btn btn-ghost btn-sm" href="#/inbox" data-i18n="output.inbox">의뢰자 수신함</a>
@@ -910,13 +912,13 @@
             <ul class="checks">
               <li><svg><use href="#i-check"/></svg><span id="check-1">6개 문항 모두 답변 또는 ‘해당 없음’</span></li>
               <li><svg><use href="#i-check"/></svg><span data-i18n="output.check2">인용·수치는 발언 또는 출처에 연결</span></li>
-              <li><svg><use href="#i-check"/></svg><span data-i18n="output.check3">원본 표·서체·여백 유지</span></li>
+              <li><svg><use href="#i-check"/></svg><span data-i18n="output.check3">문항 순서 유지</span></li>
               <li class="checks-todo"><svg><use href="#i-check"/></svg><span data-i18n="output.check4">전문가 최종 확인 · 서명</span></li>
             </ul>
           </div>
           <div class="aside-card">
-            <p class="aside-title" data-i18n="output.formTitle">원본 양식</p>
-            <p class="aside-small" id="form-note">자문요청서_지역보건계획.hwpx · 기입 칸 9개에 매핑</p>
+            <p class="aside-title" data-i18n="output.formTitle">회신서 양식</p>
+            <p class="aside-small" id="form-note">자문요청서_지역보건계획.hwpx · 문항 9개</p>
           </div>
           <div class="aside-card">
             <p class="aside-title" data-i18n="output.toneTitle">톤 가이드</p>
@@ -933,11 +935,11 @@
           </div>
           <div class="aside-card">
             <p class="aside-title" data-i18n="output.travelTitle">의뢰자에게 함께 가는 것</p>
-            <p class="aside-small" data-i18n-html="output.travelBody">회신서 원본 양식 + 문항별 인터뷰 정리본. 의뢰자는 <a href="#/inbox"><strong>수신 결과</strong></a>에서 두 문서를 함께 봅니다.</p>
+            <p class="aside-small" data-i18n-html="output.travelBody">회신서(.docx) + 문항별 인터뷰 정리본. 의뢰자는 <a href="#/inbox"><strong>수신 결과</strong></a>에서 두 문서를 함께 봅니다.</p>
           </div>
           <div class="aside-card aside-card--quiet">
             <p class="aside-title" data-i18n="output.demoTitle">데모 데이터 안내</p>
-            <p class="aside-small" data-i18n="output.demoBody">화면의 문서는 예시 데이터입니다. 스킬은 같은 구조로 실제 .hwpx/.docx 칸에 기입합니다.</p>
+            <p class="aside-small" data-i18n="output.demoBody">화면의 문서는 예시 데이터입니다. 원본 .hwpx/.docx 표·서체에 직접 기입하는 것은 /voxconsult 스킬이 합니다.</p>
           </div>
         </aside>
       </div>
@@ -963,7 +965,7 @@
         <div class="summary-card">
           <p class="summary-label" data-i18n="inbox.summaryForms">회신서</p>
           <p class="summary-value" id="inbox-forms">4부</p>
-          <p class="summary-sub" data-i18n="inbox.summaryFormsSub">원본 양식 · 서명 포함</p>
+          <p class="summary-sub" data-i18n="inbox.summaryFormsSub">문항 순서 · 서명란 포함</p>
         </div>
         <div class="summary-card">
           <p class="summary-label" data-i18n="inbox.summaryAvg">평균 인터뷰</p>
@@ -1082,7 +1084,7 @@
     <div class="footer-brand">
       <span class="brand-mark brand-mark--sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-mic"/></svg></span>
       <span>voxconsult</span>
-      <span class="footer-ver" data-i18n="foot.version">v0.5.1 · MIT 오픈소스</span>
+      <span class="footer-ver" data-i18n="foot.version">v1.0.0 · MIT 오픈소스</span>
     </div>
     <p data-i18n="foot.line">서면자문을 인터뷰로. 모든 기관·인물·법령 인용은 데모용 예시입니다.</p>
     <div class="footer-links">
@@ -1213,7 +1215,7 @@
     <ol class="assemble-steps" id="assemble-steps">
       <li data-step="1"><span class="tick"><svg><use href="#i-check"/></svg></span><span id="as-1">답변 정리 · 6개 문항</span></li>
       <li data-step="2"><span class="tick"><svg><use href="#i-check"/></svg></span><span id="as-2">톤 변환 · 공문/보고서체</span></li>
-      <li data-step="3"><span class="tick"><svg><use href="#i-check"/></svg></span><span id="as-3">원본 양식 칸 매핑 · 9개</span></li>
+      <li data-step="3"><span class="tick"><svg><use href="#i-check"/></svg></span><span id="as-3">문항 순서 매핑 · 9개</span></li>
       <li data-step="4"><span class="tick"><svg><use href="#i-check"/></svg></span><span id="as-4">경력 · 수당명세서 · 서명</span></li>
     </ol>
     <div class="assemble-bar"><i></i></div>
@@ -1222,16 +1224,16 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="i18n.js?v=0.5.1"></script>
-<script src="i18n-scen.js?v=0.5.1"></script>
-<script src="i18n-zh.js?v=0.5.1"></script>
-<script src="i18n-scen-zh.js?v=0.5.1"></script>
-<script src="i18n-v05.js?v=0.5.1"></script>
-<script src="i18n-v051.js?v=0.5.1"></script>
-<script src="data.js?v=0.5.1"></script>
-<script src="audio/manifest.js?v=0.5.1"></script>
-<script src="voxcodec.js?v=0.5.1"></script>
-<script src="byok.js?v=0.5.1"></script>
-<script src="app.js?v=0.5.1"></script>
+<script src="i18n.js?v=1.0.0"></script>
+<script src="i18n-scen.js?v=1.0.0"></script>
+<script src="i18n-zh.js?v=1.0.0"></script>
+<script src="i18n-scen-zh.js?v=1.0.0"></script>
+<script src="i18n-v05.js?v=1.0.0"></script>
+<script src="i18n-v051.js?v=1.0.0"></script>
+<script src="data.js?v=1.0.0"></script>
+<script src="audio/manifest.js?v=1.0.0"></script>
+<script src="voxcodec.js?v=1.0.0"></script>
+<script src="byok.js?v=1.0.0"></script>
+<script src="app.js?v=1.0.0"></script>
 </body>
 </html>

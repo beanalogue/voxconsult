@@ -9,7 +9,7 @@
     {
       "name": "voxconsult",
       "source": "./",
-      "description": "의뢰자는 요청서를 넣고 브라우저가 민감정보를 가리는 것을 확인한 뒤, 응답자가 받을 AI 브리핑·질문을 스텝별로 검수해 PIN으로 초대하고 회신서·인터뷰 정리본을 .docx/.md/.txt로 받습니다. 응답자는 PIN이나 요청서로 들어와 KO·EN·JA·ZH 중 고른 언어로 10분 인터뷰를 마치고 원본 양식 회신서를 완성합니다.",
+      "description": "의뢰자는 요청서를 넣고 브라우저가 민감정보를 가리는 것을 확인한 뒤, 응답자가 받을 AI 브리핑·질문을 검수해 PIN으로 초대하고 회신서·인터뷰 정리본을 .docx/.md/.txt로 받습니다. 응답자는 PIN이나 요청서로 들어와 KO·EN·JA·ZH 중 고른 언어로 10분 인터뷰를 마치고 요청서 문항 순서대로 채운 회신서를 완성합니다. 원본 .hwpx/.docx 양식에 직접 기입하는 것은 함께 배포되는 클로드 스킬(/voxconsult)이 합니다.",
       "author": {
         "name": "beanalogue",
         "url": "https://github.com/beanalogue"

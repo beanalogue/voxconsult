@@ -536,7 +536,7 @@ window.VOX_I18N_SCEN = {
     en: {
       sector: "Industry · regulation",
       parse: [
-        { label: "Document structure", detail: "Scanned · 12 pages OCR" },
+        { label: "Document structure", detail: "Scanned · 12 pages" },
         { label: "Review items normalised", detail: "5 advisory points" },
         { label: "Background linked", detail: "2 guidelines · 3 similar approvals" }
       ],
@@ -544,7 +544,7 @@ window.VOX_I18N_SCEN = {
       briefing: {
         greet: "Good afternoon. I am the AI interviewer who will put this consultation together with you. Before the first question, let me explain where this trial design stands and what I have read.",
         why: [
-          "MediCube Labs wants a review of the clinical trial design for a digital therapeutic intended to improve depressive symptoms. I read the 12-page scanned request by OCR and checked it against the protocol summary. The reply is due on 18 December.",
+          "MediCube Labs wants a review of the clinical trial design for a digital therapeutic intended to improve depressive symptoms. I read the request text together with the protocol summary. The reply is due on 18 December.",
           "The request takes the 8-week change in PHQ-9 as the primary endpoint and proposes a waiting-list control. The device is not yet approved, so the order of the trial approval and the regulatory consultation also has to be settled."
         ],
         context: [
@@ -643,7 +643,7 @@ window.VOX_I18N_SCEN = {
     ja: {
       sector: "産業・規制",
       parse: [
-        { label: "文書構造の解析", detail: "スキャン・OCR 12頁" },
+        { label: "文書構造の解析", detail: "スキャン・12頁" },
         { label: "設問・記入項目の正規化", detail: "諮問項目5個" },
         { label: "背景資料の接続", detail: "ガイドライン2件・類似許可例3件" }
       ],
@@ -651,7 +651,7 @@ window.VOX_I18N_SCEN = {
       briefing: {
         greet: "こんにちは。本日の諮問を一緒に整理するAIインタビュアーです。最初の質問の前に、この試験設計がどの段階にあり、私が何を読んだのかを先に説明します。",
         why: [
-          "メディキューブラボが、うつ症状の改善を目的とするデジタル治療機器の臨床試験設計について検討を求めています。スキャンされた依頼書12頁をOCRで読み、プロトコル要約とあわせて確認しました。回答期限は12月18日です。",
+          "メディキューブラボが、うつ症状の改善を目的とするデジタル治療機器の臨床試験設計について検討を求めています。依頼書の本文とプロトコル要約をあわせて確認しました。回答期限は12月18日です。",
           "依頼書はPHQ-9の8週間の変化を主要評価項目に置き、待機リスト対照を提案しています。まだ承認前のため、臨床試験計画の承認と規制協議の順序もあわせて決める必要があります。"
         ],
         context: [

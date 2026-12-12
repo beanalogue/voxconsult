@@ -267,7 +267,7 @@ window.VOX_I18N_SCEN.industry = window.VOX_I18N_SCEN.industry || {};
 window.VOX_I18N_SCEN.industry.zh = {
   sector: "产业 · 监管",
   parse: [
-    { label: "文档结构", detail: "扫描件 · 12 页 OCR" },
+    { label: "文档结构", detail: "扫描件 · 12 页" },
     { label: "审查项目整理", detail: "5 个咨询点" },
     { label: "背景资料连接", detail: "指南 2 件 · 类似审批 3 件" }
   ],
@@ -275,7 +275,7 @@ window.VOX_I18N_SCEN.industry.zh = {
   briefing: {
     greet: "顾问您好。我是与您一起整理这次咨询的 AI 访谈者。在第一个问题之前，先说明这项试验设计处在什么位置、我读了哪些材料。",
     why: [
-      "MediCube Labs 希望审查一款以改善抑郁症状为目标的数字治疗器械的临床试验设计。我用 OCR 读了 12 页扫描委托书，并对照了方案摘要。回复期限为 12 月 18 日。",
+      "MediCube Labs 希望审查一款以改善抑郁症状为目标的数字治疗器械的临床试验设计。我读了委托书正文，并对照了方案摘要。回复期限为 12 月 18 日。",
       "委托书把 PHQ-9 的 8 周变化作为主要终点，并提出等待名单对照。器械尚未获批，因此试验批准与监管咨询的顺序也要一并确定。"
     ],
     context: [

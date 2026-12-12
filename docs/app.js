@@ -1416,7 +1416,7 @@
         <dt>수신</dt><dd>${esc(head.to)}</dd>
         <dt>발신</dt><dd>${esc(head.from)}</dd>
         <dt>일자</dt><dd>${esc(head.date)}</dd>
-        <dt>비고</dt><dd>서면자문 회신 · 원본 양식 유지</dd>
+        <dt>비고</dt><dd>서면자문 회신</dd>
       </dl>
       <p class="paper-lead">${esc(head.lead)}</p>
       ${sections}
@@ -1647,7 +1647,7 @@
       langLabel: langMeta().label,
       origLabel: LANGS.ko.label,
       form: `${base}_${name}.hwpx`,
-      note: `원본 양식 ${(s.questions || []).length + 3}칸 기입 · 서명 포함`,
+      note: `문항 ${(s.questions || []).length}개 기입 · 서명란 포함`,
       paper: letter ? {
         no: letter.no || s.docNo || "자문 회신",
         date: letter.date || stamp,
@@ -1823,12 +1823,12 @@
     const p = r.paper || {};
     const secs = (p.sections || []).map(sec => `
       <section class="mp-sec"><h5>${esc(sec.h)}</h5><p>${esc(sec.text)}</p></section>`).join("")
-      || `<p class="mp-empty">본문은 회신서 원본 양식에 기입되어 있습니다.</p>`;
+      || `<p class="mp-empty">본문은 회신서에 정리되어 있습니다.</p>`;
     return `
       <div class="mini-paper">
         <div class="mp-head"><span>${esc(p.no || "")}</span><span>${esc(p.date || "")}</span></div>
         <h4 class="mp-title">${esc(p.title || "서면자문 회신서")}</h4>
-        <div class="mp-meta"><span>수신 · ${esc((DATA.inbox && DATA.inbox.org) || "의뢰기관")}</span><span>발신 · ${esc(r.name)}</span><span>원본 양식 유지</span></div>
+        <div class="mp-meta"><span>수신 · ${esc((DATA.inbox && DATA.inbox.org) || "의뢰기관")}</span><span>발신 · ${esc(r.name)}</span><span>문항 순서 유지</span></div>
         ${secs}
         <div class="mp-sign"><span>${esc(r.name)} (서명)</span><b>${esc(r.form || "")}</b></div>
       </div>`;
@@ -3759,7 +3759,7 @@
       ["수신", blocks.to || ""],
       ["발신", blocks.from || ""],
       ["일자", blocks.date || ""],
-      ["비고", "서면자문 회신 · 원본 양식 유지"]
+      ["비고", "서면자문 회신"]
     ]));
     if (blocks.lead) body.push(docxPara(blocks.lead));
     (blocks.sections || []).forEach(section => {
@@ -4301,7 +4301,7 @@
     return {
       kind: "voxconsult.response",
       version: 1,
-      app: "voxconsult v0.5.1",
+      app: "voxconsult v1.0.0",
       createdAt: new Date().toISOString(),
       inviteId: (S.invite && S.invite.id) || "",
       request: {
@@ -4380,7 +4380,7 @@
       langLabel: (LANGS[lang] && LANGS[lang].label) || lang,
       origLabel: LANGS.ko.label,
       form: `${base}_${name}.docx`,
-      note: `원본 양식 ${(p.interview || []).length + 3}칸 기입 · 서명 포함`,
+      note: `문항 ${(p.interview || []).length}개 기입 · 서명란 포함`,
       paper: {
         no: paper.no || req.docNo || "",
         date: paper.date || stamp,

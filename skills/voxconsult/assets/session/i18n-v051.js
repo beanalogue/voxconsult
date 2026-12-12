@@ -8,7 +8,7 @@
 (function () {
   const base = {
     ko: {
-      "foot.version": "v0.5.1 · MIT 오픈소스",
+      "foot.version": "v1.0.0 · MIT 오픈소스",
       "byok.top": "AI 연결",
       "byok.openAria": "AI 연결 설정(BYOK) 열기",
       "byok.close": "닫기",
@@ -104,7 +104,7 @@
     },
 
     en: {
-      "foot.version": "v0.5.1 · MIT open source",
+      "foot.version": "v1.0.0 · MIT open source",
       "byok.top": "AI link",
       "byok.openAria": "Open the AI connection settings (BYOK)",
       "byok.close": "Close",
@@ -200,7 +200,7 @@
     },
 
     ja: {
-      "foot.version": "v0.5.1 · MITオープンソース",
+      "foot.version": "v1.0.0 · MITオープンソース",
       "byok.top": "AI接続",
       "byok.openAria": "AI接続設定(BYOK)を開く",
       "byok.close": "閉じる",
@@ -296,7 +296,7 @@
     },
 
     zh: {
-      "foot.version": "v0.5.1 · MIT 开源",
+      "foot.version": "v1.0.0 · MIT 开源",
       "byok.top": "AI 连接",
       "byok.openAria": "打开 AI 连接设置（BYOK）",
       "byok.close": "关闭",
