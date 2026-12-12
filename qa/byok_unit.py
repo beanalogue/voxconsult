@@ -23,6 +23,7 @@ LIVE_URL = "https://beanalogue.github.io/voxconsult/?v=0.5.1"
 if "--live" in sys.argv:
     os.environ["VOX_URL"] = LIVE_URL
 URL = os.environ.get("VOX_URL", "http://127.0.0.1:8899/index.html")
+SEP = "?" if "?" not in URL else "&"
 OUT = f"{ROOT}/qa/byok_report_{os.environ.get('VOX_TAG', 'local')}.json"
 report = {"url": URL, "units": {}, "e2e": {}, "errors": {}, "failures": []}
 
@@ -217,7 +218,7 @@ with sync_playwright() as p:
     errs = []
     pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
     pg.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" else None)
-    pg.goto(URL + "?lang=ko#/send")
+    pg.goto(URL + f"{SEP}lang=ko#/send")
     pg.wait_for_timeout(900)
     # connect through the panel, as a person would
     pg.click("#btn-byok")
@@ -298,7 +299,7 @@ with sync_playwright() as p:
         fail("e2e-letter-text", report["e2e"]["paper_sections"])
     if report["e2e"]["pkg_answer_count"] != 3:
         fail("e2e-package", report["e2e"]["pkg_answer_count"])
-    pg.screenshot(path=f"{ROOT}/qa/v051-local-byok-e2e.png")
+    pg.screenshot(path=f"{ROOT}/qa/v051-{os.environ.get('VOX_TAG', 'local')}-byok-e2e.png")
     report["errors"]["e2e"] = errs
     if errs:
         fail("e2e-console", errs[:5])
@@ -308,7 +309,7 @@ with sync_playwright() as p:
     c2 = browser.new_context(viewport={"width": 1280, "height": 900})
     c2.add_init_script(STUB)
     p2 = c2.new_page()
-    p2.goto(URL + "?lang=ko#/send")
+    p2.goto(URL + f"{SEP}lang=ko#/send")
     p2.wait_for_timeout(700)
     p2.evaluate("""() => {
       const B = window.VOX_BYOK;
@@ -325,7 +326,7 @@ with sync_playwright() as p:
     p2.wait_for_timeout(2600)
     report["e2e"]["err_card"] = p2.evaluate("() => !document.querySelector('#ai-error').hidden")
     report["e2e"]["err_text"] = p2.inner_text("#ai-error-body") if report["e2e"]["err_card"] else ""
-    p2.screenshot(path=f"{ROOT}/qa/v051-local-byok-error-card.png")
+    p2.screenshot(path=f"{ROOT}/qa/v051-{os.environ.get('VOX_TAG', 'local')}-byok-error-card.png")
     if not report["e2e"]["err_card"] or "401" not in report["e2e"]["err_text"]:
         fail("error-card", report["e2e"]["err_text"])
     # retry → network failure message, then demo fallback still opens the review
@@ -347,7 +348,7 @@ with sync_playwright() as p:
     c3 = browser.new_context(viewport={"width": 1280, "height": 900})
     c3.add_init_script(STUB)
     p3 = c3.new_page()
-    p3.goto(URL + "?lang=ko#/send")
+    p3.goto(URL + f"{SEP}lang=ko#/send")
     p3.wait_for_timeout(700)
     p3.evaluate("() => { window.VOX_BYOK.clearConfig(); }")
     p3.reload()

@@ -20,6 +20,7 @@ LIVE_URL = "https://beanalogue.github.io/voxconsult/?v=0.5.1"
 if "--live" in sys.argv:
     os.environ["VOX_URL"] = LIVE_URL
 URL = os.environ.get("VOX_URL", "http://127.0.0.1:8899/index.html")
+SEP = "?" if "?" not in URL else "&"
 TAG = os.environ.get("VOX_TAG", "local")
 SHOTS = "--shots" in sys.argv
 LANGS = ["ko", "en", "ja", "zh"]
@@ -66,7 +67,7 @@ with sync_playwright() as p:
         errs = []
         page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
         page.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" else None)
-        page.goto(f"{URL}?lang={lang}#/send")
+        page.goto(f"{URL}{SEP}lang={lang}#/send")
         page.wait_for_timeout(900)
         page.click("#btn-byok")
         page.wait_for_timeout(350)
@@ -89,14 +90,14 @@ with sync_playwright() as p:
         invite = page.evaluate(SURFACES)
         inv_overflow = page.evaluate(OVERFLOW)
 
-        page.goto(f"{URL}?lang={lang}#/inbox")
+        page.goto(f"{URL}{SEP}lang={lang}#/inbox")
         page.wait_for_timeout(800)
         if SHOTS:
             page.screenshot(path=f"{ROOT}/qa/v051-{TAG}-lang-{lang}-inbox.png")
         inbox = page.evaluate(SURFACES)
         in_overflow = page.evaluate(OVERFLOW)
 
-        page.goto(f"{URL}?lang={lang}#/output")
+        page.goto(f"{URL}{SEP}lang={lang}#/output")
         page.wait_for_timeout(900)
         if SHOTS:
             page.screenshot(path=f"{ROOT}/qa/v051-{TAG}-lang-{lang}-output.png")

@@ -24,6 +24,7 @@ LIVE_URL = "https://beanalogue.github.io/voxconsult/?v=0.5.1"
 if "--live" in sys.argv:
     os.environ["VOX_URL"] = LIVE_URL
 URL = os.environ.get("VOX_URL", "http://127.0.0.1:8899/index.html")
+SEP = "?" if "?" not in URL else "&"
 SHOTS = "--shots" in sys.argv
 TAG = os.environ.get("VOX_TAG", "local")
 OUT = f"{ROOT}/qa/invite_report_{TAG}.json"
@@ -61,7 +62,7 @@ with sync_playwright() as p:
     errs = []
     rp.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
     rp.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" else None)
-    rp.goto(f"{URL}?lang=ko#/send")
+    rp.goto(f"{URL}{SEP}lang=ko#/send")
     rp.wait_for_timeout(1200)
     rp.click(".preset[data-preset='policy']")
     rp.wait_for_selector("#send-step3", state="attached")
@@ -205,7 +206,7 @@ with sync_playwright() as p:
         fail("response-code", report["steps"]["code_prefix"])
 
     # ── 4 · requester imports the package ───────────────────────────
-    rp.goto(f"{URL}?lang=ko#/inbox")
+    rp.goto(f"{URL}{SEP}lang=ko#/inbox")
     rp.wait_for_timeout(1200)
     rp.set_input_files("#view-inbox [data-import-file]", pkg_path)
     rp.wait_for_timeout(1200)
@@ -221,7 +222,7 @@ with sync_playwright() as p:
     report["steps"]["inbox_paper_title"] = rp.inner_text(".mini-paper .mp-title")
     report["steps"]["inbox_answer_text"] = rp.evaluate("() => { const p = document.querySelector('.mini-paper'); return p ? p.innerText.slice(0, 300) : ''; }")
 
-    rp.goto(f"{URL}?lang=ko#/panel")
+    rp.goto(f"{URL}{SEP}lang=ko#/panel")
     rp.wait_for_timeout(1000)
     report["steps"]["panel_title"] = rp.inner_text("#panel-title")
     report["steps"]["panel_response"] = rp.inner_text("#panel-response")
@@ -258,7 +259,7 @@ with sync_playwright() as p:
         .map(el => el.tagName + '.' + (el.className || '').toString().split(' ')[0] + ':' + Math.round(el.getBoundingClientRect().right));
       return { scroll: document.documentElement.scrollWidth - w, bad };
     }"""
-    mp.goto(f"{URL}?lang=ko#/send")
+    mp.goto(f"{URL}{SEP}lang=ko#/send")
     mp.wait_for_timeout(900)
     mp.click("#btn-byok")
     mp.wait_for_timeout(400)
@@ -288,11 +289,11 @@ with sync_playwright() as p:
     report["steps"]["m_studio"] = f2.evaluate(overflow)
     shot(f2, "m-studio")
 
-    mp.goto(f"{URL}?lang=ko#/inbox")
+    mp.goto(f"{URL}{SEP}lang=ko#/inbox")
     mp.wait_for_timeout(900)
     report["steps"]["m_inbox_with_import"] = mp.evaluate(overflow)
     shot(mp, "m-inbox")
-    mp.goto(f"{URL}?lang=ko#/panel")
+    mp.goto(f"{URL}{SEP}lang=ko#/panel")
     mp.wait_for_timeout(900)
     report["steps"]["m_panel_with_import"] = mp.evaluate(overflow)
     shot(mp, "m-panel")

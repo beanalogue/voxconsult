@@ -1,0 +1,261 @@
+{
+ "url": "https://beanalogue.github.io/voxconsult/?v=0.5.1",
+ "units": {
+  "build": {
+   "gemini": {
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/model-gemini:generateContent?key=KEY-gemini",
+    "method": "POST",
+    "headers": {
+     "Content-Type": "application/json"
+    },
+    "body": {
+     "store": false,
+     "systemInstruction": {
+      "parts": [
+       {
+        "text": "SYS"
+       }
+      ]
+     },
+     "contents": [
+      {
+       "role": "user",
+       "parts": [
+        {
+         "text": "USR"
+        }
+       ]
+      }
+     ],
+     "generationConfig": {
+      "temperature": 0.2,
+      "maxOutputTokens": 100,
+      "responseMimeType": "application/json"
+     }
+    }
+   },
+   "openai": {
+    "url": "https://api.openai.com/v1/chat/completions",
+    "method": "POST",
+    "headers": {
+     "Content-Type": "application/json",
+     "Authorization": "Bearer KEY-openai"
+    },
+    "body": {
+     "model": "model-openai",
+     "store": false,
+     "temperature": 0.2,
+     "max_tokens": 100,
+     "messages": [
+      {
+       "role": "system",
+       "content": "SYS"
+      },
+      {
+       "role": "user",
+       "content": "USR"
+      }
+     ]
+    }
+   },
+   "anthropic": {
+    "url": "https://api.anthropic.com/v1/messages",
+    "method": "POST",
+    "headers": {
+     "Content-Type": "application/json",
+     "x-api-key": "KEY-anthropic",
+     "anthropic-version": "2023-06-01",
+     "anthropic-dangerous-direct-browser-access": "true"
+    },
+    "body": {
+     "model": "model-anthropic",
+     "max_tokens": 100,
+     "temperature": 0.2,
+     "system": "SYS",
+     "messages": [
+      {
+       "role": "user",
+       "content": "USR"
+      }
+     ]
+    }
+   },
+   "custom": {
+    "url": "http://localhost:11434/v1/chat/completions",
+    "method": "POST",
+    "headers": {
+     "Content-Type": "application/json",
+     "Authorization": "Bearer KEY-custom"
+    },
+    "body": {
+     "model": "model-custom",
+     "store": false,
+     "temperature": 0.2,
+     "max_tokens": 100,
+     "messages": [
+      {
+       "role": "system",
+       "content": "SYS"
+      },
+      {
+       "role": "user",
+       "content": "USR"
+      }
+     ]
+    }
+   }
+  },
+  "parse": {
+   "gemini": {
+    "text": "{\"a\":1}",
+    "usage": true
+   },
+   "openai": {
+    "text": "{\"a\":1}",
+    "usage": false
+   },
+   "anthropic": {
+    "text": "{\"a\":1}",
+    "usage": false
+   },
+   "custom": {
+    "text": "{\"a\":1}",
+    "usage": false
+   },
+   "empty": "parse: OpenAI가 빈 응답을 돌려주었습니다."
+  },
+  "errors": {
+   "400": "OpenAI 요청이 거부되었습니다 (400). — detail",
+   "401": "OpenAI가 API 키를 거부했습니다 (401). 키를 다시 붙여넣고, 키에 이 모델 사용 권한이 있는지 확인해 주세요. — detail",
+   "403": "OpenAI가 API 키를 거부했습니다 (403). 키를 다시 붙여넣고, 키에 이 모델 사용 권한이 있는지 확인해 주세요. — detail",
+   "404": "OpenAI에 'gpt-6.1-terra' 모델이 없습니다 (404). 모델 이름을 확인해 주세요. — detail",
+   "429": "OpenAI 사용 한도에 걸렸습니다 (429). 잠시 뒤 다시 시도하거나 다른 키·모델을 쓰세요. — detail",
+   "500": "OpenAI 쪽 오류입니다 (500). 잠시 뒤 다시 시도해 주세요. — detail",
+   "network": "커스텀에 연결하지 못했습니다. 브라우저에서 직접 연결하지 못했습니다(CORS·네트워크). Ollama라면 OLLAMA_ORIGINS에 이 사이트 주소를 넣고, https 페이지에서는 https 주소로 연결하세요.",
+   "networkGemini": "Gemini에 연결하지 못했습니다. 브라우저에서 제공자 도메인으로 직접 연결하지 못했습니다(CORS·네트워크·광고 차단 확장). 데모 모드로 계속할 수 있습니다."
+  },
+  "json": {
+   "fenced": {
+    "x": 1
+   },
+   "prose": {
+    "x": {
+     "y": 2
+    }
+   },
+   "broken": "parse"
+  },
+  "prompt": {
+   "planLang": true,
+   "planMasked": true,
+   "planJa": true,
+   "letterTone": true,
+   "letterQA": true
+  },
+  "maps": {
+   "plan": {
+    "title": "AI가 읽은 자문 요청 · 지역보건계획",
+    "q": 3,
+    "hypo": 2,
+    "greet": "자문위원님, 요청서를 ",
+    "ctx": 1
+   },
+   "planBad": "parse",
+   "follow": {
+    "reflect": "ok",
+    "followup": "more?",
+    "claims": [
+     "a"
+    ]
+   },
+   "letter": {
+    "lead": "L",
+    "sections": [
+     {
+      "h": "h",
+      "text": "t"
+     }
+    ],
+    "closing": "C"
+   }
+  },
+  "storage": {
+   "local": true,
+   "sessionAfterLocal": false,
+   "session": true,
+   "localAfterSession": false,
+   "loaded": {
+    "provider": "gemini",
+    "key": "k2",
+    "model": "m2",
+    "baseUrl": "",
+    "remember": false
+   },
+   "cleared": {
+    "l": false,
+    "s": false
+   }
+  },
+  "statusDemo": {
+   "ready": false,
+   "text": "데모 모드 · 키 없음",
+   "provider": "gemini",
+   "model": "gemini-4-hydrogen"
+  },
+  "statusReady": {
+   "ready": true,
+   "text": "OpenAI · gpt-6.1-terra",
+   "provider": "openai",
+   "model": "gpt-6.1-terra"
+  }
+ },
+ "e2e": {
+  "connected": "AI 연결\ngpt-6.1-terra",
+  "status_after_save": {
+   "provider": "openai",
+   "key": "sk-test-123",
+   "model": "gpt-6.1-terra",
+   "baseUrl": "",
+   "remember": true
+  },
+  "review_questions": [
+   "개정안의 참여 조항은 의무로 볼 수 있습니까?",
+   "계획 수립 어느 단계에서 참여해야 합니까?",
+   "인력이 없는 지자체는 어떻게 보완해야 합니까?"
+  ],
+  "hypo_visible": true,
+  "hypo_items": [
+   "개정안은 집행력이 약할 것이다.",
+   "지자체 격차가 클 것이다."
+  ],
+  "review_greet": "자문위원님, 요청서를 읽었습니다. 배경부터 짚고 질문 여섯 개를 여쭙겠습니다.",
+  "review_why": "연구원이 개정안의 집행력을 검토하고 있습니다.\n\n회신기한은 12월 19일입니다.",
+  "plan_calls": 1,
+  "plan_prompt_masked": true,
+  "plan_auth": "Bearer sk-test-123",
+  "plan_model": "gpt-6.1-terra",
+  "ai_reflect": "의무 규정이 아니라 권고 수준이라는 점을 확인했습니다.",
+  "ai_probe": "그렇다면 집행력을 높일 문구는 무엇입니까?",
+  "output_view": "view-output",
+  "letter_source": "ai",
+  "paper_sections": [
+   "개정안의 참여 조항은 권고 수준으로 판단됩니다. 집행력 확보에는 별도 근거가 필요합니다.",
+   "계획 수립 초기 단계에 참여하는 것이 적절합니다.",
+   "인력이 없는 지자체는 광역 지원으로 보완하여야 합니다."
+  ],
+  "letter_calls": 5,
+  "pkg_answer_count": 3,
+  "err_card": true,
+  "err_text": "OpenAI가 API 키를 거부했습니다 (401). 키를 다시 붙여넣고, 키에 이 모델 사용 권한이 있는지 확인해 주세요. — Incorrect API key provided",
+  "err_network": "OpenAI에 연결하지 못했습니다. 브라우저에서 제공자 도메인으로 직접 연결하지 못했습니다(CORS·네트워크·광고 차단 확장). 데모 모드로 계속할 수 있습니다.",
+  "demo_questions": 6,
+  "demo_error_hidden": true,
+  "demo_calls": 0,
+  "demo_review": 6
+ },
+ "errors": {
+  "e2e": []
+ },
+ "failures": [],
+ "ok": true
+}

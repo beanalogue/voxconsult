@@ -1,0 +1,2997 @@
+{
+ "url": "https://beanalogue.github.io/voxconsult/?v=0.5.1",
+ "runs": [
+  {
+   "lang": "ko",
+   "pin": "159570",
+   "link_len": 4281,
+   "surfaces": {
+    "byok": [
+     {
+      "sel": "#byok-modal .sec-head h2",
+      "text": "내 API 키로 실제 AI를 연결합니다",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-modal .sec-sub",
+      "text": "키는 이 브라우저에만 저장되고, 요청은 선택한 제공자에게 브라우저에서 직접 갑니다. voxconsult 서버는 없습니다. 키를 비우면 지금까지처럼 샘플 데모로 동",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-provider",
+      "text": "gemini",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-model",
+      "text": "gemini-4-hydrogen",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-note",
+      "text": "무료 등급 키로도 동작합니다. 요청 본문에 store=false를 넣어 대화 저장을 끕니다.",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-status",
+      "text": "데모 모드 · 키 없음",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-remember + span, .byok-remember span",
+      "text": "이 기기에 저장(localStorage) — 끄면 탭을 닫을 때 지워집니다",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-byok-test",
+      "text": "연결 테스트",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-byok-clear",
+      "text": "키 지우기",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-byok-save",
+      "text": "저장",
+      "hidden": false
+     },
+     {
+      "sel": "#send-invite h3",
+      "text": "응답자에게 보낼 링크와 6자리 PIN",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "가입도 로그인도 없습니다. 링크는 72시간 뒤 만료되고, 응답은 응답자 기기에만 저장됩니다.",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "받는 사람 · 자문위원 1명",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-hint",
+      "text": "이 링크를 그대로 보내면 응답자 기기에서 PIN 입력 화면이 열립니다. 링크에 요청서·질문·PIN 검증값이 함께 실려 서버가 필요 없습니다.",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-foot",
+      "text": "초대 준비됨 · 아직 응답 없음 · 데모 코드 482913",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-copy-invite",
+      "text": "링크 복사",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-new-pin",
+      "text": "새 코드",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "응답 패키지 불러오기",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "응답 패키지 불러오기",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "여러 명 이상의 응답을 한 장으로",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "응답자가 보낸 .voxconsult.json 파일이나 응답 코드를 넣으면 수신 결과와 패널 취합에 바로 합산됩니다. 파일은 이 브라우저에서만 읽습니다.",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "응답자가 보낸 .voxconsult.json 파일이나 응답 코드를 넣으면 이 목록과 패널 취합에 합산됩니다.",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "응답 패키지를 불러오면 이 화면이 받은 답으로 다시 취합됩니다.",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "파일 선택",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "파일 선택",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "파일 선택",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "불러오기",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "불러오기",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "불러오기",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-title",
+      "text": "의뢰자에게 보내기",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-small",
+      "text": "회신서와 문항별 답변을 한 파일(.voxconsult.json)로 묶어 보냅니다. 메일에 첨부하기 어려우면 응답 코드를 복사해 붙여넣어도 됩니다.",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-download",
+      "text": "응답 패키지 내려받기",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-copy",
+      "text": "응답 코드 복사",
+      "hidden": true
+     }
+    ],
+    "invite": [
+     {
+      "sel": "#byok-modal .sec-head h2",
+      "text": "내 API 키로 실제 AI를 연결합니다",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-modal .sec-sub",
+      "text": "키는 이 브라우저에만 저장되고, 요청은 선택한 제공자에게 브라우저에서 직접 갑니다. voxconsult 서버는 없습니다. 키를 비우면 지금까지처럼 샘플 데모로 동",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-provider",
+      "text": "gemini",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-model",
+      "text": "gemini-4-hydrogen",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-note",
+      "text": "무료 등급 키로도 동작합니다. 요청 본문에 store=false를 넣어 대화 저장을 끕니다.",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-status",
+      "text": "데모 모드 · 키 없음",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-remember + span, .byok-remember span",
+      "text": "이 기기에 저장(localStorage) — 끄면 탭을 닫을 때 지워집니다",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-test",
+      "text": "연결 테스트",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-clear",
+      "text": "키 지우기",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-save",
+      "text": "저장",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite h3",
+      "text": "응답자에게 보낼 링크와 6자리 PIN",
+      "hidden": false
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "가입도 로그인도 없습니다. 링크는 72시간 뒤 만료되고, 응답은 응답자 기기에만 저장됩니다.",
+      "hidden": false
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "받는 사람 · 자문위원 1명",
+      "hidden": false
+     },
+     {
+      "sel": ".invite-hint",
+      "text": "이 링크를 그대로 보내면 응답자 기기에서 PIN 입력 화면이 열립니다. 링크에 요청서·질문·PIN 검증값이 함께 실려 서버가 필요 없습니다.",
+      "hidden": false
+     },
+     {
+      "sel": ".invite-foot",
+      "text": "초대 링크 발급됨 · 72시간 유효 · PIN 159570",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-copy-invite",
+      "text": "링크 복사",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-new-pin",
+      "text": "새 코드",
+      "hidden": false
+     },
+     {
+      "sel": ".import-title",
+      "text": "응답 패키지 불러오기",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "응답 패키지 불러오기",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "여러 명 이상의 응답을 한 장으로",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "응답자가 보낸 .voxconsult.json 파일이나 응답 코드를 넣으면 수신 결과와 패널 취합에 바로 합산됩니다. 파일은 이 브라우저에서만 읽습니다.",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "응답자가 보낸 .voxconsult.json 파일이나 응답 코드를 넣으면 이 목록과 패널 취합에 합산됩니다.",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "응답 패키지를 불러오면 이 화면이 받은 답으로 다시 취합됩니다.",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "파일 선택",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "파일 선택",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "파일 선택",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "불러오기",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "불러오기",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "불러오기",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-title",
+      "text": "의뢰자에게 보내기",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-small",
+      "text": "회신서와 문항별 답변을 한 파일(.voxconsult.json)로 묶어 보냅니다. 메일에 첨부하기 어려우면 응답 코드를 복사해 붙여넣어도 됩니다.",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-download",
+      "text": "응답 패키지 내려받기",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-copy",
+      "text": "응답 코드 복사",
+      "hidden": true
+     }
+    ],
+    "inbox": [
+     {
+      "sel": "#byok-modal .sec-head h2",
+      "text": "내 API 키로 실제 AI를 연결합니다",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-modal .sec-sub",
+      "text": "키는 이 브라우저에만 저장되고, 요청은 선택한 제공자에게 브라우저에서 직접 갑니다. voxconsult 서버는 없습니다. 키를 비우면 지금까지처럼 샘플 데모로 동",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-provider",
+      "text": "gemini",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-model",
+      "text": "gemini-4-hydrogen",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-note",
+      "text": "무료 등급 키로도 동작합니다. 요청 본문에 store=false를 넣어 대화 저장을 끕니다.",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-status",
+      "text": "데모 모드 · 키 없음",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-remember + span, .byok-remember span",
+      "text": "이 기기에 저장(localStorage) — 끄면 탭을 닫을 때 지워집니다",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-test",
+      "text": "연결 테스트",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-clear",
+      "text": "키 지우기",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-save",
+      "text": "저장",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite h3",
+      "text": "응답자에게 보낼 링크와 6자리 PIN",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "가입도 로그인도 없습니다. 링크는 72시간 뒤 만료되고, 응답은 응답자 기기에만 저장됩니다.",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "받는 사람 · 자문위원 1명",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-hint",
+      "text": "이 링크를 그대로 보내면 응답자 기기에서 PIN 입력 화면이 열립니다. 링크에 요청서·질문·PIN 검증값이 함께 실려 서버가 필요 없습니다.",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-foot",
+      "text": "초대 링크 발급됨 · 72시간 유효 · PIN 159570",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-copy-invite",
+      "text": "링크 복사",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-new-pin",
+      "text": "새 코드",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "응답 패키지 불러오기",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "응답 패키지 불러오기",
+      "hidden": false
+     },
+     {
+      "sel": ".import-title",
+      "text": "여러 명 이상의 응답을 한 장으로",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "응답자가 보낸 .voxconsult.json 파일이나 응답 코드를 넣으면 수신 결과와 패널 취합에 바로 합산됩니다. 파일은 이 브라우저에서만 읽습니다.",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "응답자가 보낸 .voxconsult.json 파일이나 응답 코드를 넣으면 이 목록과 패널 취합에 합산됩니다.",
+      "hidden": false
+     },
+     {
+      "sel": ".import-sub",
+      "text": "응답 패키지를 불러오면 이 화면이 받은 답으로 다시 취합됩니다.",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "파일 선택",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "파일 선택",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "파일 선택",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "불러오기",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "불러오기",
+      "hidden": false
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "불러오기",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-title",
+      "text": "의뢰자에게 보내기",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-small",
+      "text": "회신서와 문항별 답변을 한 파일(.voxconsult.json)로 묶어 보냅니다. 메일에 첨부하기 어려우면 응답 코드를 복사해 붙여넣어도 됩니다.",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-download",
+      "text": "응답 패키지 내려받기",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-copy",
+      "text": "응답 코드 복사",
+      "hidden": true
+     }
+    ],
+    "output": [
+     {
+      "sel": "#byok-modal .sec-head h2",
+      "text": "내 API 키로 실제 AI를 연결합니다",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-modal .sec-sub",
+      "text": "키는 이 브라우저에만 저장되고, 요청은 선택한 제공자에게 브라우저에서 직접 갑니다. voxconsult 서버는 없습니다. 키를 비우면 지금까지처럼 샘플 데모로 동",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-provider",
+      "text": "gemini",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-model",
+      "text": "gemini-4-hydrogen",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-note",
+      "text": "무료 등급 키로도 동작합니다. 요청 본문에 store=false를 넣어 대화 저장을 끕니다.",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-status",
+      "text": "데모 모드 · 키 없음",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-remember + span, .byok-remember span",
+      "text": "이 기기에 저장(localStorage) — 끄면 탭을 닫을 때 지워집니다",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-test",
+      "text": "연결 테스트",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-clear",
+      "text": "키 지우기",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-save",
+      "text": "저장",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite h3",
+      "text": "응답자에게 보낼 링크와 6자리 PIN",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "가입도 로그인도 없습니다. 링크는 72시간 뒤 만료되고, 응답은 응답자 기기에만 저장됩니다.",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "받는 사람 · 자문위원 1명",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-hint",
+      "text": "이 링크를 그대로 보내면 응답자 기기에서 PIN 입력 화면이 열립니다. 링크에 요청서·질문·PIN 검증값이 함께 실려 서버가 필요 없습니다.",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-foot",
+      "text": "초대 링크 발급됨 · 72시간 유효 · PIN 159570",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-copy-invite",
+      "text": "링크 복사",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-new-pin",
+      "text": "새 코드",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "응답 패키지 불러오기",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "응답 패키지 불러오기",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "여러 명 이상의 응답을 한 장으로",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "응답자가 보낸 .voxconsult.json 파일이나 응답 코드를 넣으면 수신 결과와 패널 취합에 바로 합산됩니다. 파일은 이 브라우저에서만 읽습니다.",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "응답자가 보낸 .voxconsult.json 파일이나 응답 코드를 넣으면 이 목록과 패널 취합에 합산됩니다.",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "응답 패키지를 불러오면 이 화면이 받은 답으로 다시 취합됩니다.",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "파일 선택",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "파일 선택",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "파일 선택",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "불러오기",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "불러오기",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "불러오기",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-title",
+      "text": "의뢰자에게 보내기",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-small",
+      "text": "회신서와 문항별 답변을 한 파일(.voxconsult.json)로 묶어 보냅니다. 메일에 첨부하기 어려우면 응답 코드를 복사해 붙여넣어도 됩니다.",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-download",
+      "text": "응답 패키지 내려받기",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-copy",
+      "text": "응답 코드 복사",
+      "hidden": true
+     }
+    ],
+    "gate": [
+     {
+      "sel": "#gate-title",
+      "text": "「지역보건의료계획 수립 지침」 개정안 검토",
+      "hidden": false
+     },
+     {
+      "sel": "#gate-org",
+      "text": "한국보건정책연구원 · 정책자문 2026-118",
+      "hidden": false
+     },
+     {
+      "sel": ".pin-label",
+      "text": "초대 코드 6자리",
+      "hidden": false
+     },
+     {
+      "sel": "#pin-hint",
+      "text": "이 링크는 72시간 뒤 만료됩니다.",
+      "hidden": false
+     },
+     {
+      "sel": ".gate-note",
+      "text": "회신서에 표시될 이름입니다. 비워 두면 ‘자문위원’으로 들어갑니다.",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-pin",
+      "text": "인터뷰 입장",
+      "hidden": false
+     },
+     {
+      "sel": ".entry-foot",
+      "text": "답변은 이 기기에만 저장됩니다.",
+      "hidden": false
+     },
+     {
+      "sel": ".entry-foot",
+      "text": "요청서 양식은 그대로 두고, 기입 칸만 읽습니다.",
+      "hidden": false
+     },
+     {
+      "sel": ".gate-who label span",
+      "text": "성함",
+      "hidden": false
+     },
+     {
+      "sel": ".gate-who label span",
+      "text": "소속",
+      "hidden": false
+     }
+    ]
+   },
+   "hangul": {},
+   "overflow": {
+    "invite": {
+     "scroll": 0,
+     "bad": []
+    },
+    "inbox": {
+     "scroll": 0,
+     "bad": []
+    },
+    "gate": {
+     "scroll": 0,
+     "bad": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "lang": "en",
+   "pin": "160978",
+   "link_len": 4278,
+   "surfaces": {
+    "byok": [
+     {
+      "sel": "#byok-modal .sec-head h2",
+      "text": "Connect a real model with your own API key",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-modal .sec-sub",
+      "text": "The key stays in this browser and requests go straight from the browser to the provider yo",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-provider",
+      "text": "gemini",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-model",
+      "text": "gemini-4-hydrogen",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-note",
+      "text": "Free-tier keys work. The request body sets store=false so the conversation is not kept.",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-status",
+      "text": "Demo mode · no key",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-remember + span, .byok-remember span",
+      "text": "Keep on this device (localStorage) — off means it is cleared when the tab closes",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-byok-test",
+      "text": "Test connection",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-byok-clear",
+      "text": "Clear key",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-byok-save",
+      "text": "Save",
+      "hidden": false
+     },
+     {
+      "sel": "#send-invite h3",
+      "text": "The link and six-digit PIN you send",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "No sign-up, no sign-in. The link expires in 72 hours and answers stay on the expert's devi",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "Recipient · one expert",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-hint",
+      "text": "Send this link as it is and the responder's device opens the PIN screen. The request, ques",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-foot",
+      "text": "Invite ready · no answer yet · demo code 482913",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-copy-invite",
+      "text": "Copy link",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-new-pin",
+      "text": "New code",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "Load a response package",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "Load a response package",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "Many responses, one page",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "Add the .voxconsult.json files or response codes responders sent you; they are counted in ",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "Add the .voxconsult.json files or response codes responders sent; they join this list and ",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "Load response packages and this page re-synthesises from the answers received.",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "Choose files",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "Choose files",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "Choose files",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "Load",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "Load",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "Load",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-title",
+      "text": "Send back to the requester",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-small",
+      "text": "Packs the reply letter and every answer into one file (.voxconsult.json). If attaching a f",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-download",
+      "text": "Download response package",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-copy",
+      "text": "Copy response code",
+      "hidden": true
+     }
+    ],
+    "invite": [
+     {
+      "sel": "#byok-modal .sec-head h2",
+      "text": "Connect a real model with your own API key",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-modal .sec-sub",
+      "text": "The key stays in this browser and requests go straight from the browser to the provider yo",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-provider",
+      "text": "gemini",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-model",
+      "text": "gemini-4-hydrogen",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-note",
+      "text": "Free-tier keys work. The request body sets store=false so the conversation is not kept.",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-status",
+      "text": "Demo mode · no key",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-remember + span, .byok-remember span",
+      "text": "Keep on this device (localStorage) — off means it is cleared when the tab closes",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-test",
+      "text": "Test connection",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-clear",
+      "text": "Clear key",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-save",
+      "text": "Save",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite h3",
+      "text": "The link and six-digit PIN you send",
+      "hidden": false
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "No sign-up, no sign-in. The link expires in 72 hours and answers stay on the expert's devi",
+      "hidden": false
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "Recipient · one expert",
+      "hidden": false
+     },
+     {
+      "sel": ".invite-hint",
+      "text": "Send this link as it is and the responder's device opens the PIN screen. The request, ques",
+      "hidden": false
+     },
+     {
+      "sel": ".invite-foot",
+      "text": "Invite link issued · valid for 72 hours · PIN 160978",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-copy-invite",
+      "text": "Copy link",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-new-pin",
+      "text": "New code",
+      "hidden": false
+     },
+     {
+      "sel": ".import-title",
+      "text": "Load a response package",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "Load a response package",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "Many responses, one page",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "Add the .voxconsult.json files or response codes responders sent you; they are counted in ",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "Add the .voxconsult.json files or response codes responders sent; they join this list and ",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "Load response packages and this page re-synthesises from the answers received.",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "Choose files",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "Choose files",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "Choose files",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "Load",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "Load",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "Load",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-title",
+      "text": "Send back to the requester",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-small",
+      "text": "Packs the reply letter and every answer into one file (.voxconsult.json). If attaching a f",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-download",
+      "text": "Download response package",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-copy",
+      "text": "Copy response code",
+      "hidden": true
+     }
+    ],
+    "inbox": [
+     {
+      "sel": "#byok-modal .sec-head h2",
+      "text": "Connect a real model with your own API key",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-modal .sec-sub",
+      "text": "The key stays in this browser and requests go straight from the browser to the provider yo",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-provider",
+      "text": "gemini",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-model",
+      "text": "gemini-4-hydrogen",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-note",
+      "text": "Free-tier keys work. The request body sets store=false so the conversation is not kept.",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-status",
+      "text": "Demo mode · no key",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-remember + span, .byok-remember span",
+      "text": "Keep on this device (localStorage) — off means it is cleared when the tab closes",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-test",
+      "text": "Test connection",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-clear",
+      "text": "Clear key",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-save",
+      "text": "Save",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite h3",
+      "text": "The link and six-digit PIN you send",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "No sign-up, no sign-in. The link expires in 72 hours and answers stay on the expert's devi",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "Recipient · one expert",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-hint",
+      "text": "Send this link as it is and the responder's device opens the PIN screen. The request, ques",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-foot",
+      "text": "Invite link issued · valid for 72 hours · PIN 160978",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-copy-invite",
+      "text": "Copy link",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-new-pin",
+      "text": "New code",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "Load a response package",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "Load a response package",
+      "hidden": false
+     },
+     {
+      "sel": ".import-title",
+      "text": "Many responses, one page",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "Add the .voxconsult.json files or response codes responders sent you; they are counted in ",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "Add the .voxconsult.json files or response codes responders sent; they join this list and ",
+      "hidden": false
+     },
+     {
+      "sel": ".import-sub",
+      "text": "Load response packages and this page re-synthesises from the answers received.",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "Choose files",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "Choose files",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "Choose files",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "Load",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "Load",
+      "hidden": false
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "Load",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-title",
+      "text": "Send back to the requester",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-small",
+      "text": "Packs the reply letter and every answer into one file (.voxconsult.json). If attaching a f",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-download",
+      "text": "Download response package",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-copy",
+      "text": "Copy response code",
+      "hidden": true
+     }
+    ],
+    "output": [
+     {
+      "sel": "#byok-modal .sec-head h2",
+      "text": "Connect a real model with your own API key",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-modal .sec-sub",
+      "text": "The key stays in this browser and requests go straight from the browser to the provider yo",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-provider",
+      "text": "gemini",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-model",
+      "text": "gemini-4-hydrogen",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-note",
+      "text": "Free-tier keys work. The request body sets store=false so the conversation is not kept.",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-status",
+      "text": "Demo mode · no key",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-remember + span, .byok-remember span",
+      "text": "Keep on this device (localStorage) — off means it is cleared when the tab closes",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-test",
+      "text": "Test connection",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-clear",
+      "text": "Clear key",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-save",
+      "text": "Save",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite h3",
+      "text": "The link and six-digit PIN you send",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "No sign-up, no sign-in. The link expires in 72 hours and answers stay on the expert's devi",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "Recipient · one expert",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-hint",
+      "text": "Send this link as it is and the responder's device opens the PIN screen. The request, ques",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-foot",
+      "text": "Invite link issued · valid for 72 hours · PIN 160978",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-copy-invite",
+      "text": "Copy link",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-new-pin",
+      "text": "New code",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "Load a response package",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "Load a response package",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "Many responses, one page",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "Add the .voxconsult.json files or response codes responders sent you; they are counted in ",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "Add the .voxconsult.json files or response codes responders sent; they join this list and ",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "Load response packages and this page re-synthesises from the answers received.",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "Choose files",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "Choose files",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "Choose files",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "Load",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "Load",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "Load",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-title",
+      "text": "Send back to the requester",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-small",
+      "text": "Packs the reply letter and every answer into one file (.voxconsult.json). If attaching a f",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-download",
+      "text": "Download response package",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-copy",
+      "text": "Copy response code",
+      "hidden": true
+     }
+    ],
+    "gate": [
+     {
+      "sel": "#gate-title",
+      "text": "「지역보건의료계획 수립 지침」 개정안 검토",
+      "hidden": false
+     },
+     {
+      "sel": "#gate-org",
+      "text": "한국보건정책연구원 · 정책자문 2026-118",
+      "hidden": false
+     },
+     {
+      "sel": ".pin-label",
+      "text": "Six-digit invite code",
+      "hidden": false
+     },
+     {
+      "sel": "#pin-hint",
+      "text": "This link expires in 72 hours.",
+      "hidden": false
+     },
+     {
+      "sel": ".gate-note",
+      "text": "The name shown on the reply letter. Leave it empty to appear as “Advisory expert”.",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-pin",
+      "text": "Enter the interview",
+      "hidden": false
+     },
+     {
+      "sel": ".entry-foot",
+      "text": "Answers stay on this device.",
+      "hidden": false
+     },
+     {
+      "sel": ".entry-foot",
+      "text": "The request form stays as it is; only the cells are read.",
+      "hidden": false
+     },
+     {
+      "sel": ".gate-who label span",
+      "text": "NAME",
+      "hidden": false
+     },
+     {
+      "sel": ".gate-who label span",
+      "text": "AFFILIATION",
+      "hidden": false
+     }
+    ]
+   },
+   "hangul": {
+    "byok": [],
+    "invite": [],
+    "inbox": [],
+    "output": [],
+    "gate": []
+   },
+   "overflow": {
+    "invite": {
+     "scroll": 0,
+     "bad": []
+    },
+    "inbox": {
+     "scroll": 0,
+     "bad": []
+    },
+    "gate": {
+     "scroll": 0,
+     "bad": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "lang": "ja",
+   "pin": "914691",
+   "link_len": 4281,
+   "surfaces": {
+    "byok": [
+     {
+      "sel": "#byok-modal .sec-head h2",
+      "text": "自分のAPIキーで実際のAIにつなぎます",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-modal .sec-sub",
+      "text": "キーはこのブラウザにだけ保存され、リクエストは選んだ提供元へブラウザから直接送られます。voxconsultのサーバーはありません。キーを空にすると、これまでどおりサンプルデモで動",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-provider",
+      "text": "gemini",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-model",
+      "text": "gemini-4-hydrogen",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-note",
+      "text": "無料枠のキーでも動きます。リクエスト本文に store=false を入れて会話を保存しません。",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-status",
+      "text": "デモモード · キーなし",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-remember + span, .byok-remember span",
+      "text": "この端末に保存(localStorage) — オフならタブを閉じると消えます",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-byok-test",
+      "text": "接続テスト",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-byok-clear",
+      "text": "キーを削除",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-byok-save",
+      "text": "保存",
+      "hidden": false
+     },
+     {
+      "sel": "#send-invite h3",
+      "text": "回答者に送るリンクと6桁PIN",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "登録もログインも不要。リンクは72時間で失効し、回答は回答者の端末にのみ保存されます。",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "宛先・専門家1名",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-hint",
+      "text": "このリンクをそのまま送ると、回答者の端末でPIN入力画面が開きます。依頼書・質問・PIN検証値がリンクに入っているので、サーバーは不要です。",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-foot",
+      "text": "招待準備完了・回答なし・デモコード 482913",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-copy-invite",
+      "text": "リンクをコピー",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-new-pin",
+      "text": "新しいコード",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "回答パッケージを読み込む",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "回答パッケージを読み込む",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "複数の回答を1枚に",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "回答者が送った .voxconsult.json や回答コードを入れると、受信結果とパネル集約にすぐ合算されます。ファイルはこのブラウザ内だけで読みます。",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "回答者が送った .voxconsult.json や回答コードを入れると、この一覧とパネル集約に合算されます。",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "回答パッケージを読み込むと、この画面が受け取った回答で集約し直されます。",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "ファイルを選択",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "ファイルを選択",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "ファイルを選択",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "読み込む",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "読み込む",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "読み込む",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-title",
+      "text": "依頼者に送り返す",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-small",
+      "text": "回答書と設問ごとの回答を1つのファイル(.voxconsult.json)にまとめます。添付が難しい場合は回答コードをコピーして貼り付けてください。",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-download",
+      "text": "回答パッケージを保存",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-copy",
+      "text": "回答コードをコピー",
+      "hidden": true
+     }
+    ],
+    "invite": [
+     {
+      "sel": "#byok-modal .sec-head h2",
+      "text": "自分のAPIキーで実際のAIにつなぎます",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-modal .sec-sub",
+      "text": "キーはこのブラウザにだけ保存され、リクエストは選んだ提供元へブラウザから直接送られます。voxconsultのサーバーはありません。キーを空にすると、これまでどおりサンプルデモで動",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-provider",
+      "text": "gemini",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-model",
+      "text": "gemini-4-hydrogen",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-note",
+      "text": "無料枠のキーでも動きます。リクエスト本文に store=false を入れて会話を保存しません。",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-status",
+      "text": "デモモード · キーなし",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-remember + span, .byok-remember span",
+      "text": "この端末に保存(localStorage) — オフならタブを閉じると消えます",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-test",
+      "text": "接続テスト",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-clear",
+      "text": "キーを削除",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-save",
+      "text": "保存",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite h3",
+      "text": "回答者に送るリンクと6桁PIN",
+      "hidden": false
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "登録もログインも不要。リンクは72時間で失効し、回答は回答者の端末にのみ保存されます。",
+      "hidden": false
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "宛先・専門家1名",
+      "hidden": false
+     },
+     {
+      "sel": ".invite-hint",
+      "text": "このリンクをそのまま送ると、回答者の端末でPIN入力画面が開きます。依頼書・質問・PIN検証値がリンクに入っているので、サーバーは不要です。",
+      "hidden": false
+     },
+     {
+      "sel": ".invite-foot",
+      "text": "招待リンクを発行 · 72時間有効 · PIN 914691",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-copy-invite",
+      "text": "リンクをコピー",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-new-pin",
+      "text": "新しいコード",
+      "hidden": false
+     },
+     {
+      "sel": ".import-title",
+      "text": "回答パッケージを読み込む",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "回答パッケージを読み込む",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "複数の回答を1枚に",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "回答者が送った .voxconsult.json や回答コードを入れると、受信結果とパネル集約にすぐ合算されます。ファイルはこのブラウザ内だけで読みます。",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "回答者が送った .voxconsult.json や回答コードを入れると、この一覧とパネル集約に合算されます。",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "回答パッケージを読み込むと、この画面が受け取った回答で集約し直されます。",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "ファイルを選択",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "ファイルを選択",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "ファイルを選択",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "読み込む",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "読み込む",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "読み込む",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-title",
+      "text": "依頼者に送り返す",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-small",
+      "text": "回答書と設問ごとの回答を1つのファイル(.voxconsult.json)にまとめます。添付が難しい場合は回答コードをコピーして貼り付けてください。",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-download",
+      "text": "回答パッケージを保存",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-copy",
+      "text": "回答コードをコピー",
+      "hidden": true
+     }
+    ],
+    "inbox": [
+     {
+      "sel": "#byok-modal .sec-head h2",
+      "text": "自分のAPIキーで実際のAIにつなぎます",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-modal .sec-sub",
+      "text": "キーはこのブラウザにだけ保存され、リクエストは選んだ提供元へブラウザから直接送られます。voxconsultのサーバーはありません。キーを空にすると、これまでどおりサンプルデモで動",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-provider",
+      "text": "gemini",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-model",
+      "text": "gemini-4-hydrogen",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-note",
+      "text": "無料枠のキーでも動きます。リクエスト本文に store=false を入れて会話を保存しません。",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-status",
+      "text": "デモモード · キーなし",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-remember + span, .byok-remember span",
+      "text": "この端末に保存(localStorage) — オフならタブを閉じると消えます",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-test",
+      "text": "接続テスト",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-clear",
+      "text": "キーを削除",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-save",
+      "text": "保存",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite h3",
+      "text": "回答者に送るリンクと6桁PIN",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "登録もログインも不要。リンクは72時間で失効し、回答は回答者の端末にのみ保存されます。",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "宛先・専門家1名",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-hint",
+      "text": "このリンクをそのまま送ると、回答者の端末でPIN入力画面が開きます。依頼書・質問・PIN検証値がリンクに入っているので、サーバーは不要です。",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-foot",
+      "text": "招待リンクを発行 · 72時間有効 · PIN 914691",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-copy-invite",
+      "text": "リンクをコピー",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-new-pin",
+      "text": "新しいコード",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "回答パッケージを読み込む",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "回答パッケージを読み込む",
+      "hidden": false
+     },
+     {
+      "sel": ".import-title",
+      "text": "複数の回答を1枚に",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "回答者が送った .voxconsult.json や回答コードを入れると、受信結果とパネル集約にすぐ合算されます。ファイルはこのブラウザ内だけで読みます。",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "回答者が送った .voxconsult.json や回答コードを入れると、この一覧とパネル集約に合算されます。",
+      "hidden": false
+     },
+     {
+      "sel": ".import-sub",
+      "text": "回答パッケージを読み込むと、この画面が受け取った回答で集約し直されます。",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "ファイルを選択",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "ファイルを選択",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "ファイルを選択",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "読み込む",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "読み込む",
+      "hidden": false
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "読み込む",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-title",
+      "text": "依頼者に送り返す",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-small",
+      "text": "回答書と設問ごとの回答を1つのファイル(.voxconsult.json)にまとめます。添付が難しい場合は回答コードをコピーして貼り付けてください。",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-download",
+      "text": "回答パッケージを保存",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-copy",
+      "text": "回答コードをコピー",
+      "hidden": true
+     }
+    ],
+    "output": [
+     {
+      "sel": "#byok-modal .sec-head h2",
+      "text": "自分のAPIキーで実際のAIにつなぎます",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-modal .sec-sub",
+      "text": "キーはこのブラウザにだけ保存され、リクエストは選んだ提供元へブラウザから直接送られます。voxconsultのサーバーはありません。キーを空にすると、これまでどおりサンプルデモで動",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-provider",
+      "text": "gemini",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-model",
+      "text": "gemini-4-hydrogen",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-note",
+      "text": "無料枠のキーでも動きます。リクエスト本文に store=false を入れて会話を保存しません。",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-status",
+      "text": "デモモード · キーなし",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-remember + span, .byok-remember span",
+      "text": "この端末に保存(localStorage) — オフならタブを閉じると消えます",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-test",
+      "text": "接続テスト",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-clear",
+      "text": "キーを削除",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-save",
+      "text": "保存",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite h3",
+      "text": "回答者に送るリンクと6桁PIN",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "登録もログインも不要。リンクは72時間で失効し、回答は回答者の端末にのみ保存されます。",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "宛先・専門家1名",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-hint",
+      "text": "このリンクをそのまま送ると、回答者の端末でPIN入力画面が開きます。依頼書・質問・PIN検証値がリンクに入っているので、サーバーは不要です。",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-foot",
+      "text": "招待リンクを発行 · 72時間有効 · PIN 914691",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-copy-invite",
+      "text": "リンクをコピー",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-new-pin",
+      "text": "新しいコード",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "回答パッケージを読み込む",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "回答パッケージを読み込む",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "複数の回答を1枚に",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "回答者が送った .voxconsult.json や回答コードを入れると、受信結果とパネル集約にすぐ合算されます。ファイルはこのブラウザ内だけで読みます。",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "回答者が送った .voxconsult.json や回答コードを入れると、この一覧とパネル集約に合算されます。",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "回答パッケージを読み込むと、この画面が受け取った回答で集約し直されます。",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "ファイルを選択",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "ファイルを選択",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "ファイルを選択",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "読み込む",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "読み込む",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "読み込む",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-title",
+      "text": "依頼者に送り返す",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-small",
+      "text": "回答書と設問ごとの回答を1つのファイル(.voxconsult.json)にまとめます。添付が難しい場合は回答コードをコピーして貼り付けてください。",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-download",
+      "text": "回答パッケージを保存",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-copy",
+      "text": "回答コードをコピー",
+      "hidden": true
+     }
+    ],
+    "gate": [
+     {
+      "sel": "#gate-title",
+      "text": "「지역보건의료계획 수립 지침」 개정안 검토",
+      "hidden": false
+     },
+     {
+      "sel": "#gate-org",
+      "text": "한국보건정책연구원 · 정책자문 2026-118",
+      "hidden": false
+     },
+     {
+      "sel": ".pin-label",
+      "text": "招待コード6桁",
+      "hidden": false
+     },
+     {
+      "sel": "#pin-hint",
+      "text": "このリンクは72時間後に期限切れになります。",
+      "hidden": false
+     },
+     {
+      "sel": ".gate-note",
+      "text": "回答書に表示される名前です。空欄なら「諮問委員」になります。",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-pin",
+      "text": "インタビューに入る",
+      "hidden": false
+     },
+     {
+      "sel": ".entry-foot",
+      "text": "回答はこの端末にのみ保存されます。",
+      "hidden": false
+     },
+     {
+      "sel": ".entry-foot",
+      "text": "依頼書の様式はそのままに、記入欄だけを読みます。",
+      "hidden": false
+     },
+     {
+      "sel": ".gate-who label span",
+      "text": "お名前",
+      "hidden": false
+     },
+     {
+      "sel": ".gate-who label span",
+      "text": "所属",
+      "hidden": false
+     }
+    ]
+   },
+   "hangul": {
+    "byok": [],
+    "invite": [],
+    "inbox": [],
+    "output": [],
+    "gate": []
+   },
+   "overflow": {
+    "invite": {
+     "scroll": 0,
+     "bad": []
+    },
+    "inbox": {
+     "scroll": 0,
+     "bad": []
+    },
+    "gate": {
+     "scroll": 0,
+     "bad": []
+    }
+   },
+   "errors": []
+  },
+  {
+   "lang": "zh",
+   "pin": "713320",
+   "link_len": 4281,
+   "surfaces": {
+    "byok": [
+     {
+      "sel": "#byok-modal .sec-head h2",
+      "text": "用自己的 API 密钥连接真实模型",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-modal .sec-sub",
+      "text": "密钥只保存在这个浏览器里，请求由浏览器直接发往所选服务商。voxconsult 没有服务器。清空密钥就回到示例演示模式。",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-provider",
+      "text": "gemini",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-model",
+      "text": "gemini-4-hydrogen",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-note",
+      "text": "免费额度密钥也可用。请求体中设置 store=false，不保存对话。",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-status",
+      "text": "演示模式 · 无密钥",
+      "hidden": false
+     },
+     {
+      "sel": "#byok-remember + span, .byok-remember span",
+      "text": "保存在此设备（localStorage）— 关闭则关闭标签页时清除",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-byok-test",
+      "text": "测试连接",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-byok-clear",
+      "text": "清除密钥",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-byok-save",
+      "text": "保存",
+      "hidden": false
+     },
+     {
+      "sel": "#send-invite h3",
+      "text": "发给应答方的链接与六位 PIN",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "无需注册或登录。链接 72 小时后失效，回答只保存在应答方设备上。",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "收件人 · 专家 1 位",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-hint",
+      "text": "原样发送此链接，应答方设备上就会打开 PIN 输入界面。委托书、问题与 PIN 校验值都在链接里，无需服务器。",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-foot",
+      "text": "邀请已就绪 · 暂无回答 · 演示代码 482913",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-copy-invite",
+      "text": "复制链接",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-new-pin",
+      "text": "新代码",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "载入回答包",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "载入回答包",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "多份回答，一页汇总",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "放入应答方发来的 .voxconsult.json 或回答代码，立即计入收到的回复与专家组汇总。文件只在这个浏览器中读取。",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "放入应答方发来的 .voxconsult.json 或回答代码，就会计入此列表与专家组汇总。",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "载入回答包后，此页面会按收到的回答重新汇总。",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "选择文件",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "选择文件",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "选择文件",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "载入",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "载入",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "载入",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-title",
+      "text": "发回给委托方",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-small",
+      "text": "把回复书和逐题回答打包成一个文件（.voxconsult.json）。不方便附件时，复制回答代码粘贴发送即可。",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-download",
+      "text": "下载回答包",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-copy",
+      "text": "复制回答代码",
+      "hidden": true
+     }
+    ],
+    "invite": [
+     {
+      "sel": "#byok-modal .sec-head h2",
+      "text": "用自己的 API 密钥连接真实模型",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-modal .sec-sub",
+      "text": "密钥只保存在这个浏览器里，请求由浏览器直接发往所选服务商。voxconsult 没有服务器。清空密钥就回到示例演示模式。",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-provider",
+      "text": "gemini",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-model",
+      "text": "gemini-4-hydrogen",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-note",
+      "text": "免费额度密钥也可用。请求体中设置 store=false，不保存对话。",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-status",
+      "text": "演示模式 · 无密钥",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-remember + span, .byok-remember span",
+      "text": "保存在此设备（localStorage）— 关闭则关闭标签页时清除",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-test",
+      "text": "测试连接",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-clear",
+      "text": "清除密钥",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-save",
+      "text": "保存",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite h3",
+      "text": "发给应答方的链接与六位 PIN",
+      "hidden": false
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "无需注册或登录。链接 72 小时后失效，回答只保存在应答方设备上。",
+      "hidden": false
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "收件人 · 专家 1 位",
+      "hidden": false
+     },
+     {
+      "sel": ".invite-hint",
+      "text": "原样发送此链接，应答方设备上就会打开 PIN 输入界面。委托书、问题与 PIN 校验值都在链接里，无需服务器。",
+      "hidden": false
+     },
+     {
+      "sel": ".invite-foot",
+      "text": "已生成邀请链接 · 72 小时有效 · PIN 713320",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-copy-invite",
+      "text": "复制链接",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-new-pin",
+      "text": "新代码",
+      "hidden": false
+     },
+     {
+      "sel": ".import-title",
+      "text": "载入回答包",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "载入回答包",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "多份回答，一页汇总",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "放入应答方发来的 .voxconsult.json 或回答代码，立即计入收到的回复与专家组汇总。文件只在这个浏览器中读取。",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "放入应答方发来的 .voxconsult.json 或回答代码，就会计入此列表与专家组汇总。",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "载入回答包后，此页面会按收到的回答重新汇总。",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "选择文件",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "选择文件",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "选择文件",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "载入",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "载入",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "载入",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-title",
+      "text": "发回给委托方",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-small",
+      "text": "把回复书和逐题回答打包成一个文件（.voxconsult.json）。不方便附件时，复制回答代码粘贴发送即可。",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-download",
+      "text": "下载回答包",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-copy",
+      "text": "复制回答代码",
+      "hidden": true
+     }
+    ],
+    "inbox": [
+     {
+      "sel": "#byok-modal .sec-head h2",
+      "text": "用自己的 API 密钥连接真实模型",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-modal .sec-sub",
+      "text": "密钥只保存在这个浏览器里，请求由浏览器直接发往所选服务商。voxconsult 没有服务器。清空密钥就回到示例演示模式。",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-provider",
+      "text": "gemini",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-model",
+      "text": "gemini-4-hydrogen",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-note",
+      "text": "免费额度密钥也可用。请求体中设置 store=false，不保存对话。",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-status",
+      "text": "演示模式 · 无密钥",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-remember + span, .byok-remember span",
+      "text": "保存在此设备（localStorage）— 关闭则关闭标签页时清除",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-test",
+      "text": "测试连接",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-clear",
+      "text": "清除密钥",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-save",
+      "text": "保存",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite h3",
+      "text": "发给应答方的链接与六位 PIN",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "无需注册或登录。链接 72 小时后失效，回答只保存在应答方设备上。",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "收件人 · 专家 1 位",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-hint",
+      "text": "原样发送此链接，应答方设备上就会打开 PIN 输入界面。委托书、问题与 PIN 校验值都在链接里，无需服务器。",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-foot",
+      "text": "已生成邀请链接 · 72 小时有效 · PIN 713320",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-copy-invite",
+      "text": "复制链接",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-new-pin",
+      "text": "新代码",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "载入回答包",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "载入回答包",
+      "hidden": false
+     },
+     {
+      "sel": ".import-title",
+      "text": "多份回答，一页汇总",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "放入应答方发来的 .voxconsult.json 或回答代码，立即计入收到的回复与专家组汇总。文件只在这个浏览器中读取。",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "放入应答方发来的 .voxconsult.json 或回答代码，就会计入此列表与专家组汇总。",
+      "hidden": false
+     },
+     {
+      "sel": ".import-sub",
+      "text": "载入回答包后，此页面会按收到的回答重新汇总。",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "选择文件",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "选择文件",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "选择文件",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "载入",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "载入",
+      "hidden": false
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "载入",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-title",
+      "text": "发回给委托方",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-small",
+      "text": "把回复书和逐题回答打包成一个文件（.voxconsult.json）。不方便附件时，复制回答代码粘贴发送即可。",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-download",
+      "text": "下载回答包",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-copy",
+      "text": "复制回答代码",
+      "hidden": true
+     }
+    ],
+    "output": [
+     {
+      "sel": "#byok-modal .sec-head h2",
+      "text": "用自己的 API 密钥连接真实模型",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-modal .sec-sub",
+      "text": "密钥只保存在这个浏览器里，请求由浏览器直接发往所选服务商。voxconsult 没有服务器。清空密钥就回到示例演示模式。",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-provider",
+      "text": "gemini",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-model",
+      "text": "gemini-4-hydrogen",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-note",
+      "text": "免费额度密钥也可用。请求体中设置 store=false，不保存对话。",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-status",
+      "text": "演示模式 · 无密钥",
+      "hidden": true
+     },
+     {
+      "sel": "#byok-remember + span, .byok-remember span",
+      "text": "保存在此设备（localStorage）— 关闭则关闭标签页时清除",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-test",
+      "text": "测试连接",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-clear",
+      "text": "清除密钥",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-byok-save",
+      "text": "保存",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite h3",
+      "text": "发给应答方的链接与六位 PIN",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "无需注册或登录。链接 72 小时后失效，回答只保存在应答方设备上。",
+      "hidden": true
+     },
+     {
+      "sel": "#send-invite .invite-copy p:not(.eyebrow)",
+      "text": "收件人 · 专家 1 位",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-hint",
+      "text": "原样发送此链接，应答方设备上就会打开 PIN 输入界面。委托书、问题与 PIN 校验值都在链接里，无需服务器。",
+      "hidden": true
+     },
+     {
+      "sel": ".invite-foot",
+      "text": "已生成邀请链接 · 72 小时有效 · PIN 713320",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-copy-invite",
+      "text": "复制链接",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-new-pin",
+      "text": "新代码",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "载入回答包",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "载入回答包",
+      "hidden": true
+     },
+     {
+      "sel": ".import-title",
+      "text": "多份回答，一页汇总",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "放入应答方发来的 .voxconsult.json 或回答代码，立即计入收到的回复与专家组汇总。文件只在这个浏览器中读取。",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "放入应答方发来的 .voxconsult.json 或回答代码，就会计入此列表与专家组汇总。",
+      "hidden": true
+     },
+     {
+      "sel": ".import-sub",
+      "text": "载入回答包后，此页面会按收到的回答重新汇总。",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "选择文件",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "选择文件",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-import-file, [data-import-pick]",
+      "text": "选择文件",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "载入",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "载入",
+      "hidden": true
+     },
+     {
+      "sel": "[data-import-load]",
+      "text": "载入",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-title",
+      "text": "发回给委托方",
+      "hidden": true
+     },
+     {
+      "sel": "#pkg-card .aside-small",
+      "text": "把回复书和逐题回答打包成一个文件（.voxconsult.json）。不方便附件时，复制回答代码粘贴发送即可。",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-download",
+      "text": "下载回答包",
+      "hidden": true
+     },
+     {
+      "sel": "#btn-pkg-copy",
+      "text": "复制回答代码",
+      "hidden": true
+     }
+    ],
+    "gate": [
+     {
+      "sel": "#gate-title",
+      "text": "「지역보건의료계획 수립 지침」 개정안 검토",
+      "hidden": false
+     },
+     {
+      "sel": "#gate-org",
+      "text": "한국보건정책연구원 · 정책자문 2026-118",
+      "hidden": false
+     },
+     {
+      "sel": ".pin-label",
+      "text": "六位邀请码",
+      "hidden": false
+     },
+     {
+      "sel": "#pin-hint",
+      "text": "此链接将在 72 小时后过期。",
+      "hidden": false
+     },
+     {
+      "sel": ".gate-note",
+      "text": "将显示在回复书上的姓名。留空则显示为“咨询委员”。",
+      "hidden": false
+     },
+     {
+      "sel": "#btn-pin",
+      "text": "进入访谈",
+      "hidden": false
+     },
+     {
+      "sel": ".entry-foot",
+      "text": "回答只保存在这台设备上。",
+      "hidden": false
+     },
+     {
+      "sel": ".entry-foot",
+      "text": "委托书格式保持不变，只读取填写栏。",
+      "hidden": false
+     },
+     {
+      "sel": ".gate-who label span",
+      "text": "姓名",
+      "hidden": false
+     },
+     {
+      "sel": ".gate-who label span",
+      "text": "所属",
+      "hidden": false
+     }
+    ]
+   },
+   "hangul": {
+    "byok": [],
+    "invite": [],
+    "inbox": [],
+    "output": [],
+    "gate": []
+   },
+   "overflow": {
+    "invite": {
+     "scroll": 0,
+     "bad": []
+    },
+    "inbox": {
+     "scroll": 0,
+     "bad": []
+    },
+    "gate": {
+     "scroll": 0,
+     "bad": []
+    }
+   },
+   "errors": []
+  }
+ ],
+ "failures": [],
+ "ok": true
+}
