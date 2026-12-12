@@ -14,6 +14,11 @@
      en-US / ja-JP / zh-CN system voice. Anything not in the manifest still goes
      through speechSynthesis. */
   const VOICE = window.VOX_VOICE || { entries: {} };
+  /* v0.5.1 · the two modules that make the page do real work without a server:
+     the URL-fragment codec (invite + response package) and the BYOK adapter.
+     Both are plain browser scripts loaded before this file. */
+  const CODEC = window.VOX_CODEC || {};
+  const BYOK = window.VOX_BYOK || {};
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
@@ -278,6 +283,8 @@
     if (activeSend && activeSend.id === "view-send") renderSend();
     if (S.pii && S.pii.length && $("#pii-banner") && !$("#pii-banner").hidden) showPII(S.pii, { demo: S.piiDemo });
     if (S.localResponse) renderInbox();
+    if (S.invite) renderGate();
+    renderByok();
     const active = $(".view.is-active");
     if (active && active.id === "view-output") renderOutput();
     if (active && active.id === "view-inbox") renderInbox();
@@ -300,6 +307,17 @@
     resultsShown: false,
     localResponse: null,
     origin: null,
+    letter: null,
+    pkg: null,
+    imported: [],
+    invite: null,
+    inviteUnlocked: false,
+    inviteToken: "",
+    pinTries: 0,
+    invitesIssued: 0,
+    responder: { name: "", affil: "" },
+    byok: BYOK.loadConfig ? BYOK.loadConfig() : { provider: "gemini", key: "", model: "", baseUrl: "", remember: false },
+    ai: { busy: false, error: null, last: null },
     stage: "opening",
     qi: 0,
     answers: {},
@@ -420,6 +438,12 @@
 
   function setView(name, opts = {}) {
     if (!VIEWS.includes(name)) name = "start";
+    /* an invite link is a locked door: the responder screens only open after
+       the 6-digit PIN has been checked against the hash in the link */
+    if ((name === "studio" || name === "output") && S.invite && !S.inviteUnlocked) {
+      name = "reply";
+      toast(tt("reply.pinBtn"));
+    }
     if (name === "studio" && !S.session) {
       if (!DATA.presets || !DATA.presets.policy) { toast(tt("send.needRequest")); name = "start"; }
       else startSession(DATA.presets.policy, { silent: true });
@@ -451,6 +475,7 @@
   }
 
   function viewFromHash() {
+    if (inviteTokenFromHash()) return;
     const raw = (location.hash || "").replace(/^#\/?/, "");
     setView(VIEWS.includes(raw) ? raw : "start", { noHash: true });
   }
@@ -605,6 +630,11 @@
         <span class="ag-num">${String(i + 1).padStart(2, "0")}</span>
         <div><p class="ag-field">${esc(a.field)}</p><p class="ag-hint">${esc(a.hint || "")}</p></div>
       </li>`).join("");
+    const hypoBlock = $("#review-hypo-block");
+    const hypoList = $("#review-hypo");
+    const hypos = s.hypotheses || [];
+    if (hypoBlock) hypoBlock.hidden = !hypos.length;
+    if (hypoList) hypoList.innerHTML = hypos.map(h => `<li>${esc(h)}</li>`).join("");
     set("#review-count", tt("send.count", { n: s.questions.length }));
     const langNote = $("#review-lang-note");
     if (langNote) {
@@ -914,6 +944,12 @@
     set("#opening-count", tt("studio.openingCount", { n: s.questions.length, m: s.minutes || 10 }));
     set("#opening-time-note", b.timeNote || tt("studio.openingTimeNote", { n: s.questions.length, m: s.minutes || 10 }));
     set("#context-fold-count", tt("studio.contextFold", { n: (b.context || []).length }));
+
+    const hypoBlock = $("#opening-hypo-block");
+    const hypoList = $("#opening-hypo");
+    const hypos = s.hypotheses || [];
+    if (hypoBlock) hypoBlock.hidden = !hypos.length;
+    if (hypoList) hypoList.innerHTML = hypos.map(h => `<li>${esc(h)}</li>`).join("");
 
     const chips = $("#ask-chips");
     if (chips) {
@@ -1233,15 +1269,15 @@
     box.innerHTML = a.claims.map(c => `<li>${esc(c)}</li>`).join("");
   }
 
-  function probeHTML(q, saved) {
-    const probe = q.pushback || (q.followup ? { text: q.followup } : null);
+  function probeHTML(q, saved, a) {
+    const probe = q.pushback || (a && a.probeAI ? { text: a.probeAI } : (q.followup ? { text: q.followup } : null));
     if (!probe) return "";
     const isPush = !!q.pushback;
     return `
       <div class="probe ${isPush ? "probe--pushback" : "probe--follow"}">
         <div class="probe-head">
           ${isPush ? esc(tt("studio.pushback")) : esc(tt("studio.followup"))}
-          ${isPush ? `<span class="persona">${esc(tt("studio.lens", { p: q.pushback.persona }))}</span>` : ""}
+          ${q.pushback ? `<span class="persona">${esc(tt("studio.lens", { p: q.pushback.persona }))}</span>` : ""}
         </div>
         <p>${esc(probe.text)}</p>
         <textarea id="probe-input" placeholder="${esc(isPush ? tt("studio.probePhPush") : tt("studio.probePhFollow"))}">${esc(saved || "")}</textarea>
@@ -1261,7 +1297,7 @@
     box.innerHTML = `
       ${a.reflect ? `<p class="reflect">${esc(a.reflect)}</p>` : ""}
       <div class="claims-row">${(a.claims || []).map(c => `<span class="claim-chip">${esc(c)}</span>`).join("")}</div>
-      ${probeHTML(q, a.followup)}`;
+      ${probeHTML(q, a.followup, a)}`;
     const skip = $("#probe-skip");
     if (skip) skip.addEventListener("click", () => advance());
   }
@@ -1313,6 +1349,24 @@
     hostStop();
     setHostState("thinking");
     showBubble(tt("studio.thinkingLine"), { typing: true });
+    if (aiReady()) {
+      aiFollowup(q, text).then(res => {
+        if (!stillHere()) return;
+        const a = S.answers[qid];
+        if (!a) return;
+        if (res.reflect) a.reflect = res.reflect;
+        if (res.followup) a.probeAI = res.followup;
+        if (res.claims && res.claims.length) a.claims = res.claims;
+        renderStream();
+        renderQuestion();
+        hostSay([a.reflect || "", a.probeAI || ""]);
+      }).catch(err => {
+        if (!stillHere()) return;
+        hostSay([q.reflect || "", q.pushback ? q.pushback.text : (q.followup || "")]);
+        toast((err && err.message) || String(err));
+      });
+      return;
+    }
     window.setTimeout(() => {
       if (!stillHere()) return;
       hostSay([q.reflect || "", q.pushback ? q.pushback.text : (q.followup || "")]);
@@ -1338,12 +1392,22 @@
   function finish(instant) {
     if (!S.session) return;
     hostStop();
+    /* the letter is assembled from the answers first (works offline), then the
+       model is asked to rewrite it when a key is connected */
+    const answered = Object.keys(S.answers || {}).length;
+    S.letter = answered ? composeLetter(S.session, S.answers) : null;
     S.localResponse = buildLocalResponse();
+    S.pkg = buildPackage();
+    renderPkg();
     renderInbox();
-    const overlay = $("#assemble");
-    if (!overlay || instant) {
+    const after = () => {
       renderOutput();
       setView("output");
+      if (aiReady() && answered) writeLetterAI();
+    };
+    const overlay = $("#assemble");
+    if (!overlay || instant) {
+      after();
       return;
     }
     overlay.classList.add("is-open");
@@ -1361,20 +1425,21 @@
     window.setTimeout(() => {
       overlay.classList.remove("is-open");
       overlay.setAttribute("aria-hidden", "true");
-      renderOutput();
-      setView("output");
+      after();
     }, 380 * steps.length + 700);
   }
 
   /* ── output ──────────────────────────────────────────────────── */
   function renderOutput() {
     const doc = S.session && S.session.doc;
+    const letter = S.letter;
     const paper = $("#paper");
     if (!paper) return;
-    if (!doc) {
-      paper.innerHTML = `<p class="paper-lead">회신서 데이터가 없습니다.</p>`;
+    if (!doc && !letter) {
+      paper.innerHTML = `<p class="paper-lead">${esc(tt("output.noDoc"))}</p>`;
       return;
     }
+    const head = letter || doc;
     const tagHtml = (tags) => (tags || []).map(t => {
       let cls = "tag-ai";
       if (t.indexOf("발언") === 0) cls = "tag-say";
@@ -1383,7 +1448,7 @@
       return `<span class="tag ${cls}">${esc(t)}</span>`;
     }).join("");
 
-    const sections = (doc.sections || []).map(sec => `
+    const sections = (letter ? (letter.sections || []) : (doc.sections || [])).map(sec => `
       <section class="paper-section">
         <h3>${esc(sec.h)}</h3>
         <p>${esc(sec[S.tone] || convert(sec.official, S.tone))}</p>
@@ -1391,25 +1456,25 @@
       </section>`).join("");
 
     paper.innerHTML = `
-      <div class="paper-docno"><span>문서번호 ${esc(doc.no)}</span><span>${esc(doc.date)}</span></div>
+      <div class="paper-docno"><span>문서번호 ${esc(head.no)}</span><span>${esc(head.date)}</span></div>
       <div class="paper-seal" aria-hidden="true">자문</div>
-      <h2 class="paper-title">${esc(doc.title)}</h2>
+      <h2 class="paper-title">${esc(head.title)}</h2>
       <dl class="paper-meta">
-        <dt>수신</dt><dd>${esc(doc.to)}</dd>
-        <dt>발신</dt><dd>${esc(doc.from)}</dd>
-        <dt>일자</dt><dd>${esc(doc.date)}</dd>
+        <dt>수신</dt><dd>${esc(head.to)}</dd>
+        <dt>발신</dt><dd>${esc(head.from)}</dd>
+        <dt>일자</dt><dd>${esc(head.date)}</dd>
         <dt>비고</dt><dd>서면자문 회신 · 원본 양식 유지</dd>
       </dl>
-      <p class="paper-lead">${esc(doc.lead)}</p>
+      <p class="paper-lead">${esc(head.lead)}</p>
       ${sections}
-      <p class="paper-closing">${esc(doc.closing)}</p>
+      <p class="paper-closing">${esc(head.closing)}</p>
       <div class="paper-sign">
-        <p class="sign-date">${esc(doc.date)}</p>
-        <p class="sign-name"><b>${esc((S.session.expert && S.session.expert.name) || (DATA.expert && DATA.expert.name) || "자문위원")}</b> (서명)
+        <p class="sign-date">${esc(head.date)}</p>
+        <p class="sign-name"><b>${esc((S.session.expert && S.session.expert.name) || (S.responder && S.responder.name) || (DATA.expert && DATA.expert.name) || "자문위원")}</b> (서명)
           <svg class="signature" viewBox="0 0 120 40" aria-hidden="true"><path d="M4 30c9-15 17-19 23-10s1 17 9 14 13-21 21-17 4 17 12 14 15-11 23-6 11 8 20 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         </p>
       </div>
-      <div class="paper-foot"><span>${esc(S.session.org)} · ${esc(doc.no)}</span><span>1 / 1</span></div>
+      <div class="paper-foot"><span>${esc(S.session.org)} · ${esc(head.no)}</span><span>1 / 1</span></div>
       ${S.bundle ? bundleHTML() : ""}`;
 
     const formNote = $("#form-note");
@@ -1537,7 +1602,7 @@
 
   /* ── panel ───────────────────────────────────────────────────── */
   function renderPanel() {
-    const p = DATA.panel;
+    const p = S.imported.length ? panelFromImported() : DATA.panel;
     if (!p) return;
     const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
     set("#panel-title", p.title);
@@ -1545,7 +1610,7 @@
     set("#panel-response", `${p.responded} / ${p.invited}`);
     const agree = p.issues.filter(i => i.consensus).length;
     set("#panel-agree", String(agree));
-    set("#panel-disagree", String(p.issues.length - agree));
+    set("#panel-disagree", String(p.issues.filter(i => !i.consensus && !i.single).length));
     set("#panel-conclusion", p.conclusion);
     set("#panel-opinion", p.opinion);
 
@@ -1563,20 +1628,25 @@
     const issues = $("#panel-issues");
     if (issues) {
       issues.innerHTML = p.issues.map(issue => {
-        const pct = Math.round((issue.agree / issue.total) * 100);
+        const pct = issue.total ? Math.round((issue.agree / issue.total) * 100) : 0;
         const rows = issue.rows.map(r => `
           <tr><td>${esc(r.who)}</td><td><span class="stance-pill">${esc(r.stance)}</span></td><td>${esc(r.text)}</td></tr>`).join("");
+        const badge = issue.single
+          ? `<span class="badge">${esc(tt("panel.single"))}</span>`
+          : `<span class="badge ${issue.consensus ? "badge-agree" : "badge-dis"}">${esc(issue.consensus ? tt("panel.agree") : tt("panel.disagree"))}</span>`;
         return `
           <article class="issue">
             <div class="issue-head">
               <h3>${esc(issue.h)}</h3>
-              <span class="badge ${issue.consensus ? "badge-agree" : "badge-dis"}">${esc(issue.consensus ? tt("panel.agree") : tt("panel.disagree"))}</span>
+              ${badge}
               <div class="issue-bar"><span>${issue.agree} / ${issue.total}</span><i style="--w:${pct}%"></i></div>
             </div>
-            <table>
-              <thead><tr><th>${esc(tt("panel.tableWho"))}</th><th>${esc(tt("panel.tableStance"))}</th><th>${esc(tt("panel.tableQuote"))}</th></tr></thead>
-              <tbody>${rows}</tbody>
-            </table>
+            <div class="issue-table">
+              <table>
+                <thead><tr><th>${esc(tt("panel.tableWho"))}</th><th>${esc(tt("panel.tableStance"))}</th><th>${esc(tt("panel.tableQuote"))}</th></tr></thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
           </article>`;
       }).join("");
     }
@@ -1588,7 +1658,7 @@
     if (!s) return null;
     const answered = Object.keys(S.answers || {}).length;
     if (!answered) return null;
-    const expert = DATA.expert || {};
+    const expert = (s.expert || DATA.expert || {});
     const loc = viewS() || s;
     const baseQs = s.questions || [];
     const locQs = loc.questions || baseQs;
@@ -1609,12 +1679,14 @@
     const minutes = Math.max(4, Math.min(18, Math.round((answered * 1.5) + (chars / 1200))));
     const d = new Date();
     const stamp = `${d.getMonth() + 1}. ${d.getDate()}. ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-    const name = expert.name || "자문위원";
-    const base = String(s.file || "자문요청서").replace(/\.(hwp|hwpx|docx?|pdf|txt|md)$/i, "");
+    const name = (S.responder && S.responder.name) || expert.name || tt("gate.defaultName");
+    const affil = (S.responder && S.responder.affil) || expert.affil || "";
+    const base = String(s.file || s.title || "자문요청서").replace(/\.(hwp|hwpx|docx?|pdf|txt|md)$/i, "");
     const doc = s.doc || {};
+    const letter = S.letter;
     return {
       name: name,
-      affil: expert.affil || "",
+      affil: affil,
       done: stamp,
       minutes: minutes,
       status: "회신 완료",
@@ -1623,7 +1695,14 @@
       origLabel: LANGS.ko.label,
       form: `${base}_${name}.hwpx`,
       note: `원본 양식 ${(s.questions || []).length + 3}칸 기입 · 서명 포함`,
-      paper: {
+      paper: letter ? {
+        no: letter.no || s.docNo || "자문 회신",
+        date: letter.date || stamp,
+        title: letter.title || s.title || "서면자문 회신서",
+        lead: letter.lead || "",
+        closing: letter.closing || "",
+        sections: (letter.sections || []).map(sec => ({ h: sec.h, text: sec.official }))
+      } : {
         no: doc.no || s.docNo || "자문 회신",
         date: doc.date || stamp,
         title: doc.title || s.title || "서면자문 회신서",
@@ -1637,6 +1716,7 @@
   }
 
   function inboxResponses() {
+    if (S.imported.length) return S.imported.map(r => Object.assign({}, r));
     const base = (DATA.inbox && DATA.inbox.responses) || [];
     const local = S.localResponse;
     if (!local) return base.slice();
@@ -1655,11 +1735,19 @@
   function renderInbox() {
     const meta = DATA.inbox || {};
     const responses = inboxResponses();
-    const invited = meta.invited || 5;
+    const real = S.imported.length > 0;
+    const invited = real
+      ? Math.max(responses.length, S.invitesIssued || 0, 1)
+      : (meta.invited || 5);
     const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
-    const title = meta.title || "";
+    const title = real
+      ? ((responses[0] && responses[0].org) || meta.title || "")
+      : (meta.title || "");
     set("#inbox-title", title ? tt("inbox.titleHeadingWith", { title: title }) : tt("inbox.titleHeading"));
-    set("#inbox-org", `${meta.org || ""}${meta.docNo ? " · " + meta.docNo : ""} · ${tt("inbox.responseMeta", { n: invited, m: responses.length })}`);
+    const orgLine = real
+      ? (responses[0] && responses[0].org) || ""
+      : `${meta.org || ""}${meta.docNo ? " · " + meta.docNo : ""}`;
+    set("#inbox-org", `${orgLine} · ${tt("inbox.responseMeta", { n: invited, m: responses.length })}`);
     set("#inbox-response", `${responses.length} / ${invited}`);
     set("#inbox-response-sub", tt("inbox.responseMeta", { n: invited, m: responses.length }));
     set("#inbox-forms", tt("inbox.formsValue", { n: responses.length }));
@@ -1668,14 +1756,14 @@
       ? Math.round(responses.reduce((n, r) => n + (Number(r.minutes) || 10), 0) / responses.length)
       : 0;
     set("#inbox-minutes", avg ? tt("inbox.minValue", { n: avg }) : "—");
-    set("#inbox-deadline", meta.deadline || "—");
-    const left = daysToDeadline(meta.deadline);
-    set("#inbox-deadline-sub", left == null ? tt("inbox.summaryDue") : (left > 0 ? tt("inbox.daysLeft", { n: left }) : (left === 0 ? tt("inbox.dueToday") : tt("inbox.overdue", { n: Math.abs(left) }))));
+    set("#inbox-deadline", real ? "—" : (meta.deadline || "—"));
+    const left = real ? null : daysToDeadline(meta.deadline);
+    set("#inbox-deadline-sub", real ? "" : (left == null ? tt("inbox.summaryDue") : (left > 0 ? tt("inbox.daysLeft", { n: left }) : (left === 0 ? tt("inbox.dueToday") : tt("inbox.overdue", { n: Math.abs(left) })))));
 
     const box = $("#inbox-list");
     if (!box) return;
     box.innerHTML = responses.map((r, i) => inboxCard(r, i)).join("") +
-      (meta.pending || []).map(p => `
+      (real ? "" : (meta.pending || []).map(p => `
         <article class="rcard rcard--pending">
           <header class="rcard-head">
             <span class="avatar">${esc(String(p.name || "?").slice(0, 1))}</span>
@@ -1686,7 +1774,7 @@
             <span class="badge badge-wait">${esc(tt("inbox.pendingTag"))}</span>
           </header>
           <p class="rcard-pending-note">${esc(tt("inbox.pendingNote"))}</p>
-        </article>`).join("");
+        </article>`).join(""));
 
     $$("[data-copy-form]", box).forEach(b => b.addEventListener("click", () => {
       const r = responses[Number(b.dataset.copyForm)];
@@ -1732,7 +1820,7 @@
         <header class="rcard-head">
           <span class="avatar">${esc(String(r.name || "?").slice(0, 1))}</span>
           <div class="rcard-id">
-            <p class="rcard-name">${esc(r.name)}${r.fresh ? `<em class="fresh-tag">${esc(tt("inbox.fresh"))}</em>` : ""}<span>${esc(r.affil || "")}</span></p>
+            <p class="rcard-name">${esc(r.name)}${r.fresh ? `<em class="fresh-tag">${esc(tt("inbox.fresh"))}</em>` : ""}${r.imported ? `<em class="fresh-tag">${esc(tt("inbox.imported"))}</em>` : ""}<span>${esc(r.affil || "")}</span></p>
             <p class="rcard-meta">${esc(tt("inbox.ivMeta", { n: (r.interview || []).length, m: (r.interview || []).filter(x => x.followup).length, min: r.minutes || 10 }))}</p>
           </div>
           ${r.lang && r.lang !== "ko" ? `<span class="lang-badge" title="${esc(tt("inbox.crossNote", { lang: r.langLabel || r.lang, lang2: r.origLabel || "한국어" }))}">${esc(String(r.langLabel || r.lang).slice(0, 3).toUpperCase())}</span>` : ""}
@@ -1897,7 +1985,7 @@
   }
 
   function panelText() {
-    const p = DATA.panel;
+    const p = S.imported.length ? panelFromImported() : DATA.panel;
     if (!p) return "";
     const lines = [`패널 취합 · ${p.title}`, `${p.org} · ${p.responded}/${p.invited} 응답`, ""];
     p.issues.forEach(i => {
@@ -3270,17 +3358,19 @@
         pins[Math.min(digits.length, 5)].focus();
       });
     });
-    const pinBtn = $("#btn-pin");
-    if (pinBtn) pinBtn.addEventListener("click", () => {
-      const code = pins.map(p => p.value).join("");
-      if (code.length !== 6) { toast(tt("reply.pinToast6")); return; }
-      S.pin = code;
-      S.origin = "invite";
-      const session = S.invitedSession || (DATA.presets && DATA.presets.policy);
-      if (!session) { toast(tt("send.noSession")); return; }
-      toast(tt("reply.pinToastOk"));
-      window.setTimeout(() => startSession(session), 400);
-    });
+  }
+
+  async function submitPin() {
+    const pins = $$("#pin-inputs input");
+    const code = pins.map(p => p.value).join("");
+    if (code.length !== 6) { toast(tt("reply.pinToast6")); return; }
+    if (S.invite) { await unlockInvite(code); return; }
+    S.pin = code;
+    S.origin = "invite";
+    const session = S.invitedSession || (DATA.presets && DATA.presets.policy);
+    if (!session) { toast(tt("send.noSession")); return; }
+    toast(tt("reply.pinToastOk"));
+    window.setTimeout(() => startSession(session), 400);
   }
 
   /* ══ v0.5 · security & privacy modal ═══════════════════════════ */
@@ -3509,7 +3599,7 @@
   }
 
   async function runIntake(opts = {}) {
-    const session = opts.session || (DATA.presets && DATA.presets.policy);
+    let session = opts.session || (DATA.presets && DATA.presets.policy);
     if (!session) return;
     const box = $("#intake");
     if (!box) { openDraft(session, opts); return; }
@@ -3557,7 +3647,28 @@
     mark(1, "done");
 
     mark(2, "active");
-    await wait(INTAKE_MS);
+    const ctx = { session, opts, body, masked: maskBody(body, hits), hits, unreadable };
+    let nextSession = null;
+    if (aiReady()) {
+      /* the model is the slow step: keep the checklist's third row spinning
+         until it answers, and let the user choose retry or demo on failure */
+      for (;;) {
+        nextSession = await tryPlanForIntake(ctx);
+        if (nextSession) break;
+        const choice = await new Promise(resolve => { intakeWaiter = resolve; });
+        intakeWaiter = null;
+        if (choice !== "retry") break;
+      }
+    } else {
+      await wait(INTAKE_MS);
+    }
+    if (nextSession) {
+      ctx.session = nextSession;
+      session = nextSession;
+      hideAiError();
+    } else {
+      hideAiError();
+    }
     mark(2, "done");
     box.classList.add("is-done");
     if (count) count.textContent = "3 / 3";
@@ -3576,6 +3687,28 @@
     if (banner) banner.scrollIntoView({ behavior: "smooth", block: "start" });
     if (opts.sample) toast(tt("send.presetOpened"));
   }
+
+  /* AI plan, with a paused state: the error card keeps the choice in place
+     instead of silently falling back to the demo questions. */
+  let intakeWaiter = null;
+  async function tryPlanForIntake(ctx) {
+    const title = $("#intake-title");
+    if (title) title.textContent = tt("ai.busy");
+    hideAiError();
+    try {
+      const plan = await requestPlan(ctx.session, ctx.masked);
+      const merged = applyPlan(ctx.session, plan);
+      merged._masked = ctx.masked;
+      S.ai.error = null;
+      return merged;
+    } catch (e) {
+      S.ai.error = { message: (e && e.message) || String(e), kind: (e && e.kind) || "error" };
+      showAiError(e);
+      return null;
+    }
+  }
+  function retryIntakePlan() { if (intakeWaiter) intakeWaiter("retry"); }
+  function continueIntakeDemo() { if (intakeWaiter) intakeWaiter("demo"); }
 
   /* ══ v0.5 · real files: .docx (OOXML) · .md · .txt ═════════════
      Built in the browser from the assembled letter, so the download is the
@@ -3713,20 +3846,27 @@
   }
 
   function replyBlocks() {
-    const doc = S.session && S.session.doc;
-    if (!doc) return null;
-    const bundle = (S.session && S.session.bundle) || {};
+    const s = S.session;
+    if (!s) return null;
+    const doc = s.doc;
+    const letter = S.letter;
+    if (!doc && !letter) return null;
+    const bundle = (s.bundle) || {};
+    const d = doc || {};
+    const L = letter || {};
     return {
-      no: doc.no,
-      date: doc.date,
-      title: doc.title,
-      to: doc.to,
-      from: doc.from,
-      org: S.session.org,
-      lead: doc.lead,
-      sections: (doc.sections || []).map(sec => ({ h: sec.h, text: sec[S.tone] || convert(sec.official, S.tone) })),
-      closing: doc.closing,
-      signer: (S.session.expert && S.session.expert.name) || (DATA.expert && DATA.expert.name) || "자문위원",
+      no: L.no || d.no || s.docNo || "",
+      date: L.date || d.date || todayStamp(),
+      title: L.title || d.title || s.title || "서면자문 회신서",
+      to: L.to || d.to || (s.request && s.request.to) || s.org || "",
+      from: L.from || d.from || (S.responder && S.responder.name) || (s.expert && s.expert.name) || "",
+      org: s.org,
+      lead: letter ? L.lead : d.lead,
+      sections: letter
+        ? (L.sections || []).map(sec => ({ h: sec.h, text: sec[S.tone] || convert(sec.official, S.tone) }))
+        : (d.sections || []).map(sec => ({ h: sec.h, text: sec[S.tone] || convert(sec.official, S.tone) })),
+      closing: letter ? L.closing : d.closing,
+      signer: (s.expert && s.expert.name) || (S.responder && S.responder.name) || (DATA.expert && DATA.expert.name) || "자문위원",
       bundle: S.bundle ? { career: bundle.career || [], fee: bundle.fee || {} } : null
     };
   }
@@ -3800,6 +3940,825 @@
     return fmt === "docx" ? ".docx" : fmt === "md" ? ".md" : ".txt";
   }
 
+  /* ══ v0.5.1 · BYOK — the browser talks to the provider directly ═══
+     No voxconsult server exists, so "connect" means: this browser holds the
+     key and posts to the provider's own endpoint. The panel is the only place
+     the key is read or written. */
+  function aiReady() { return !!(BYOK.hasKey && BYOK.hasKey(S.byok)); }
+  function aiModel() { return (S.byok && S.byok.model) || ""; }
+  function aiProviderLabel() {
+    if (!BYOK.provider) return "";
+    return String(BYOK.provider(S.byok && S.byok.provider).label).split(" · ")[0];
+  }
+  function byokNoteKey(id) {
+    return "byok.note" + String(id || "gemini").charAt(0).toUpperCase() + String(id || "gemini").slice(1);
+  }
+  function fillByokModels(cfg) {
+    const list = $("#byok-models");
+    if (!list || !BYOK.provider) return;
+    const p = BYOK.provider(cfg.provider);
+    list.innerHTML = (p.models || []).map(m => `<option value="${esc(m)}"></option>`).join("");
+  }
+  function readByokForm() {
+    const provider = ($("#byok-provider") && $("#byok-provider").value) || "gemini";
+    const model = $("#byok-model") ? $("#byok-model").value.trim() : "";
+    const key = $("#byok-key") ? $("#byok-key").value.trim() : "";
+    const baseUrl = $("#byok-base") ? $("#byok-base").value.trim() : "";
+    const remember = !!($("#byok-remember") && $("#byok-remember").checked);
+    return BYOK.normalizeConfig ? BYOK.normalizeConfig({ provider, model, key, baseUrl, remember }) : { provider, model, key, baseUrl, remember };
+  }
+  function writeByokForm(cfg) {
+    if ($("#byok-provider")) $("#byok-provider").value = cfg.provider;
+    if ($("#byok-model")) $("#byok-model").value = cfg.model;
+    if ($("#byok-key")) $("#byok-key").value = cfg.key;
+    if ($("#byok-base")) $("#byok-base").value = cfg.baseUrl || "";
+    if ($("#byok-remember")) $("#byok-remember").checked = !!cfg.remember;
+    const baseField = $("#byok-base-field");
+    if (baseField) baseField.hidden = cfg.provider !== "custom";
+    const note = $("#byok-note");
+    if (note) note.textContent = tt(byokNoteKey(cfg.provider));
+    fillByokModels(cfg);
+  }
+  function renderByok() {
+    const ready = aiReady();
+    const chip = $("#byok-chip");
+    const dot = $("#byok-dot");
+    const btn = $("#btn-byok");
+    if (chip) {
+      chip.hidden = !ready;
+      chip.textContent = ready ? aiModel() : "";
+    }
+    if (dot) dot.classList.toggle("is-on", ready);
+    if (btn) {
+      btn.classList.toggle("is-on", ready);
+      btn.setAttribute("aria-label", `${tt("byok.openAria")} · ${ready ? tt("ai.modeAi") : tt("ai.modeDemo")}`);
+    }
+    const status = $("#byok-status");
+    if (status && !status.dataset.busy) {
+      status.textContent = ready
+        ? tt("byok.stateReady", { model: aiModel() })
+        : tt("byok.stateDemo");
+      status.classList.toggle("is-on", ready);
+    }
+  }
+  let byokReturnFocus = null;
+  function openByok() {
+    const modal = $("#byok-modal");
+    if (!modal) return;
+    byokReturnFocus = document.activeElement;
+    writeByokForm(BYOK.normalizeConfig ? BYOK.normalizeConfig(S.byok) : S.byok);
+    const status = $("#byok-status");
+    if (status) {
+      delete status.dataset.busy;
+      status.textContent = aiReady() ? tt("byok.stateReady", { model: aiModel() }) : tt("byok.stateDemo");
+      status.classList.toggle("is-on", aiReady());
+    }
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    const close = $(".sec-close", modal);
+    if (close) window.setTimeout(() => close.focus({ preventScroll: true }), 40);
+  }
+  function closeByok() {
+    const modal = $("#byok-modal");
+    if (!modal || !modal.classList.contains("is-open")) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    if (byokReturnFocus && byokReturnFocus.focus) byokReturnFocus.focus({ preventScroll: true });
+    byokReturnFocus = null;
+  }
+  function byokStatus(text, ok, busy) {
+    const status = $("#byok-status");
+    if (!status) return;
+    if (busy) status.dataset.busy = "1"; else delete status.dataset.busy;
+    status.textContent = text;
+    status.classList.toggle("is-on", !!ok);
+    status.classList.toggle("is-bad", ok === false);
+  }
+  function saveByok() {
+    const cfg = readByokForm();
+    S.byok = BYOK.saveConfig ? BYOK.saveConfig(cfg) : cfg;
+    renderByok();
+    toast(aiReady() ? tt("byok.saved") : tt("byok.cleared"));
+    closeByok();
+  }
+  function clearByokKey() {
+    if (BYOK.clearConfig && !($("#byok-remember") && $("#byok-remember").checked)) BYOK.clearConfig();
+    S.byok = BYOK.normalizeConfig ? BYOK.normalizeConfig({ provider: (S.byok && S.byok.provider) || "gemini" }) : {};
+    writeByokForm(S.byok);
+    renderByok();
+    byokStatus(tt("byok.cleared"), false);
+    toast(tt("byok.cleared"));
+  }
+  async function testByok() {
+    const cfg = readByokForm();
+    if (!BYOK.hasKey || !BYOK.hasKey(cfg)) { byokStatus(tt("byok.needKey"), false); return; }
+    byokStatus(tt("byok.testing"), null, true);
+    const btn = $("#btn-byok-test");
+    if (btn) btn.disabled = true;
+    try {
+      const res = await BYOK.call(cfg, {
+        system: "You are a connectivity check for a browser app. Reply with the single word OK.",
+        user: "ping",
+        maxTokens: 32,
+        temperature: 0
+      });
+      byokStatus(tt("byok.testOk", { model: cfg.model }), true);
+      if (res && res.text) S.ai.last = { provider: cfg.provider, model: cfg.model, at: Date.now(), test: true };
+    } catch (e) {
+      byokStatus(tt("byok.testFail", { msg: e && e.message ? e.message : String(e) }), false);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  /* ══ v0.5.1 · invite link = the session, carried in #invite= ══════
+     deflate + base64url, so a 6-question briefing is a ~2 KB fragment. The
+     fragment never reaches GitHub Pages; opening the link in any other browser
+     reconstructs the session, and the PIN check is a salted SHA-256. */
+  const INVITE_TTL_MS = 72 * 3600 * 1000;
+
+  function inviteBase() {
+    const href = String(location.href || "").split("#")[0].split("?")[0];
+    if (/^https?:/i.test(href)) return href.replace(/index\.html$/i, "");
+    return href.replace(/index\.html$/i, "");
+  }
+  function inviteTokenFromHash() {
+    const m = /^#invite=([A-Za-z0-9_.-]+)$/.exec(location.hash || "");
+    return m ? m[1] : "";
+  }
+  function invitePinHash(payload, pin) {
+    const salt = (payload && payload.h && payload.h.salt) || "";
+    return CODEC.sha256Hex(`${(payload && payload.d) || ""}|${salt}|${pin}`);
+  }
+  async function buildInvitePayload(session, pin) {
+    const s = session || S.draft;
+    const salt = CODEC.randomHex(8);
+    const b = s.briefing || {};
+    const payload = {
+      v: 1,
+      id: CODEC.randomHex(6),
+      t: s.title || "",
+      o: s.org || "",
+      d: s.docNo || "",
+      l: langCode(),
+      p: S.hostChar || "seojin",
+      min: s.minutes || 10,
+      b: {
+        greet: b.greet || "",
+        why: b.why || [],
+        context: b.context || [],
+        agenda: b.agenda || [],
+        timeNote: b.timeNote || "",
+        after: b.after || "",
+        chips: b.chips || []
+      },
+      hp: s.hypotheses || [],
+      rs: String(s._masked || demoRequestBody(s)).slice(0, 1600),
+      q: (s.questions || []).map(q => ({
+        id: q.id, field: q.field || "", short: q.short || "", q: q.q || "",
+        brief: q.brief || "", guess: q.guess || "", intent: q.intent || "", claims: q.claims || []
+      })),
+      h: { salt },
+      x: Date.now() + INVITE_TTL_MS
+    };
+    payload.h.hash = await invitePinHash(payload, pin);
+    return payload;
+  }
+  function setInviteCode(pin, url) {
+    if (url) S.inviteUrl = url;
+    const code = $("#invite-pin");
+    if (code) code.textContent = pin;
+    const link = $("#invite-link");
+    if (link) {
+      const u = S.inviteUrl || "";
+      link.textContent = u || "—";
+      if (u) link.setAttribute("href", u); else link.removeAttribute("href");
+    }
+    const sessionPin = $("#pin");
+    if (sessionPin) sessionPin.textContent = pin;
+  }
+  async function issueInvite(opts) {
+    if (!S.draft) return;
+    const quiet = !!(opts && opts.quiet);
+    S.pin = S.pin || String(Math.floor(100000 + Math.random() * 900000));
+    const btn = $("#btn-issue");
+    if (btn) btn.disabled = true;
+    try {
+      const payload = await buildInvitePayload(S.draft, S.pin);
+      const token = await CODEC.pack(payload);
+      S.invitePayload = payload;
+      S.inviteToken = token;
+      S.invitedSession = clone(S.draft);
+      S.invited = true;
+      if (!quiet) S.invitesIssued += 1;
+      setInviteCode(S.pin, `${inviteBase()}#invite=${token}`);
+      const invite = $("#send-invite");
+      if (invite) invite.hidden = false;
+      const status = $("#invite-status");
+      if (status) status.textContent = tt(quiet ? "send.inviteNew" : "send.inviteIssued", { pin: S.pin });
+      renderSend();
+      if (invite) invite.scrollIntoView({ behavior: "smooth", block: "center" });
+      toast(tt(quiet ? "send.newCode" : "send.toastInvite"));
+    } catch (e) {
+      if (window.console && console.warn) console.warn("voxconsult: invite not built", e && e.message);
+      toast(tt("invite.makeFail"));
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+  async function newPin() {
+    S.pin = String(Math.floor(100000 + Math.random() * 900000));
+    if (!S.draft) { setInviteCode(S.pin); return; }
+    await issueInvite({ quiet: true });
+  }
+  function copyInviteLink() {
+    if (!S.inviteUrl) { toast(tt("send.needRequest")); return; }
+    copyText(tt("invite.copyBody", { title: (S.draft && S.draft.title) || "", url: S.inviteUrl, pin: S.pin || "" }));
+  }
+
+  function renderGate() {
+    const p = S.invite;
+    const who = $("#gate-who");
+    const title = $("#gate-title");
+    const org = $("#gate-org");
+    const hint = $("#pin-hint");
+    const err = $("#pin-error");
+    if (err) { err.hidden = true; err.textContent = ""; }
+    if (!p) return;
+    if (who) who.hidden = false;
+    if (title) title.textContent = p.t || tt("invite.title");
+    if (org) org.textContent = tt("invite.meta", { org: p.o || "", doc: p.d || "" });
+    if (hint) {
+      const hours = Math.max(1, Math.round((((p.x || 0) - Date.now()) / 3600000)));
+      hint.textContent = p.x ? tt("invite.expires", { h: hours }) : "";
+    }
+    const pins = $$("#pin-inputs input");
+    pins.forEach(p2 => { p2.value = ""; });
+    const name = $("#gate-name");
+    if (name) name.value = S.responder.name || "";
+    const affil = $("#gate-affil");
+    if (affil) affil.value = S.responder.affil || "";
+  }
+  function gateError(text) {
+    const err = $("#pin-error");
+    if (!err) return;
+    err.textContent = text;
+    err.hidden = false;
+  }
+  async function openInvite(token) {
+    S.inviteToken = token;
+    S.mode = "responder";
+    setView("reply", { noHash: true });
+    try {
+      const payload = await CODEC.unpack(token);
+      if (!payload || !Array.isArray(payload.q) || !payload.q.length) throw new Error("codec:format");
+      if (payload.x && Date.now() > payload.x) {
+        S.invite = null;
+        renderGate();
+        gateError(tt("invite.expired"));
+        return;
+      }
+      S.invite = payload;
+      S.inviteUnlocked = false;
+      S.pinTries = 0;
+      S.pin = null;
+      if (payload.l && LANGS[payload.l] && payload.l !== S.lang) {
+        /* the invite pins the interview language for this visit, but opening a
+           link leaves nothing behind: no language choice is written to storage */
+        S.lang = payload.l;
+        applyI18n(document);
+        renderReplyState();
+      }
+      if (payload.p && hostCharFor(payload.p)) S.hostChar = payload.p;
+      renderGate();
+      const first = $$("#pin-inputs input")[0];
+      window.setTimeout(() => {
+        const box = $("#pin-inputs");
+        if (box && box.getBoundingClientRect().top > window.innerHeight * 0.7) {
+          box.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        if (first) first.focus({ preventScroll: true });
+      }, 180);
+    } catch (e) {
+      S.invite = null;
+      renderGate();
+      gateError(tt("invite.badLink"));
+    }
+  }
+  function inviteSession(payload) {
+    const base = clone(DATA.generic || {});
+    const qs = (payload.q || []).map((q, i) => ({
+      id: q.id || `iq${i + 1}`,
+      field: q.field || "",
+      short: q.short || q.field || "",
+      q: q.q || "",
+      brief: q.brief || "",
+      guess: q.guess || "",
+      intent: q.intent || "",
+      refs: [],
+      claims: q.claims || [],
+      transcript: ""
+    })).filter(q => q.q);
+    const b = payload.b || {};
+    return Object.assign(base, {
+      key: null,
+      i18n: null,
+      sector: "",
+      kind: "invite",
+      file: "",
+      org: payload.o || "",
+      dept: "",
+      docNo: payload.d || "",
+      title: payload.t || "",
+      deadline: "",
+      fee: "미기재",
+      minutes: payload.min || Math.max(6, qs.length * 2),
+      attachments: [],
+      parse: [],
+      request: { to: payload.o || "", lines: String(payload.rs || "").split(/\n+/).filter(Boolean) },
+      opening: (b.why && b.why[0]) || "",
+      hypotheses: payload.hp || [],
+      briefing: {
+        greet: b.greet || "",
+        why: b.why || [],
+        context: b.context || [],
+        agenda: b.agenda || [],
+        timeNote: b.timeNote || "",
+        after: b.after || "",
+        chips: b.chips || [],
+        qa: (base.briefing && base.briefing.qa) || [],
+        fallback: (base.briefing && base.briefing.fallback) || ""
+      },
+      questions: qs,
+      doc: null,
+      bundle: null,
+      _invite: true
+    });
+  }
+  async function unlockInvite(code) {
+    const payload = S.invite;
+    if (!payload) return false;
+    let got = "";
+    try { got = await invitePinHash(payload, code); } catch (e) { gateError(tt("invite.badLink")); return false; }
+    if (!payload.h || got !== payload.h.hash) {
+      S.pinTries += 1;
+      if (S.pinTries >= 5) {
+        gateError(tt("invite.pinWrongFatal"));
+        $$("#pin-inputs input").forEach(p => { p.disabled = true; });
+        const b = $("#btn-pin");
+        if (b) b.disabled = true;
+      } else {
+        gateError(tt("invite.pinWrong", { n: 5 - S.pinTries }));
+      }
+      return false;
+    }
+    S.pin = code;
+    S.inviteUnlocked = true;
+    S.responder = {
+      name: (($("#gate-name") && $("#gate-name").value) || "").trim(),
+      affil: (($("#gate-affil") && $("#gate-affil").value) || "").trim()
+    };
+    S.origin = "invite";
+    const err = $("#pin-error");
+    if (err) err.hidden = true;
+    toast(tt("invite.unlocked"));
+    startSession(inviteSession(payload));
+    return true;
+  }
+
+  /* ══ v0.5.1 · response package — the responder's way back ════════
+     One JSON file (or the same JSON as a copyable code) that the requester
+     can load without a server. Nothing is uploaded anywhere. */
+  function todayStamp() {
+    const d = new Date();
+    return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`;
+  }
+  function fileStamp() {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function buildPackage() {
+    const s = S.session;
+    const rows = S.localResponse || (S.session ? buildLocalResponse() : null);
+    if (!s || !rows) return null;
+    const answered = (rows.interview || []).filter(x => x.a).length;
+    if (!answered) return null;
+    return {
+      kind: "voxconsult.response",
+      version: 1,
+      app: "voxconsult v0.5.1",
+      createdAt: new Date().toISOString(),
+      inviteId: (S.invite && S.invite.id) || "",
+      request: {
+        title: (rows.paper && rows.paper.title) || s.title || "",
+        org: s.org || "",
+        docNo: s.docNo || "",
+        lang: (S.invite && S.invite.l) || langCode()
+      },
+      responder: { name: rows.name, affil: rows.affil || "", lang: langCode() },
+      minutes: rows.minutes,
+      interview: rows.interview,
+      paper: rows.paper,
+      ai: S.ai.last ? { provider: S.ai.last.provider, model: S.ai.last.model } : null
+    };
+  }
+  function renderPkg() {
+    const card = $("#pkg-card");
+    if (!card) return;
+    const has = !!S.pkg;
+    card.hidden = !has;
+    const status = $("#pkg-status");
+    if (status && !has) status.hidden = true;
+  }
+  function downloadPackage() {
+    if (!S.pkg) { toast(tt("pkg.none")); return; }
+    const name = tt("pkg.name", { name: safeName((S.pkg.responder && S.pkg.responder.name) || "expert"), date: fileStamp() });
+    downloadBlob(new Blob([JSON.stringify(S.pkg, null, 1)], { type: "application/json;charset=utf-8" }), name);
+    const status = $("#pkg-status");
+    if (status) { status.hidden = false; status.textContent = tt("pkg.downloaded"); }
+    toast(tt("pkg.downloaded"));
+  }
+  async function copyPackage() {
+    if (!S.pkg) { toast(tt("pkg.none")); return; }
+    try {
+      const token = await CODEC.pack(S.pkg);
+      copyText(token);
+      const status = $("#pkg-status");
+      if (status) { status.hidden = false; status.textContent = tt("pkg.copied"); }
+      toast(tt("pkg.copied"));
+    } catch (e) {
+      toast(tt("dl.fail"));
+    }
+  }
+
+  /* ══ v0.5.1 · requester side: load packages, re-synthesise ══════ */
+  const IMPORT_KEY = "voxconsult.responses.v1";
+  function packageValid(p) {
+    return !!(p && (p.kind === "voxconsult.response" || (p.paper && Array.isArray(p.interview)))
+      && Array.isArray(p.interview) && p.interview.length);
+  }
+  function packageSignature(p) {
+    return hash32(JSON.stringify([
+      p.inviteId || "",
+      (p.responder && p.responder.name) || "",
+      p.createdAt || "",
+      (p.interview || []).map(x => String(x.a || "").length).join("-")
+    ])).toString(36);
+  }
+  function responseRow(p) {
+    const responder = p.responder || {};
+    const req = p.request || {};
+    const paper = p.paper || {};
+    const d = p.createdAt ? new Date(p.createdAt) : new Date();
+    const stamp = `${d.getMonth() + 1}. ${d.getDate()}. ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    const lang = responder.lang || req.lang || "ko";
+    const base = String(req.title || "자문요청서").replace(/\.(hwp|hwpx|docx?|pdf|txt|md)$/i, "").slice(0, 60);
+    const name = responder.name || tt("gate.defaultName");
+    return {
+      id: packageSignature(p),
+      name,
+      affil: responder.affil || "",
+      done: stamp,
+      minutes: p.minutes || 10,
+      status: "회신 완료",
+      lang,
+      langLabel: (LANGS[lang] && LANGS[lang].label) || lang,
+      origLabel: LANGS.ko.label,
+      form: `${base}_${name}.docx`,
+      note: `원본 양식 ${(p.interview || []).length + 3}칸 기입 · 서명 포함`,
+      paper: {
+        no: paper.no || req.docNo || "",
+        date: paper.date || stamp,
+        title: paper.title || req.title || "서면자문 회신서",
+        lead: paper.lead || "",
+        sections: paper.sections || [],
+        closing: paper.closing || ""
+      },
+      interview: (p.interview || []).map(x => ({
+        q: x.q || "", qLocal: x.qLocal || "", a: x.a || "",
+        followup: x.followup || "", claims: x.claims || [], lang: x.lang || lang
+      })),
+      imported: true,
+      org: req.org || "",
+      pkg: p
+    };
+  }
+  function loadImported() {
+    try {
+      const raw = window.localStorage.getItem(IMPORT_KEY);
+      if (!raw) return [];
+      const list = JSON.parse(raw);
+      if (!Array.isArray(list)) return [];
+      const seen = {};
+      const rows = [];
+      list.filter(packageValid).forEach(p => {
+        const row = responseRow(p);
+        if (seen[row.id]) return;
+        seen[row.id] = 1;
+        rows.push(row);
+      });
+      return rows.slice(-40);
+    } catch (e) { return []; }
+  }
+  function persistImported() {
+    try {
+      const pkgs = S.imported.map(r => r.pkg).filter(Boolean);
+      if (pkgs.length) window.localStorage.setItem(IMPORT_KEY, JSON.stringify(pkgs));
+      else window.localStorage.removeItem(IMPORT_KEY);
+    } catch (e) { /* storage may be blocked */ }
+  }
+  async function readPackages(text) {
+    const s = String(text == null ? "" : text).trim();
+    if (!s) throw new Error("empty");
+    if (/^[zr]\.[A-Za-z0-9_-]+$/.test(s)) {
+      const one = await CODEC.unpack(s);
+      return Array.isArray(one) ? one : [one];
+    }
+    let json;
+    try { json = JSON.parse(s); } catch (e) { throw new Error("bad"); }
+    if (Array.isArray(json)) return json;
+    if (json && Array.isArray(json.responses)) return json.responses;
+    return [json];
+  }
+  function importMessage(text, kind) {
+    $$("[data-import-status]").forEach(el => {
+      if (!text) { el.hidden = true; el.textContent = ""; el.dataset.kind = ""; return; }
+      el.hidden = false;
+      el.textContent = text;
+      el.dataset.kind = kind || "";
+    });
+  }
+  function renderImportState() {
+    const n = S.imported.length;
+    $$("[data-import-reset]").forEach(b => { b.hidden = !n; });
+    if (n) importMessage(tt("import.count", { n }), "ok");
+    else importMessage("", "");
+  }
+  async function importText(text) {
+    let list;
+    try { list = await readPackages(text); } catch (e) {
+      importMessage(tt(e && e.message === "empty" ? "import.empty" : "import.bad"), "bad");
+      return 0;
+    }
+    const seen = {};
+    S.imported.forEach(r => { seen[r.id] = 1; });
+    let added = 0;
+    let dup = 0;
+    let bad = 0;
+    let other = "";
+    list.forEach(p => {
+      if (!packageValid(p)) { bad += 1; return; }
+      const row = responseRow(p);
+      if (seen[row.id]) { dup += 1; return; }
+      seen[row.id] = 1;
+      S.imported.push(row);
+      added += 1;
+      const title = (p.request && p.request.title) || "";
+      if (title && S.draft && S.draft.title && title !== S.draft.title) other = title;
+    });
+    if (added) {
+      S.imported = S.imported.slice(-40);
+      persistImported();
+      S.resultsShown = true;
+      S.localResponse = S.localResponse || null;
+      renderImportState();
+      renderSend();
+      renderInbox();
+      renderPanel();
+      importMessage(tt("import.ok", { n: added }) + (other ? ` · ${tt("import.other", { title: other })}` : ""), "ok");
+    } else if (dup) {
+      importMessage(tt("import.dup"), "bad");
+    } else if (bad) {
+      importMessage(tt("import.bad"), "bad");
+    }
+    return added;
+  }
+  function clearImported() {
+    S.imported = [];
+    persistImported();
+    renderImportState();
+    renderInbox();
+    renderPanel();
+    renderSend();
+    toast(tt("import.reset"));
+  }
+  function wireImportBars() {
+    $$("[data-import]").forEach(bar => {
+      const file = $("[data-import-file]", bar);
+      const pick = $("[data-import-pick]", bar);
+      const code = $("[data-import-code]", bar);
+      const load = $("[data-import-load]", bar);
+      if (pick && file) pick.addEventListener("click", () => file.click());
+      if (file) file.addEventListener("change", async () => {
+        const files = Array.from(file.files || []);
+        let total = 0;
+        for (const f of files) {
+          try { total += await importText(await f.text()); } catch (e) { importMessage(tt("import.bad"), "bad"); }
+        }
+        file.value = "";
+        if (total && files.length > 1) importMessage(tt("import.ok", { n: total }), "ok");
+      });
+      if (load && code) load.addEventListener("click", async () => {
+        const text = code.value.trim();
+        if (!text) { importMessage(tt("import.empty"), "bad"); return; }
+        const n = await importText(text);
+        if (n) code.value = "";
+      });
+    });
+    $$("[data-import-reset]").forEach(b => b.addEventListener("click", clearImported));
+  }
+
+  /* panel built from what actually arrived */
+  function panelFromImported() {
+    const rows = S.imported;
+    const first = rows[0] || {};
+    const pkg = first.pkg || {};
+    const req = pkg.request || {};
+    const count = rows.length;
+    const qs = (first.interview || []).map(x => x.q);
+    const issues = qs.map((q, i) => {
+      const answers = rows.map(r => {
+        const it = (r.interview || [])[i] || {};
+        const a = String(it.a || "").trim();
+        return { who: r.name, a: a, followup: it.followup || "" };
+      });
+      const answered = answers.filter(x => x.a);
+      let consensus = false;
+      if (count >= 2 && answered.length === count) {
+        let min = 1;
+        for (let a = 0; a < answered.length; a += 1) {
+          for (let b = a + 1; b < answered.length; b += 1) {
+            min = Math.min(min, BYOK.overlap ? BYOK.overlap(answered[a].a, answered[b].a) : 0);
+          }
+        }
+        consensus = min >= 0.4;
+      }
+      return {
+        h: q || `Q${i + 1}`,
+        consensus,
+        single: count < 2,
+        agree: consensus ? answered.length : answered.length,
+        total: count,
+        rows: answers.map(x => ({
+          who: x.who,
+          stance: x.a ? tt("panel.memberDone") : tt("panel.memberMissing"),
+          text: x.a ? (x.a.length > 200 ? `${x.a.slice(0, 200)}…` : x.a) : "—"
+        }))
+      };
+    });
+    const agreeCount = issues.filter(i => i.consensus).length;
+    const disCount = issues.filter(i => !i.consensus && !i.single).length;
+    return {
+      title: req.title || first.paper && first.paper.title || tt("panel.importedTitle"),
+      org: req.org || first.org || "",
+      invited: Math.max(count, S.invitesIssued || 0),
+      responded: count,
+      members: rows.map(r => ({ name: r.name, affil: r.affil || "", stance: tt("panel.memberDone") })),
+      issues,
+      conclusion: tt("panel.localSummary", { n: count, q: issues.length }),
+      opinion: count < 2
+        ? tt("panel.singleOpinion")
+        : tt("panel.localOpinion", { n: count, q: issues.length, a: agreeCount, d: disCount })
+    };
+  }
+
+  /* ══ v0.5.1 · AI at work: plan, follow-up, letter ════════════════ */
+  function maskBody(text, hits) {
+    if (!hits || !hits.length) return String(text || "");
+    let out = String(text || "");
+    hits.slice().sort((a, b) => b.at - a.at).forEach(h => {
+      out = out.slice(0, h.at) + h.masked + out.slice(h.at + String(h.raw).length);
+    });
+    return out;
+  }
+  async function requestPlan(session, masked) {
+    if (!BYOK.planPrompt) throw new Error("byok module missing");
+    const p = BYOK.planPrompt({
+      request: masked,
+      lang: langCode(),
+      org: session.org || "",
+      docNo: session.docNo || "",
+      title: session.title || ""
+    });
+    const res = await BYOK.call(S.byok, { system: p.system, user: p.user, maxTokens: 2600, temperature: 0.2 });
+    const plan = BYOK.mapPlan(BYOK.extractJson(res.text), session);
+    S.ai.last = { provider: S.byok.provider, model: S.byok.model, at: Date.now() };
+    return plan;
+  }
+  function applyPlan(session, plan) {
+    const out = clone(session);
+    if (plan.title) out.title = plan.title;
+    if (plan.deadline) out.deadline = plan.deadline;
+    out.briefing = Object.assign({}, out.briefing || {}, plan.briefing || {});
+    out.questions = plan.questions;
+    out.hypotheses = plan.hypotheses || [];
+    out.minutes = Math.max(6, Math.min(18, (plan.questions || []).length * 2));
+    out.opening = (plan.briefing && plan.briefing.why && plan.briefing.why[0]) || out.opening;
+    /* generated text exists only in the language it was written in: drop the
+       demo's translation key and overlay so nothing overwrites it */
+    out.key = null;
+    out.i18n = null;
+    out._ai = { provider: S.byok.provider, model: S.byok.model, at: Date.now() };
+    out.parse = [
+      { label: tt("intake.s1"), detail: `${(plan.questions || []).length}문항` },
+      { label: tt("intake.s2"), detail: `${(out.briefing.why || []).length}단락` },
+      { label: tt("intake.s3"), detail: `${(plan.hypotheses || []).length}가설` }
+    ];
+    return out;
+  }
+  function showAiError(err) {
+    const box = $("#ai-error");
+    if (!box) { toast(err && err.message ? err.message : String(err)); return; }
+    box.hidden = false;
+    const body = $("#ai-error-body");
+    if (body) body.textContent = (err && err.message) || String(err);
+    const title = $("#ai-error-title");
+    if (title) title.textContent = tt("ai.failTitle");
+  }
+  function hideAiError() {
+    const box = $("#ai-error");
+    if (box) box.hidden = true;
+  }
+  async function aiFollowup(q, answerText) {
+    if (!BYOK.followupPrompt) return null;
+    const p = BYOK.followupPrompt({ lang: langCode(), question: q.q, answer: answerText });
+    const res = await BYOK.call(S.byok, { system: p.system, user: p.user, maxTokens: 500, temperature: 0.3 });
+    return BYOK.mapFollowup(BYOK.extractJson(res.text));
+  }
+  function composeLetter(session, answers) {
+    const s = session || S.session;
+    if (!s) return null;
+    const ans = answers || S.answers || {};
+    const qs = s.questions || [];
+    const sections = qs.map((q, i) => {
+      const a = ans[q.id] || {};
+      const body = [a.text, a.followup].map(x => String(x || "").trim()).filter(Boolean).join(" ");
+      return {
+        h: `${String(i + 1).padStart(2, "0")}. ${String(q.field || q.short || "").replace(/^\d+[.)]\s*/, "")}`.trim(),
+        official: body || "해당 없음",
+        tags: (a.claims && a.claims.length ? a.claims : q.claims) || []
+      };
+    });
+    return {
+      source: "local",
+      no: s.docNo || "",
+      date: todayStamp(),
+      title: s.title || "서면자문 회신서",
+      to: (s.request && s.request.to) || s.org || "",
+      from: (s.expert && s.expert.name) || "",
+      lead: "요청하신 자문 사항에 대하여 아래와 같이 회신드립니다.",
+      sections,
+      closing: "이상과 같이 회신드립니다."
+    };
+  }
+  function updatePkg() {
+    S.localResponse = buildLocalResponse();
+    S.pkg = buildPackage();
+    renderPkg();
+  }
+  async function writeLetterAI() {
+    if (!aiReady() || !S.session) return null;
+    const s = S.session;
+    const answers = (s.questions || []).map((q, i) => ({
+      q: q.q,
+      a: (S.answers[q.id] || {}).text || "",
+      followup: (S.answers[q.id] || {}).followup || ""
+    }));
+    if (!answers.some(x => x.a)) return null;
+    const p = BYOK.letterPrompt({
+      lang: langCode(),
+      tone: "official",
+      title: s.title,
+      org: s.org,
+      docNo: s.docNo,
+      request: (s.request && (s.request.lines || []).join("\n")) || "",
+      answers
+    });
+    toast(tt("ai.letterBusy"));
+    try {
+      const res = await BYOK.call(S.byok, { system: p.system, user: p.user, maxTokens: 2600, temperature: 0.2 });
+      const mapped = BYOK.mapLetter(BYOK.extractJson(res.text), (S.letter && S.letter.sections) || []);
+      S.letter = Object.assign({}, S.letter || {}, {
+        source: "ai",
+        lead: mapped.lead || (S.letter && S.letter.lead) || "",
+        sections: mapped.sections.map(sec => ({ h: sec.h, official: sec.text, tags: [] })),
+        closing: mapped.closing || (S.letter && S.letter.closing) || "",
+        ai: { provider: S.byok.provider, model: S.byok.model }
+      });
+      updatePkg();
+      const active = $(".view.is-active");
+      if (active && active.id === "view-output") renderOutput();
+      if (active && active.id === "view-inbox") renderInbox();
+      toast(tt("ai.letterDone"));
+      return S.letter;
+    } catch (e) {
+      toast(tt("ai.letterFail", { msg: (e && e.message) ? e.message : String(e) }));
+      return null;
+    }
+  }
+
   /* ── wiring ──────────────────────────────────────────────────── */
   function wire() {
     $$(".mode-tabs button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
@@ -3850,7 +4809,11 @@
       xlToggle.setAttribute("aria-expanded", body.hidden ? "false" : "true");
       xlToggle.textContent = body.hidden ? tt("xl.open") : tt("xl.close");
     });
-    window.addEventListener("hashchange", viewFromHash);
+    window.addEventListener("hashchange", () => {
+      const token = inviteTokenFromHash();
+      if (token) { openInvite(token); return; }
+      viewFromHash();
+    });
     initHost();
 
     const input = $("#answer-input");
@@ -3876,6 +4839,7 @@
       if (e.key !== "Escape") return;
       closeDrawer();
       closeSecurity();
+      closeByok();
       const menu = $("#dl-menu");
       if (menu) menu.hidden = true;
     });
@@ -3958,7 +4922,7 @@
     });
 
     const invite = $("#btn-invite");
-    if (invite) invite.addEventListener("click", issueInvite);
+    if (invite) invite.addEventListener("click", () => issueInvite());
 
     /* requester review · invite */
     const greet = $("#review-greet");
@@ -3995,14 +4959,46 @@
       toast(tt("send.added"));
     });
     const issue = $("#btn-issue");
-    if (issue) issue.addEventListener("click", issueInvite);
+    if (issue) issue.addEventListener("click", () => issueInvite());
     const newPinBtn = $("#btn-new-pin");
-    if (newPinBtn) newPinBtn.addEventListener("click", newPin);
-    const copyInvite = $("#btn-copy-invite");
-    if (copyInvite) copyInvite.addEventListener("click", () => {
-      const pin = S.pin || (DATA.shared && DATA.shared.pin) || "482913";
-      copyText(tt("toast.inviteCopy", { title: (S.draft && S.draft.title) || "", slug: inviteSlug(pin), pin: pin }));
+    if (newPinBtn) newPinBtn.addEventListener("click", () => newPin());
+    const copyInviteBtn = $("#btn-copy-invite");
+    if (copyInviteBtn) copyInviteBtn.addEventListener("click", copyInviteLink);
+    /* BYOK · AI 연결 */
+    const byokBtn = $("#btn-byok");
+    if (byokBtn) byokBtn.addEventListener("click", openByok);
+    $$("[data-close-byok]").forEach(b => b.addEventListener("click", closeByok));
+    const byokProv = $("#byok-provider");
+    if (byokProv) byokProv.addEventListener("change", () => {
+      const cfg = readByokForm();
+      const p = BYOK.provider ? BYOK.provider(cfg.provider) : { model: "" };
+      if ($("#byok-model")) $("#byok-model").value = p.model || "";
+      if ($("#byok-base") && !$("#byok-base").value && p.baseUrl) $("#byok-base").value = p.baseUrl;
+      writeByokForm(readByokForm());
     });
+    const byokSave = $("#btn-byok-save");
+    if (byokSave) byokSave.addEventListener("click", saveByok);
+    const byokTest = $("#btn-byok-test");
+    if (byokTest) byokTest.addEventListener("click", testByok);
+    const byokClear = $("#btn-byok-clear");
+    if (byokClear) byokClear.addEventListener("click", clearByokKey);
+
+    /* 응답 패키지 · 의뢰자에게 보내기 */
+    const pkgDl = $("#btn-pkg-download");
+    if (pkgDl) pkgDl.addEventListener("click", downloadPackage);
+    const pkgCopy = $("#btn-pkg-copy");
+    if (pkgCopy) pkgCopy.addEventListener("click", copyPackage);
+    wireImportBars();
+
+    /* AI 실패 시 선택 */
+    const aiRetry = $("#btn-ai-retry");
+    if (aiRetry) aiRetry.addEventListener("click", () => retryIntakePlan());
+    const aiDemo = $("#btn-ai-demo");
+    if (aiDemo) aiDemo.addEventListener("click", () => continueIntakeDemo());
+
+    const pinBtn = $("#btn-pin");
+    if (pinBtn) pinBtn.addEventListener("click", () => submitPin());
+
     ["#btn-preview-responder", "#btn-preview-responder-2"].forEach(sel => {
       const b = $(sel);
       if (b) b.addEventListener("click", startPreviewSession);
@@ -4024,7 +5020,16 @@
     applyI18n(document);
     wire();
     bootPresets();
+    S.imported = loadImported();
+    renderImportState();
+    renderByok();
     setStepFocus(S.focusStep, { scroll: false });
+    const token = inviteTokenFromHash();
+    if (token) {
+      renderGate();
+      openInvite(token);
+      return;
+    }
     if (DATA.session) {
       startSession(DATA.session, { silent: true });
       setView("studio", { noScroll: true });

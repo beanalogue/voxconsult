@@ -7,17 +7,17 @@
     "zh"
   ],
   "dictionary_keys": {
-    "ko": 367,
-    "en": 559,
-    "ja": 559,
-    "zh": 559
+    "ko": 451,
+    "en": 643,
+    "ja": 643,
+    "zh": 643
   },
   "en_ja_zh_missing": {
     "ja": [],
     "zh": []
   },
   "en_ja_zh_identical": true,
-  "html_keys_total": 303,
+  "html_keys_total": 337,
   "html_keys_missing": {
     "en": [],
     "ja": [],

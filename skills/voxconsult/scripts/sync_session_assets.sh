@@ -12,7 +12,7 @@ SRC="$ROOT/web"
 DOCS="$ROOT/docs"
 DEST="$ROOT/skills/voxconsult/assets/session"
 
-CODE=(index.html styles.css app.js data.js i18n.js i18n-scen.js i18n-zh.js i18n-scen-zh.js i18n-v05.js)
+CODE=(index.html styles.css app.js data.js i18n.js i18n-scen.js i18n-zh.js i18n-scen-zh.js i18n-v05.js i18n-v051.js voxcodec.js byok.js)
 
 mkdir -p "$DOCS" "$DEST"
 for f in "${CODE[@]}"; do cp "$SRC/$f" "$DOCS/$f"; done

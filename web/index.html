@@ -5,6 +5,8 @@
 <!-- v0.5.0 — 의뢰자 여정 전면 개편: 단계별 집중(01→02→03) · BEFORE/AFTER 가치 카드 ·
      3단계 읽기 진행 · 브라우저 내 PII 마스킹 배너 · 보안 안내 모달 ·
      .docx/.md/.txt 실제 파일 내려받기 · 의뢰자 화면 KO·EN·JA·ZH 완역 -->
+<!-- v0.5.1 — 실제 BYOK AI 연결(브라우저 직접 호출) · #invite= 해시 초대 링크 + 6자리 PIN ·
+     응답 패키지(.voxconsult.json) 내려받기·불러오기 · 여러 응답 패널 취합 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>voxconsult — 서면자문을 10분의 인터뷰로</title>
 <meta name="description" content="의뢰자는 요청서를 넣고 응답자가 받을 AI 브리핑·질문을 확인해 초대하고, 응답자는 인터뷰어(서진·하은·도윤)의 배경 브리핑과 질문에 한국어·English·日本語·中文으로 말로 답해, 요청서 원문 언어 그대로의 회신서를 받습니다.">
@@ -14,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=0.5.0">
+<link rel="stylesheet" href="styles.css?v=0.5.1">
 </head>
 <body>
 
@@ -48,7 +50,7 @@
       <svg viewBox="0 0 24 24"><use href="#i-mic"/></svg>
     </span>
     <span class="brand-word">voxconsult</span>
-    <span class="brand-badge">v0.5</span>
+    <span class="brand-badge">v0.5.1</span>
   </a>
   <div class="lang-switch" role="group" aria-label="인터뷰 언어" data-i18n-aria="top.lang">
     <span class="lang-switch-label" data-i18n="top.lang">인터뷰 언어</span>
@@ -65,6 +67,9 @@
   <div class="topbar-right">
     <a class="topbar-link" href="#/inbox" data-i18n="top.inbox">수신 결과</a>
     <a class="topbar-link" href="#/panel" data-i18n="top.panel">패널 취합</a>
+    <button type="button" class="topbar-byok" id="btn-byok" aria-label="AI 연결 설정 (BYOK)" data-i18n-aria="byok.openAria">
+      <svg class="byok-ico" aria-hidden="true"><use href="#i-spark"/></svg><span class="byok-dot" id="byok-dot" aria-hidden="true"></span><span data-i18n="byok.top">AI 연결</span><b id="byok-chip" hidden></b>
+    </button>
     <button type="button" class="topbar-security" data-open-security aria-label="보안·개인정보 안내 열기" data-i18n-aria="top.securityAria">
       <svg><use href="#i-shield"/></svg><span data-i18n="top.security">보안 안내</span>
     </button>
@@ -359,6 +364,15 @@
             <div class="intake-bar"><i id="intake-bar"></i></div>
           </div>
 
+          <div class="ai-error" id="ai-error" hidden>
+            <p class="ai-error-title" id="ai-error-title" data-i18n="ai.failTitle">AI 연결에 실패해 데모 질문을 준비했습니다</p>
+            <p class="ai-error-body" id="ai-error-body"></p>
+            <div class="ai-error-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-ai-retry" data-i18n="ai.retry">다시 시도</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-ai-demo" data-i18n="ai.failDemo">데모로 계속</button>
+            </div>
+          </div>
+
           <div class="parse-result" id="parse-result" hidden>
             <div class="parse-file">
               <span class="file-kind" id="file-kind">HWPX</span>
@@ -429,6 +443,10 @@
                 <p class="brief-label" data-i18n="send.agendaLabel">응답자에게 여쭐 핵심</p>
                 <ol class="opening-agenda" id="review-agenda"></ol>
               </div>
+              <div class="brief-block" id="review-hypo-block" hidden>
+                <p class="brief-label" data-i18n="ai.hypo">AI 가설</p>
+                <ul class="ai-hypo" id="review-hypo"></ul>
+              </div>
               <p class="review-note" data-i18n-html="send.reviewNote">응답자 화면에서는 이 브리핑을 <strong>🔊 배경 설명 듣기</strong>로 들을 수 있고, <strong>배경·자료 더 물어보기</strong>로 추가 설명을 요청할 수 있습니다.</p>
             </div>
 
@@ -455,8 +473,9 @@
               <p class="invite-target"><svg><use href="#i-lock"/></svg><span data-i18n="send.inviteTarget">받는 사람 · 자문위원 1명</span></p>
             </div>
             <div class="invite-code">
-              <p class="invite-link" id="invite-link">vox.consult/i/7K2-9QP</p>
+              <a class="invite-link" id="invite-link" href="#/reply" target="_blank" rel="noopener">—</a>
               <p class="invite-pin">PIN <strong id="invite-pin">482913</strong></p>
+              <p class="invite-hint" data-i18n="invite.hint">이 링크를 그대로 보내면 응답자 기기에서 PIN 입력 화면이 열립니다. 링크에 요청서·질문·PIN 검증값이 함께 실려 서버가 필요 없습니다.</p>
             </div>
             <div class="invite-actions">
               <button class="btn btn-ghost btn-sm" id="btn-copy-invite"><svg><use href="#i-copy"/></svg><span data-i18n="send.copyLink">링크 복사</span></button>
@@ -481,6 +500,21 @@
         </header>
 
         <div class="step-body">
+          <div class="import-bar" data-import>
+            <div class="import-head">
+              <p class="import-title" data-i18n="import.title">응답 패키지 불러오기</p>
+              <p class="import-sub" data-i18n="import.sub">응답자가 보낸 .voxconsult.json 파일이나 응답 코드를 넣으면 수신 결과와 패널 취합에 바로 합산됩니다. 파일은 이 브라우저에서만 읽습니다.</p>
+            </div>
+            <div class="import-controls">
+              <input type="file" accept=".json,.voxconsult,application/json" multiple hidden data-import-file>
+              <button type="button" class="btn btn-ghost btn-sm" data-import-pick><svg><use href="#i-upload"/></svg><span data-i18n="import.file">파일 선택</span></button>
+              <input type="text" class="import-code" autocomplete="off" placeholder="또는 응답 코드 붙여넣기" data-i18n-ph="import.codePh" data-import-code>
+              <button type="button" class="btn btn-primary btn-sm" data-import-load data-i18n="import.load">불러오기</button>
+              <button type="button" class="import-reset" data-import-reset hidden data-i18n="import.reset">불러온 응답 지우기</button>
+            </div>
+            <p class="import-status" data-import-status hidden></p>
+          </div>
+
           <div class="empty-inbox" id="results-empty">
             <p class="empty-title" data-i18n="send.resultsEmptyTitle">아직 도착한 회신이 없습니다</p>
             <p class="empty-sub" data-i18n="send.resultsEmptySub">데모에서는 응답 4건을 미리 볼 수 있습니다. 직접 응답자로 들어가 인터뷰를 마치면, 방금 만든 회신서가 이 목록에 도착합니다.</p>
@@ -531,16 +565,22 @@
             <div class="pin-head">
               <svg><use href="#i-lock"/></svg>
               <div>
-                <p class="pin-title" data-i18n="reply.pinTitle">자문 요청이 도착했습니다</p>
-                <p class="pin-org" data-i18n="reply.pinOrg">한국보건정책연구원 · 정책자문 2026-118</p>
+                <p class="pin-title" id="gate-title" data-i18n="reply.pinTitle">자문 요청이 도착했습니다</p>
+                <p class="pin-org" id="gate-org" data-i18n="reply.pinOrg">한국보건정책연구원 · 정책자문 2026-118</p>
               </div>
             </div>
             <p class="pin-label" data-i18n="reply.pinLabel">초대 코드 6자리</p>
             <div class="pin-inputs" id="pin-inputs">
               <input inputmode="numeric" maxlength="1" aria-label="PIN 1"><input inputmode="numeric" maxlength="1" aria-label="PIN 2"><input inputmode="numeric" maxlength="1" aria-label="PIN 3"><input inputmode="numeric" maxlength="1" aria-label="PIN 4"><input inputmode="numeric" maxlength="1" aria-label="PIN 5"><input inputmode="numeric" maxlength="1" aria-label="PIN 6">
             </div>
-            <p class="pin-hint" data-i18n-html="reply.pinHint">데모 코드 <strong>482913</strong> · 72시간 만료</p>
+            <p class="pin-hint" id="pin-hint" data-i18n-html="reply.pinHint">데모 코드 <strong>482913</strong> · 72시간 만료</p>
+            <p class="pin-error" id="pin-error" role="alert" hidden></p>
             <button class="btn btn-primary btn-block" id="btn-pin" data-i18n="reply.pinBtn">인터뷰 입장</button>
+            <div class="gate-who" id="gate-who" hidden>
+              <label><span data-i18n="gate.name">성함</span><input id="gate-name" type="text" autocomplete="name" maxlength="40"></label>
+              <label><span data-i18n="gate.affil">소속</span><input id="gate-affil" type="text" autocomplete="organization" maxlength="60"></label>
+              <p class="gate-note" data-i18n="gate.note">회신서에 표시될 이름입니다. 비워 두면 ‘자문위원’으로 들어갑니다.</p>
+            </div>
           </div>
           <p class="entry-foot" data-i18n="reply.entryFoot">답변은 이 기기에만 저장됩니다.</p>
         </section>
@@ -707,6 +747,11 @@
                 <p class="opening-label"><span>03</span><span data-i18n="studio.opening3Label">오늘 여쭐 핵심 세 가지</span><b class="opening-count" id="opening-count"></b></p>
                 <ol class="opening-agenda" id="opening-agenda"></ol>
                 <p class="opening-copy opening-copy--small" id="opening-time-note"></p>
+              </section>
+
+              <section class="opening-block" id="opening-hypo-block" hidden>
+                <p class="opening-label"><span>04</span><span data-i18n="ai.hypo">AI 가설</span></p>
+                <ul class="ai-hypo" id="opening-hypo"></ul>
               </section>
 
               <section class="opening-ask" id="opening-ask" hidden aria-live="polite">
@@ -877,6 +922,15 @@
             <p class="aside-title" data-i18n="output.toneTitle">톤 가이드</p>
             <p class="aside-small" id="tone-note">사실은 그대로 두고 문장만 공문체로 바꿉니다.</p>
           </div>
+          <div class="aside-card" id="pkg-card">
+            <p class="aside-title" data-i18n="pkg.title">의뢰자에게 보내기</p>
+            <p class="aside-small" data-i18n="pkg.sub">회신서와 문항별 답변을 한 파일(.voxconsult.json)로 묶어 보냅니다. 메일 첨부가 어려우면 응답 코드를 복사해 붙여넣어도 됩니다.</p>
+            <div class="pkg-actions">
+              <button class="btn btn-primary btn-sm" id="btn-pkg-download" data-i18n="pkg.download">응답 패키지 내려받기</button>
+              <button class="btn btn-ghost btn-sm" id="btn-pkg-copy" data-i18n="pkg.copy">응답 코드 복사</button>
+            </div>
+            <p class="aside-small pkg-status" id="pkg-status" hidden></p>
+          </div>
           <div class="aside-card">
             <p class="aside-title" data-i18n="output.travelTitle">의뢰자에게 함께 가는 것</p>
             <p class="aside-small" data-i18n-html="output.travelBody">회신서 원본 양식 + 문항별 인터뷰 정리본. 의뢰자는 <a href="#/inbox"><strong>수신 결과</strong></a>에서 두 문서를 함께 봅니다.</p>
@@ -923,6 +977,21 @@
         </div>
       </div>
 
+      <div class="import-bar import-bar--slim" data-import>
+        <div class="import-head">
+          <p class="import-title" data-i18n="import.title">응답 패키지 불러오기</p>
+          <p class="import-sub" data-i18n="import.subInbox">응답자가 보낸 .voxconsult.json 파일이나 응답 코드를 넣으면 이 목록과 패널 취합에 합산됩니다.</p>
+        </div>
+        <div class="import-controls">
+          <input type="file" accept=".json,.voxconsult,application/json" multiple hidden data-import-file>
+          <button type="button" class="btn btn-ghost btn-sm" data-import-pick><svg><use href="#i-upload"/></svg><span data-i18n="import.file">파일 선택</span></button>
+          <input type="text" class="import-code" autocomplete="off" placeholder="또는 응답 코드 붙여넣기" data-i18n-ph="import.codePh" data-import-code>
+          <button type="button" class="btn btn-primary btn-sm" data-import-load data-i18n="import.load">불러오기</button>
+          <button type="button" class="import-reset" data-import-reset hidden data-i18n="import.reset">불러온 응답 지우기</button>
+        </div>
+        <p class="import-status" data-import-status hidden></p>
+      </div>
+
       <div class="inbox-list" id="inbox-list"></div>
 
       <div class="inbox-foot">
@@ -944,6 +1013,20 @@
         <h2 id="panel-title">패널 취합</h2>
         <p class="panel-org" id="panel-org"></p>
       </header>
+
+      <div class="import-bar import-bar--slim" data-import>
+        <div class="import-head">
+          <p class="import-title" data-i18n="import.titlePanel">여러 명의 응답을 한 장으로</p>
+          <p class="import-sub" data-i18n="import.subPanel">응답 패키지를 불러오면 이 화면이 받은 답으로 다시 취합됩니다.</p>
+        </div>
+        <div class="import-controls">
+          <input type="file" accept=".json,.voxconsult,application/json" multiple hidden data-import-file>
+          <button type="button" class="btn btn-ghost btn-sm" data-import-pick><svg><use href="#i-upload"/></svg><span data-i18n="import.file">파일 선택</span></button>
+          <input type="text" class="import-code" autocomplete="off" placeholder="또는 응답 코드 붙여넣기" data-i18n-ph="import.codePh" data-import-code>
+          <button type="button" class="btn btn-primary btn-sm" data-import-load data-i18n="import.load">불러오기</button>
+        </div>
+        <p class="import-status" data-import-status hidden></p>
+      </div>
 
       <div class="panel-summary">
         <div class="summary-card">
@@ -999,7 +1082,7 @@
     <div class="footer-brand">
       <span class="brand-mark brand-mark--sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-mic"/></svg></span>
       <span>voxconsult</span>
-      <span class="footer-ver" data-i18n="foot.version">v0.5.0 · MIT 오픈소스</span>
+      <span class="footer-ver" data-i18n="foot.version">v0.5.1 · MIT 오픈소스</span>
     </div>
     <p data-i18n="foot.line">서면자문을 인터뷰로. 모든 기관·인물·법령 인용은 데모용 예시입니다.</p>
     <div class="footer-links">
@@ -1054,6 +1137,53 @@
   </div>
 </div>
 
+<!-- BYOK · AI 연결 설정 modal -->
+<div class="modal" id="byok-modal" aria-hidden="true">
+  <div class="modal-scrim" data-close-byok></div>
+  <div class="modal-card byok-card" role="dialog" aria-modal="true" aria-labelledby="byok-title">
+    <header class="sec-head">
+      <div class="sec-head-top">
+        <p class="eyebrow">BYOK · BRING YOUR OWN KEY</p>
+        <button type="button" class="icon-btn sec-close" data-close-byok aria-label="닫기" data-i18n-aria="byok.close"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <h2 id="byok-title" data-i18n="byok.title">내 API 키로 실제 AI를 연결합니다</h2>
+      <p class="sec-sub" data-i18n="byok.sub">키는 이 브라우저에만 저장되고, 요청은 선택한 제공자에게 브라우저에서 직접 갑니다. voxconsult 서버는 없습니다. 키를 비우면 지금까지처럼 샘플 데모로 동작합니다.</p>
+    </header>
+    <div class="byok-form">
+      <label class="byok-field">
+        <span data-i18n="byok.provider">제공자</span>
+        <select id="byok-provider">
+          <option value="gemini">Gemini · Google AI Studio</option>
+          <option value="openai">OpenAI</option>
+          <option value="anthropic">Anthropic · Claude</option>
+          <option value="custom">커스텀 · OpenAI 호환 (Ollama 등)</option>
+        </select>
+      </label>
+      <label class="byok-field">
+        <span data-i18n="byok.model">모델</span>
+        <input id="byok-model" type="text" list="byok-models" autocomplete="off" spellcheck="false">
+        <datalist id="byok-models"></datalist>
+      </label>
+      <label class="byok-field" id="byok-base-field" hidden>
+        <span data-i18n="byok.base">엔드포인트 주소</span>
+        <input id="byok-base" type="url" autocomplete="off" spellcheck="false" placeholder="http://localhost:11434/v1">
+      </label>
+      <label class="byok-field">
+        <span data-i18n="byok.key">API 키</span>
+        <input id="byok-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-… / AIza…">
+      </label>
+      <label class="byok-remember"><input type="checkbox" id="byok-remember"> <span data-i18n="byok.remember">이 기기에 저장(localStorage) — 끄면 탭을 닫을 때 지워집니다</span></label>
+      <p class="byok-note" id="byok-note"></p>
+      <p class="byok-status" id="byok-status" role="status"></p>
+    </div>
+    <footer class="byok-foot">
+      <button type="button"class="btn btn-ghost btn-sm" id="btn-byok-test" data-i18n="byok.test">연결 테스트</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-byok-clear" data-i18n="byok.clear">키 지우기</button>
+      <button type="button" class="btn btn-primary btn-sm" id="btn-byok-save" data-i18n="byok.save">저장</button>
+    </footer>
+  </div>
+</div>
+
 <!-- reference drawer -->
 <div class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="참고 자료">
   <div class="drawer-scrim" data-close></div>
@@ -1092,13 +1222,16 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="i18n.js?v=0.5.0"></script>
-<script src="i18n-scen.js?v=0.5.0"></script>
-<script src="i18n-zh.js?v=0.5.0"></script>
-<script src="i18n-scen-zh.js?v=0.5.0"></script>
-<script src="i18n-v05.js?v=0.5.0"></script>
-<script src="data.js?v=0.5.0"></script>
-<script src="audio/manifest.js?v=0.5.0"></script>
-<script src="app.js?v=0.5.0"></script>
+<script src="i18n.js?v=0.5.1"></script>
+<script src="i18n-scen.js?v=0.5.1"></script>
+<script src="i18n-zh.js?v=0.5.1"></script>
+<script src="i18n-scen-zh.js?v=0.5.1"></script>
+<script src="i18n-v05.js?v=0.5.1"></script>
+<script src="i18n-v051.js?v=0.5.1"></script>
+<script src="data.js?v=0.5.1"></script>
+<script src="audio/manifest.js?v=0.5.1"></script>
+<script src="voxcodec.js?v=0.5.1"></script>
+<script src="byok.js?v=0.5.1"></script>
+<script src="app.js?v=0.5.1"></script>
 </body>
 </html>

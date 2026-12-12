@@ -2759,3 +2759,129 @@ html .work-head p {
 }
 
 .pii { scroll-margin-top: 84px; }
+
+/* ══ v0.5.1 · BYOK · invite link · response package · import ═══════ */
+
+/* top bar: the AI link button reads as a state, not a decoration */
+.topbar-byok {
+  display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px;
+  border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink-2);
+  font-size: 11.5px; font-weight: 600; letter-spacing: -.01em; cursor: pointer;
+}
+.topbar-byok:hover { border-color: var(--navy); color: var(--navy); }
+.topbar-byok.is-on { border-color: #B9D7C6; background: #F2F8F4; color: #1B5C3E; }
+.topbar-byok b { font-weight: 700; font-size: 10.5px; letter-spacing: .01em; }
+.byok-dot { width: 7px; height: 7px; border-radius: 50%; background: #C9C3B6; box-shadow: 0 0 0 2px rgba(201,195,182,.25); }
+.byok-dot.is-on { background: #2E8B57; box-shadow: 0 0 0 2px rgba(46,139,87,.2); }
+
+/* the BYOK panel */
+.byok-card { width: min(640px, calc(100vw - 40px)); padding: 24px 28px 22px; }
+.byok-form { display: grid; gap: 12px; margin-top: 18px; }
+.byok-field { display: grid; gap: 6px; }
+.byok-field > span { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--bronze); }
+.byok-field input, .byok-field select {
+  width: 100%; height: 42px; padding: 0 12px; font-size: 13.5px; color: var(--ink);
+  background: #fff; border: 1px solid var(--line-2, #D9D3C5); border-radius: 10px;
+}
+.byok-field input:focus, .byok-field select:focus { outline: 2px solid rgba(20,24,36,.14); border-color: var(--navy); }
+.byok-remember { display: flex; align-items: flex-start; gap: 8px; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+.byok-remember input { margin-top: 2px; }
+.byok-note { font-size: 11px; line-height: 1.6; color: var(--faint); }
+.byok-status { font-size: 12px; font-weight: 600; color: var(--muted); padding: 9px 11px; border: 1px dashed var(--line); border-radius: 10px; background: #FCFBF8; overflow-wrap: anywhere; }
+.byok-status.is-on { color: #1B5C3E; border-color: #B9D7C6; background: #F2F8F4; }
+.byok-status.is-bad { color: #8C2F2F; border-color: #E3C3C3; background: #FCF3F3; }
+.byok-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.byok-foot .btn-ghost { margin-right: auto; }
+
+/* the invite code: a real URL, so it has to wrap inside the card */
+#send-invite.invite-block { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+#send-invite .invite-code { justify-items: stretch; text-align: left; min-width: 0; max-width: 100%; }
+#send-invite .invite-link {
+  display: block; max-width: 100%; max-height: 96px; overflow-y: auto; overflow-wrap: anywhere; word-break: break-all;
+  font-size: 11.5px; line-height: 1.55; text-align: left; text-decoration: none;
+}
+#send-invite .invite-link:hover { border-color: var(--navy); color: var(--navy); }
+.invite-hint { margin-top: 2px; font-size: 10.5px; line-height: 1.55; color: var(--faint); }
+
+/* responder gate: name fields only appear for a real invite */
+.gate-who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.gate-who label { display: grid; gap: 4px; }
+.gate-who label span { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--bronze); }
+.gate-who input { height: 40px; padding: 0 10px; font-size: 13px; border: 1px solid var(--line-2, #D9D3C5); border-radius: 9px; background: #fff; }
+.gate-note { grid-column: 1 / -1; font-size: 10.5px; color: var(--faint); }
+.pin-error { margin-top: 8px; font-size: 11.5px; font-weight: 600; line-height: 1.5; color: #8C2F2F; }
+.pin-error[hidden] { display: none; }
+
+/* requester: import bar (received results + panel) */
+.import-bar {
+  display: grid; gap: 12px; margin-bottom: 18px; padding: 16px 18px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fff;
+}
+.import-bar--slim { background: #FCFBF8; }
+.import-head { display: grid; gap: 4px; }
+.import-title { font-size: 13.5px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+.import-sub { font-size: 11.5px; line-height: 1.65; color: var(--muted); }
+.import-sub code { font-size: 10.5px; padding: 1px 4px; border-radius: 4px; background: var(--navy-050, #EEF2F7); }
+.import-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.import-code {
+  flex: 1 1 220px; min-width: 0; height: 38px; padding: 0 12px; font-size: 12.5px;
+  border: 1px solid var(--line-2, #D9D3C5); border-radius: 9px; background: #fff; color: var(--ink);
+}
+.import-code:focus { outline: 2px solid rgba(20,24,36,.12); border-color: var(--navy); }
+.import-reset { background: none; border: 0; padding: 0 2px; font-size: 11px; color: var(--faint); text-decoration: underline; cursor: pointer; }
+.import-reset:hover { color: #8C2F2F; }
+.import-status { font-size: 11.5px; font-weight: 600; line-height: 1.6; color: var(--muted); overflow-wrap: anywhere; }
+.import-status[hidden] { display: none; }
+.import-status[data-kind="ok"] { color: #1B5C3E; }
+.import-status[data-kind="bad"] { color: #8C2F2F; }
+
+/* responder: send-back card on the output screen */
+.pkg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pkg-status { margin-top: 8px; color: #1B5C3E; }
+
+/* AI failure inside the intake block: the choice stays next to the step */
+.ai-error {
+  margin-top: 12px; padding: 14px 16px; border: 1px solid #E3C3C3; border-radius: 12px;
+  background: #FCF3F3; display: grid; gap: 8px;
+}
+.ai-error[hidden] { display: none; }
+.ai-error-title { font-size: 13px; font-weight: 700; color: #8C2F2F; }
+.ai-error-body { font-size: 11.5px; line-height: 1.65; color: #6E4A4A; overflow-wrap: anywhere; }
+.ai-error-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* AI hypotheses are labelled guesses, set apart from the request's facts */
+.ai-hypo { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ai-hypo li {
+  position: relative; padding: 7px 10px 7px 26px; font-size: 11.5px; line-height: 1.6;
+  color: var(--ink-2, #3B4252); background: #F7F4EC; border: 1px dashed #DCC5A3; border-radius: 8px;
+}
+.ai-hypo li::before { content: "?"; position: absolute; left: 10px; top: 7px; font-size: 10px; font-weight: 700; color: var(--bronze); }
+
+@media (max-width: 720px) {
+  .topbar-byok { padding: 0 9px; }
+  .topbar-byok > span:not(.byok-dot) { display: none; }
+  .topbar-byok b { font-size: 10px; }
+  #send-invite.invite-block { grid-template-columns: minmax(0, 1fr); }
+  #send-invite .invite-code { min-width: 0; }
+  .byok-card { padding: 20px 16px 18px; }
+  .byok-foot { justify-content: stretch; }
+  .byok-foot button { flex: 1 1 auto; }
+  .gate-who { grid-template-columns: 1fr; }
+  .import-bar { padding: 14px 14px; }
+  .import-code { flex: 1 1 100%; }
+  .import-controls .btn-sm { flex: 0 0 auto; }
+}
+
+/* the panel tables keep their columns but scroll inside the card on a phone */
+.issue-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.issue-table table { min-width: 520px; }
+@media (max-width: 720px) {
+  .issue { padding: 16px 14px; }
+  .issue-table table { min-width: 560px; }
+}
+.topbar-byok .byok-ico { width: 13px; height: 13px; color: var(--bronze); }
+.topbar-byok.is-on .byok-ico { color: #2E8B57; }
+@media (max-width: 720px) {
+  .topbar-byok { gap: 6px; }
+  .topbar-byok .byok-ico { width: 14px; height: 14px; }
+}
