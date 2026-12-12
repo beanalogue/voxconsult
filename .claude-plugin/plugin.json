@@ -1,8 +1,8 @@
 {
   "name": "voxconsult",
   "displayName": "voxconsult",
-  "version": "0.2.3",
-  "description": "Two tracks for a written consultation, now cross-lingual: a requester uploads the request, reviews the AI briefing and questions the responder will get, sends a 6-digit invite, then receives the reply letter in the original form plus an interview summary. A responder enters by PIN or uploads the request and runs the whole interview in Korean, English or Japanese — STEP 0 briefing, questions, the on-screen interviewer's speech bubble, TTS voice and speech recognition all switch language, while the official reply letter is always assembled in the request's original language with an original-text comparison.",
+  "version": "0.5.0",
+  "description": "Two tracks for a written consultation, now product-grade in four languages: a requester uploads the request, sees the browser mask the sensitive details, reviews the AI briefing and questions the responder will get on a step-by-step rail, sends a six-digit invite, then receives the reply letter in the original form plus an interview summary as real .docx/.md/.txt files. A responder enters by PIN or uploads the request and runs the whole interview in Korean, English, Japanese or Chinese — STEP 0 briefing, questions, the interviewer's speech bubble, TTS voice and speech recognition all switch language, while the reply letter stays in the request's original language.",
   "author": {
     "name": "beanalogue",
     "url": "https://github.com/beanalogue"

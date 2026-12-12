@@ -4,12 +4,12 @@
     "name": "beanalogue",
     "url": "https://github.com/beanalogue"
   },
-  "description": "voxconsult — 의뢰자·응답자 두 트랙으로 서면자문을 배경 브리핑이 있는 인터뷰로 바꾸고, 한국어·English·日本語 인터뷰 후 요청서 원문 언어로 회신서를 조립하는 Claude Code 플러그인",
+  "description": "voxconsult — 의뢰자·응답자 두 트랙으로 서면자문을 배경 브리핑이 있는 인터뷰로 바꾸고, 한국어·English·日本語·中文 인터뷰 후 요청서 원문 언어로 회신서를 조립하는 Claude Code 플러그인",
   "plugins": [
     {
       "name": "voxconsult",
       "source": "./",
-      "description": "의뢰자는 요청서를 넣고 응답자가 받을 AI 브리핑·질문을 확인해 PIN으로 초대하고 회신서·인터뷰 정리본을 받습니다. 응답자는 PIN이나 요청서로 들어와 KO·EN·JA 중 고른 언어로 10분 인터뷰를 마치고 원본 양식 회신서를 완성합니다.",
+      "description": "의뢰자는 요청서를 넣고 브라우저가 민감정보를 가리는 것을 확인한 뒤, 응답자가 받을 AI 브리핑·질문을 스텝별로 검수해 PIN으로 초대하고 회신서·인터뷰 정리본을 .docx/.md/.txt로 받습니다. 응답자는 PIN이나 요청서로 들어와 KO·EN·JA·ZH 중 고른 언어로 10분 인터뷰를 마치고 원본 양식 회신서를 완성합니다.",
       "author": {
         "name": "beanalogue",
         "url": "https://github.com/beanalogue"

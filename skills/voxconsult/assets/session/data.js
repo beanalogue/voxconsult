@@ -28,6 +28,11 @@ window.VOX_DATA = {
       dept: "지역보건연구실",
       docNo: "정책자문 2026-118",
       title: "「지역보건의료계획 수립 지침」 개정안 검토",
+      i18n: {
+        en: { sector: "Public policy", org: "Korea Institute for Health Policy", title: "Review of the draft amendment to the Regional Health Care Plan Guidelines", fee: "KRW 200,000" },
+        ja: { sector: "公共政策", org: "韓国保健政策研究院", title: "「地域保健医療計画 策定指針」改正案の検討", fee: "20万ウォン" },
+        zh: { sector: "公共政策", org: "韩国保健政策研究院", title: "《地区保健医疗计划制定指针》修正案审议", fee: "20 万韩元" }
+      },
       deadline: "2026. 12. 19.",
       fee: "200,000원",
       minutes: 10,
@@ -44,7 +49,9 @@ window.VOX_DATA = {
           "「지역보건의료계획 수립 지침」 개정안과 관련하여 아래와 같이 자문을 요청드립니다.",
           "가. 계획 수립 과정에서 한의약 부문 참여의 법적 성격",
           "나. 계획 수립 단계별 참여 시점",
-          "다. 한의약 인력이 없는 지자체의 역량 격차 보완"
+          "다. 한의약 인력이 없는 지자체의 역량 격차 보완",
+          "담당: 지역보건연구실 박서연 주무관 (02-2100-1234, seoyeon.park@example.kr)",
+          "자문위원 인적사항: 이하준 (880312-1234567)"
         ]
       },
       opening:
@@ -336,6 +343,11 @@ window.VOX_DATA = {
       dept: "통계검토위원회",
       docNo: "통계검토 2026-44",
       title: "무작위대조시험 통계분석계획(SAP) 사전 검토",
+      i18n: {
+        en: { sector: "Academic · research", org: "Editorial board, Korean Journal of Public Health Medicine", title: "Pre-review of a statistical analysis plan (SAP) for a randomised trial", fee: "KRW 150,000" },
+        ja: { sector: "学術・研究", org: "大韓保健医学会誌 編集委員会", title: "無作為化比較試験の統計解析計画（SAP）事前検討", fee: "15万ウォン" },
+        zh: { sector: "学术 · 研究", org: "《大韩保健医学会杂志》编辑委员会", title: "随机对照试验统计分析计划（SAP）预审", fee: "15 万韩元" }
+      },
       deadline: "2026. 12. 15.",
       fee: "150,000원",
       minutes: 8,
@@ -589,6 +601,11 @@ window.VOX_DATA = {
       dept: "임상개발팀",
       docNo: "임상자문 2026-031",
       title: "디지털 치료기기 임상시험 설계 자문",
+      i18n: {
+        en: { sector: "Industry · regulation", org: "MediCube Labs", title: "Clinical trial design for a digital therapeutic", fee: "KRW 300,000" },
+        ja: { sector: "産業・規制", org: "メディキューブラボ", title: "デジタル治療機器の臨床試験デザインに関する諮問", fee: "30万ウォン" },
+        zh: { sector: "产业 · 监管", org: "MediCube Labs", title: "数字疗法临床试验设计咨询", fee: "30 万韩元" }
+      },
       deadline: "2026. 12. 18.",
       fee: "300,000원",
       minutes: 9,
@@ -836,6 +853,11 @@ window.VOX_DATA = {
     dept: "",
     docNo: "자문 (임시번호)",
     title: "이메일 본문으로 접수된 자문 요청",
+    i18n: {
+      en: { sector: "Plain text", org: "Requesting organisation", title: "Consultation request received by email", fee: "Not stated" },
+      ja: { sector: "テキスト", org: "依頼機関", title: "メール本文で受け付けた諮問依頼", fee: "未記入" },
+      zh: { sector: "纯文本", org: "委托机构", title: "通过邮件正文收到的咨询委托", fee: "未注明" }
+    },
     deadline: "회신기한 미기재",
     fee: "미기재",
     minutes: 7,

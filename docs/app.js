@@ -160,10 +160,15 @@
     if (lang === "ko") return session;
     const demo = (session.key && SCEN[session.key] && SCEN[session.key][lang]) || null;
     const own = (session.i18n && session.i18n[lang]) || null;
-    const ov = own || demo;
+    /* a preset may carry its own card strings (title · org · fee) while the
+       scenario translation supplies the briefing and questions — keep both */
+    const ov = own ? Object.assign({}, demo || {}, own) : demo;
     if (!ov) return session;
     const out = Object.assign({}, session);
     if (ov.sector) out.sector = ov.sector;
+    if (ov.title) out.title = ov.title;
+    if (ov.org) out.org = ov.org;
+    if (ov.fee) out.fee = ov.fee;
     if (ov.parse) out.parse = ov.parse;
     if (ov.opening) out.opening = ov.opening;
     const bOv = (session.briefing && session.briefing.i18n && session.briefing.i18n[lang]) || (ov && ov.briefing) || null;
@@ -269,6 +274,9 @@
     applyI18n(document);
     if (S.session) renderSession();
     if (S.draft) renderSend();
+    const activeSend = $(".view.is-active");
+    if (activeSend && activeSend.id === "view-send") renderSend();
+    if (S.pii && S.pii.length && $("#pii-banner") && !$("#pii-banner").hidden) showPII(S.pii, { demo: S.piiDemo });
     if (S.localResponse) renderInbox();
     const active = $(".view.is-active");
     if (active && active.id === "view-output") renderOutput();
@@ -285,6 +293,10 @@
     invited: false,
     invitedSession: null,
     pin: null,
+    focusStep: 1,
+    pii: [],
+    piiOpen: false,
+    piiDemo: false,
     resultsShown: false,
     localResponse: null,
     origin: null,
@@ -409,7 +421,7 @@
   function setView(name, opts = {}) {
     if (!VIEWS.includes(name)) name = "start";
     if (name === "studio" && !S.session) {
-      if (!DATA.presets || !DATA.presets.policy) { toast("인터뷰 세션이 없습니다."); name = "start"; }
+      if (!DATA.presets || !DATA.presets.policy) { toast(tt("send.needRequest")); name = "start"; }
       else startSession(DATA.presets.policy, { silent: true });
     }
     if (name === "output" && !S.session) {
@@ -458,7 +470,7 @@
     const grid = $("#preset-grid");
     if (!grid || !DATA.presets) return;
     grid.innerHTML = PRESET_ORDER.map(key => {
-      const p = DATA.presets[key];
+      const p = localizedSession(DATA.presets[key]);
       if (!p) return "";
       return `
         <button class="preset" data-preset="${esc(key)}" type="button">
@@ -468,12 +480,16 @@
           </span>
           <h4>${esc(p.title)}</h4>
           <span class="preset-org">${esc(p.org)}</span>
-          <span class="preset-meta">${p.questions.length}문항 · 약 ${esc(p.minutes)}분 · ${esc(p.fee)}</span>
+          <span class="preset-meta">${esc(tt("send.presetMeta", { n: p.questions.length, m: p.minutes, fee: p.fee }))}</span>
           <span class="preset-go"><svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></span>
         </button>`;
     }).join("");
     $$(".preset", grid).forEach(btn => {
-      btn.addEventListener("click", () => openDraft(DATA.presets[btn.dataset.preset]));
+      btn.addEventListener("click", () => {
+        const preset = DATA.presets[btn.dataset.preset];
+        if (!preset) return;
+        runIntake({ session: clone(preset), sample: true });
+      });
     });
     // the sample titles are the request's own words: mark their language so
     // Korean ones keep keep-all even on an EN/JA/ZH screen
@@ -484,6 +500,7 @@
   function openDraft(session, opts = {}) {
     if (!session) return;
     S.draft = clone(session);
+    if (opts.sample) S.draft._sample = true;
     S.invited = false;
     S.invitedSession = null;
     S.resultsShown = false;
@@ -491,12 +508,11 @@
     renderSend();
     const grid = $("#review-grid");
     if (grid) grid.hidden = false;
+    const lock = $("#step2-lock");
+    if (lock) lock.hidden = true;
     const invite = $("#send-invite");
     if (invite) invite.hidden = true;
-    if (!opts.silent) {
-      const panel = $("#send-step2");
-      if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    setStepFocus(2, { scroll: !opts.silent });
   }
 
   function sendTrackState() {
@@ -518,16 +534,39 @@
 
     const grid = $("#review-grid");
     if (grid) grid.hidden = !S.draft;
+    const lock = $("#step2-lock");
+    if (lock) lock.hidden = !!S.draft;
     const reviewState = $("#review-state");
     if (reviewState) {
       reviewState.textContent = S.draft
-        ? `질문 ${S.draft.questions.length}개 · 약 ${S.draft.minutes || 10}분`
-        : "요청서를 먼저 넣어 주세요";
+        ? tt("send.p2stateCount", { n: S.draft.questions.length, m: S.draft.minutes || 10 })
+        : tt("send.p2stateEmpty");
+    }
+    const step1State = $("#step1-state");
+    if (step1State) {
+      if (S.draft) {
+        const locDraft = localizedSession(S.draft) || S.draft;
+        step1State.textContent = S.draft._sample
+          ? tt("send.p1stateSample", { title: locDraft.title })
+          : tt("send.p1stateFile", { name: S.draft.file || locDraft.title || "" });
+      } else if (S.uploaded) {
+        step1State.textContent = tt("send.p1stateFile", { name: S.uploaded.name });
+      } else {
+        step1State.textContent = tt("send.p1state");
+      }
     }
     const invite = $("#send-invite");
     if (invite) invite.hidden = !(S.draft && S.invited);
+    const inviteStatus = $("#invite-status");
+    if (inviteStatus && !S.invited) {
+      inviteStatus.textContent = tt("send.inviteReady", { pin: S.pin || (DATA.shared && DATA.shared.pin) || "482913" });
+    }
     const resultsState = $("#results-state");
-    if (resultsState) resultsState.textContent = S.resultsShown ? "도착 4건 · 회신서 · 정리본" : "대기 중";
+    if (resultsState) {
+      resultsState.textContent = S.resultsShown
+        ? tt("send.p3stateDone", { n: inboxResponses().length })
+        : tt("send.p3stateWait");
+    }
     const empty = $("#results-empty");
     const list = $("#results-list");
     if (empty) empty.hidden = !!S.resultsShown;
@@ -549,33 +588,29 @@
     const lb = loc.briefing || b;
     const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
     const greet = $("#review-greet");
-    if (greet) greet.value = b.greet || "";
+    if (greet) greet.value = lb.greet || b.greet || "";
     const gPrev = $("#review-greet-preview");
-    if (gPrev) {
-      const shown = lb.greet && lb.greet !== b.greet ? lb.greet : "";
-      gPrev.hidden = !shown;
-      gPrev.innerHTML = shown ? `<b>${esc(langMeta().label)}</b>${esc(shown)}` : "";
-    }
+    if (gPrev) { gPrev.hidden = true; gPrev.innerHTML = ""; }
     const why = $("#review-why");
-    if (why) why.innerHTML = (b.why || []).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join("");
+    if (why) why.innerHTML = ((lb.why || b.why) || []).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join("");
     const ctx = $("#review-context");
-    if (ctx) ctx.innerHTML = (b.context || []).map(c => `
+    if (ctx) ctx.innerHTML = ((lb.context || b.context) || []).map(c => `
       <li>
         <span class="ctx-kind">${esc(c.kind)}</span>
         <div><p class="ctx-title">${esc(c.title)}</p><p class="ctx-text">${esc(c.text)}</p></div>
       </li>`).join("");
     const agenda = $("#review-agenda");
-    if (agenda) agenda.innerHTML = (b.agenda || []).map((a, i) => `
+    if (agenda) agenda.innerHTML = ((lb.agenda || b.agenda) || []).map((a, i) => `
       <li>
         <span class="ag-num">${String(i + 1).padStart(2, "0")}</span>
         <div><p class="ag-field">${esc(a.field)}</p><p class="ag-hint">${esc(a.hint || "")}</p></div>
       </li>`).join("");
-    set("#review-count", `${s.questions.length}문항`);
+    set("#review-count", tt("send.count", { n: s.questions.length }));
     const langNote = $("#review-lang-note");
     if (langNote) {
       langNote.textContent = langCode() === "ko"
-        ? "응답자 화면·질문·말풍선·음성이 한국어로 진행되고, 회신서도 요청서 원문 언어(한국어)로 조립됩니다."
-        : `응답자 화면·질문·말풍선·음성이 ${langMeta().label}로 진행되고, 회신서는 요청서 원문 언어(한국어)로 조립됩니다. 아래 미리보기가 응답자가 들을 문장입니다.`;
+        ? tt("send.langNoteKo")
+        : tt("send.langNote", { lang: langMeta().label });
     }
     renderReviewQuestions();
   }
@@ -587,19 +622,20 @@
     const loc = localizedSession(s) || s;
     const locQs = loc.questions || [];
     if (!s.questions.length) {
-      list.innerHTML = `<li class="rq-empty">남은 질문이 없습니다. 아래에서 질문을 추가해 주세요.</li>`;
+      list.innerHTML = `<li class="rq-empty">${esc(tt("send.rqEmpty"))}</li>`;
     } else {
       list.innerHTML = s.questions.map((q, i) => {
-        const shown = locQs[i] && locQs[i].q && locQs[i].q !== q.q ? locQs[i].q : "";
+        const lq = locQs[i] || {};
+        const shownQ = lq.q || q.q;
+        const shownField = lq.field || q.field || tt("send.addedField");
         return `
         <li class="rq">
           <div class="rq-head">
             <span class="rq-num">Q.${String(i + 1).padStart(2, "0")}</span>
-            <span class="rq-field">${esc(q.field || "추가 질문")}</span>
-            <button type="button" class="rq-del" data-del="${i}" aria-label="이 질문 빼기">빼기</button>
+            <span class="rq-field">${esc(shownField)}</span>
+            <button type="button" class="rq-del" data-del="${i}" aria-label="${esc(tt("send.qDel"))}">${esc(tt("send.qDel"))}</button>
           </div>
-          <textarea class="rq-input" data-q="${i}" rows="2" aria-label="질문 ${i + 1}">${esc(q.q)}</textarea>
-          ${shown ? `<p class="rq-preview"><b>${esc(langMeta().label)}</b>${esc(shown)}</p>` : ""}
+          <textarea class="rq-input" data-q="${i}" rows="2" aria-label="Q.${i + 1}">${esc(shownQ)}</textarea>
         </li>`;
       }).join("");
     }
@@ -613,13 +649,13 @@
     $$(".rq-del", list).forEach(btn => btn.addEventListener("click", () => {
       S.draft.questions.splice(Number(btn.dataset.del), 1);
       const rc = $("#review-count");
-      if (rc) rc.textContent = `${S.draft.questions.length}문항`;
+      if (rc) rc.textContent = tt("send.count", { n: S.draft.questions.length });
       const rs = $("#review-state");
-      if (rs) rs.textContent = `질문 ${S.draft.questions.length}개 · 약 ${S.draft.minutes || 10}분`;
+      if (rs) rs.textContent = tt("send.p2stateCount", { n: S.draft.questions.length, m: S.draft.minutes || 10 });
       renderReviewQuestions();
     }));
     const rc = $("#review-count");
-    if (rc) rc.textContent = `${s.questions.length}문항`;
+    if (rc) rc.textContent = tt("send.count", { n: s.questions.length });
   }
 
   function setInviteCode(pin) {
@@ -656,10 +692,10 @@
     const invite = $("#send-invite");
     if (invite) invite.hidden = false;
     const status = $("#invite-status");
-    if (status) status.textContent = `초대 발급됨 · 72시간 유효 · 데모 코드 ${S.pin}`;
+    if (status) status.textContent = tt("send.inviteIssued", { pin: S.pin });
     renderSend();
     if (invite) invite.scrollIntoView({ behavior: "smooth", block: "center" });
-    toast("초대 링크와 PIN을 만들었습니다. 응답자 화면에서 이 질문 그대로 인터뷰합니다.");
+    toast(tt("send.toastInvite"));
   }
 
   function newPin() {
@@ -668,12 +704,12 @@
     setInviteCode(pin);
     if (S.invited) S.invitedSession = clone(S.draft);
     const status = $("#invite-status");
-    if (status) status.textContent = `새 코드 발급됨 · 72시간 유효 · 데모 코드 ${pin}`;
-    toast(`초대 코드를 ${pin}으로 바꿨습니다.`);
+    if (status) status.textContent = tt("send.inviteNew", { pin: pin });
+    toast(`${tt("send.newCode")} · ${pin}`);
   }
 
   function startPreviewSession() {
-    if (!S.draft) { toast("먼저 요청서를 넣어 주세요."); return; }
+    if (!S.draft) { toast(tt("send.needRequest")); return; }
     S.invitedSession = S.invitedSession || clone(S.draft);
     S.origin = "send";
     startSession(S.draft);
@@ -685,18 +721,18 @@
       <div class="result-row${r.fresh ? " is-fresh" : ""}">
         <span class="avatar">${esc(String(r.name || "?").slice(0, 1))}</span>
         <div class="result-id">
-          <p class="result-name">${esc(r.name)} <span>${esc(r.affil || "")}</span>${r.fresh ? `<em class="fresh-tag">방금 도착</em>` : ""}</p>
-          <p class="result-meta">${esc(r.done || "")} · 인터뷰 ${(r.interview || []).length}문항 · ${esc(String(r.minutes || 10))}분</p>
+          <p class="result-name">${esc(r.name)} <span>${esc(r.affil || "")}</span>${r.fresh ? `<em class="fresh-tag">${esc(tt("inbox.fresh"))}</em>` : ""}</p>
+          <p class="result-meta">${esc(r.done || "")} · ${esc(tt("inbox.ivMeta", { n: (r.interview || []).length, m: (r.interview || []).filter(x => x.followup).length, min: r.minutes || 10 }))}</p>
         </div>
         <div class="result-docs">
-          <span class="doc-pill">회신서</span>
-          <span class="doc-pill doc-pill--alt">인터뷰 정리본</span>
+          <span class="doc-pill">${esc(tt("inbox.formDoc"))}</span>
+          <span class="doc-pill doc-pill--alt">${esc(tt("inbox.ivDoc"))}</span>
         </div>
-        <a class="btn btn-ghost btn-sm" href="#/inbox">열기</a>
+        <a class="btn btn-ghost btn-sm" href="#/inbox">${esc(tt("inbox.open"))}</a>
       </div>`).join("") + `
       <div class="result-more">
-        <p>회신서 본문과 문항별 정리본은 수신 결과에서 문서로 열립니다.</p>
-        <a class="btn btn-primary btn-sm" href="#/inbox">수신 결과 전체 보기 <svg><use href="#i-arrow"/></svg></a>
+        <p>${esc(tt("send.resultsMore"))}</p>
+        <a class="btn btn-primary btn-sm" href="#/inbox">${esc(tt("send.resultsAll"))} <svg><use href="#i-arrow"/></svg></a>
       </div>`;
   }
 
@@ -1476,7 +1512,7 @@
   function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(
-        () => toast("복사했습니다."),
+        () => toast(tt("toast.copied")),
         () => fallbackCopy(text)
       );
     } else {
@@ -1490,44 +1526,13 @@
     ta.style.opacity = "0";
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand("copy"); toast("복사했습니다."); }
-    catch (e) { toast("복사가 차단되었습니다. 직접 선택해 주세요."); }
+    try { document.execCommand("copy"); toast(tt("toast.copied")); }
+    catch (e) { toast(tt("toast.copyBlocked")); }
     document.body.removeChild(ta);
   }
 
   function downloadPaper() {
-    const doc = S.session && S.session.doc;
-    const name = "voxconsult_회신서_" + (doc && doc.no ? doc.no.replace(/[^\w가-힣-]+/g, "_") : "demo") + ".html";
-    const css = `
-      body{font-family:"Noto Serif KR",serif;background:#FAF9F6;margin:0;padding:40px;color:#141824}
-      .paper{max-width:760px;margin:0 auto;background:#fff;padding:56px 64px;border:1px solid #E4DFD3}
-      .paper-title{text-align:center;font-size:26px;margin:24px 0}
-      .paper-docno{display:flex;justify-content:space-between;font-family:sans-serif;font-size:11px;color:#6F7482}
-      .paper-meta{display:grid;grid-template-columns:70px 1fr;gap:4px 14px;font-size:12px;border-top:1px solid #E9E5DA;border-bottom:1px solid #E9E5DA;padding:12px 0}
-      .paper-meta dt{font-family:sans-serif;font-size:10px;color:#6F7482;margin:0}
-      .paper-meta dd{margin:0}
-      .paper-section{margin-top:24px}.paper-section h3{font-size:15px}
-      .paper-section p{font-size:14px;line-height:2;white-space:pre-line;text-align:justify}
-      .paper-section .tags{margin-top:8px}.tag{font-family:sans-serif;font-size:9px;border:1px solid #ddd;border-radius:3px;padding:1px 4px;margin-right:4px;color:#555}
-      .paper-sign{text-align:right;margin-top:30px}.signature{width:80px;height:34px;color:#2B4C7E}
-      .paper-foot{margin-top:36px;border-top:1px solid #E9E5DA;padding-top:10px;font-family:sans-serif;font-size:10px;color:#969BA6;display:flex;justify-content:space-between}
-      .bundle{margin-top:36px;border-top:2px solid #141824;padding-top:22px}
-      .bundle table{width:100%;border-collapse:collapse;font-family:sans-serif;font-size:12px;margin-top:8px}
-      .bundle th,.bundle td{border:1px solid #DAD5C8;padding:7px;text-align:left}
-      .bundle-note{font-family:sans-serif;font-size:10px;color:#969BA6}
-      .sign-block{display:flex;gap:24px;margin-top:16px;font-family:sans-serif;font-size:12px}
-      .sign-block>div{flex:1}.line{border-bottom:1px solid #141824;height:32px}.cap{font-size:10px;color:#6F7482}
-    `;
-    const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc((doc && doc.title) || "회신서")}</title><style>${css}</style></head><body>${$("#paper").outerHTML}</body></html>`;
-    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast("데모에서는 HTML로 내려받습니다. 스킬은 .hwpx/.docx를 만듭니다.");
+    downloadReply("docx");
   }
 
   /* ── panel ───────────────────────────────────────────────────── */
@@ -1536,7 +1541,7 @@
     if (!p) return;
     const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
     set("#panel-title", p.title);
-    set("#panel-org", `${p.org} · 전문가 ${p.invited}명 초대 · ${p.responded}명 응답`);
+    set("#panel-org", tt("panel.orgMeta", { org: p.org, n: p.invited, m: p.responded }));
     set("#panel-response", `${p.responded} / ${p.invited}`);
     const agree = p.issues.filter(i => i.consensus).length;
     set("#panel-agree", String(agree));
@@ -1565,11 +1570,11 @@
           <article class="issue">
             <div class="issue-head">
               <h3>${esc(issue.h)}</h3>
-              <span class="badge ${issue.consensus ? "badge-agree" : "badge-dis"}">${issue.consensus ? "합의" : "이견"}</span>
+              <span class="badge ${issue.consensus ? "badge-agree" : "badge-dis"}">${esc(issue.consensus ? tt("panel.agree") : tt("panel.disagree"))}</span>
               <div class="issue-bar"><span>${issue.agree} / ${issue.total}</span><i style="--w:${pct}%"></i></div>
             </div>
             <table>
-              <thead><tr><th>전문가</th><th>입장</th><th>근거 발췌</th></tr></thead>
+              <thead><tr><th>${esc(tt("panel.tableWho"))}</th><th>${esc(tt("panel.tableStance"))}</th><th>${esc(tt("panel.tableQuote"))}</th></tr></thead>
               <tbody>${rows}</tbody>
             </table>
           </article>`;
@@ -1653,17 +1658,19 @@
     const invited = meta.invited || 5;
     const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
     const title = meta.title || "";
-    set("#inbox-title", title ? `${title} · 회신 결과` : "수신 결과");
-    set("#inbox-org", `${meta.org || ""}${meta.docNo ? " · " + meta.docNo : ""} · 초대 ${invited}명 · 응답 ${responses.length}명`);
+    set("#inbox-title", title ? tt("inbox.titleHeadingWith", { title: title }) : tt("inbox.titleHeading"));
+    set("#inbox-org", `${meta.org || ""}${meta.docNo ? " · " + meta.docNo : ""} · ${tt("inbox.responseMeta", { n: invited, m: responses.length })}`);
     set("#inbox-response", `${responses.length} / ${invited}`);
-    set("#inbox-forms", `${responses.length}부`);
+    set("#inbox-response-sub", tt("inbox.responseMeta", { n: invited, m: responses.length }));
+    set("#inbox-forms", tt("inbox.formsValue", { n: responses.length }));
+    set("#inbox-q-sub", tt("inbox.summaryQ", { n: (responses[0] && (responses[0].interview || []).length) || 6 }));
     const avg = responses.length
       ? Math.round(responses.reduce((n, r) => n + (Number(r.minutes) || 10), 0) / responses.length)
       : 0;
-    set("#inbox-minutes", avg ? `${avg}분` : "—");
+    set("#inbox-minutes", avg ? tt("inbox.minValue", { n: avg }) : "—");
     set("#inbox-deadline", meta.deadline || "—");
     const left = daysToDeadline(meta.deadline);
-    set("#inbox-deadline-sub", left == null ? "회신기한" : (left > 0 ? `${left}일 남음` : (left === 0 ? "오늘 마감" : `${Math.abs(left)}일 지남`)));
+    set("#inbox-deadline-sub", left == null ? tt("inbox.summaryDue") : (left > 0 ? tt("inbox.daysLeft", { n: left }) : (left === 0 ? tt("inbox.dueToday") : tt("inbox.overdue", { n: Math.abs(left) }))));
 
     const box = $("#inbox-list");
     if (!box) return;
@@ -1674,11 +1681,11 @@
             <span class="avatar">${esc(String(p.name || "?").slice(0, 1))}</span>
             <div class="rcard-id">
               <p class="rcard-name">${esc(p.name)}<span>${esc(p.affil || "")}</span></p>
-              <p class="rcard-meta">초대 ${esc(p.invitedAt || "")} · 아직 회신 없음</p>
+              <p class="rcard-meta">${esc(tt("inbox.pendingAt", { at: p.invitedAt || "" }))}</p>
             </div>
-            <span class="badge badge-wait">미응답</span>
+            <span class="badge badge-wait">${esc(tt("inbox.pendingTag"))}</span>
           </header>
-          <p class="rcard-pending-note">재촉 메일을 보내거나, 회신기한 뒤 미응답으로 기록합니다.</p>
+          <p class="rcard-pending-note">${esc(tt("inbox.pendingNote"))}</p>
         </article>`).join("");
 
     $$("[data-copy-form]", box).forEach(b => b.addEventListener("click", () => {
@@ -1687,11 +1694,27 @@
     }));
     $$("[data-dl-form]", box).forEach(b => b.addEventListener("click", () => {
       const r = responses[Number(b.dataset.dlForm)];
-      if (r) downloadInboxForm(r);
+      if (r) downloadInboxForm(r, "docx");
+    }));
+    $$("[data-dl-form-md]", box).forEach(b => b.addEventListener("click", () => {
+      const r = responses[Number(b.dataset.dlFormMd)];
+      if (r) downloadInboxForm(r, "md");
+    }));
+    $$("[data-dl-form-txt]", box).forEach(b => b.addEventListener("click", () => {
+      const r = responses[Number(b.dataset.dlFormTxt)];
+      if (r) downloadInboxForm(r, "txt");
     }));
     $$("[data-dl-iv]", box).forEach(b => b.addEventListener("click", () => {
       const r = responses[Number(b.dataset.dlIv)];
-      if (r) downloadInboxInterview(r);
+      if (r) downloadInboxInterview(r, "docx");
+    }));
+    $$("[data-dl-iv-md]", box).forEach(b => b.addEventListener("click", () => {
+      const r = responses[Number(b.dataset.dlIvMd)];
+      if (r) downloadInboxInterview(r, "md");
+    }));
+    $$("[data-dl-iv-txt]", box).forEach(b => b.addEventListener("click", () => {
+      const r = responses[Number(b.dataset.dlIvTxt)];
+      if (r) downloadInboxInterview(r, "txt");
     }));
     $$("[data-copy-iv]", box).forEach(b => b.addEventListener("click", () => {
       const r = responses[Number(b.dataset.copyIv)];
@@ -1699,7 +1722,7 @@
     }));
     $$(".doc-box", box).forEach(d => d.addEventListener("toggle", () => {
       const t = $(".doc-toggle", d);
-      if (t) t.textContent = d.open ? "접기" : "펼치기";
+      if (t) t.textContent = d.open ? tt("inbox.collapse") : tt("inbox.expand");
     }));
   }
 
@@ -1709,42 +1732,46 @@
         <header class="rcard-head">
           <span class="avatar">${esc(String(r.name || "?").slice(0, 1))}</span>
           <div class="rcard-id">
-            <p class="rcard-name">${esc(r.name)}${r.fresh ? `<em class="fresh-tag">방금 도착</em>` : ""}<span>${esc(r.affil || "")}</span></p>
-            <p class="rcard-meta">회신 ${esc(r.done || "")} · 인터뷰 ${(r.interview || []).length}문항 · ${esc(String(r.minutes || 10))}분 · ${esc(r.note || "원본 양식 유지")}</p>
+            <p class="rcard-name">${esc(r.name)}${r.fresh ? `<em class="fresh-tag">${esc(tt("inbox.fresh"))}</em>` : ""}<span>${esc(r.affil || "")}</span></p>
+            <p class="rcard-meta">${esc(tt("inbox.ivMeta", { n: (r.interview || []).length, m: (r.interview || []).filter(x => x.followup).length, min: r.minutes || 10 }))}</p>
           </div>
           ${r.lang && r.lang !== "ko" ? `<span class="lang-badge" title="${esc(tt("inbox.crossNote", { lang: r.langLabel || r.lang, lang2: r.origLabel || "한국어" }))}">${esc(String(r.langLabel || r.lang).slice(0, 3).toUpperCase())}</span>` : ""}
-          <span class="badge badge-agree">${esc(r.status || "회신 완료")}</span>
+          <span class="badge badge-agree">${esc(tt("inbox.statusDone"))}</span>
         </header>
         ${r.lang && r.lang !== "ko" ? `<p class="rcard-cross">${esc(tt("inbox.crossNote", { lang: r.langLabel || r.lang, lang2: r.origLabel || "한국어" }))}</p>` : ""}
         <div class="rcard-docs">
           <details class="doc-box">
             <summary>
-              <span class="doc-mark">회</span>
-              <span class="doc-title"><b>회신서</b><i>${esc(r.form)}</i></span>
-              <span class="doc-toggle">펼치기</span>
+              <span class="doc-mark">${esc(tt("inbox.markLetter"))}</span>
+              <span class="doc-title"><b>${esc(tt("inbox.formDoc"))}</b><i>${esc(r.form)}</i></span>
+              <span class="doc-toggle">${esc(tt("inbox.expand"))}</span>
             </summary>
             <div class="doc-body">
               ${inboxPaperHTML(r)}
               <div class="doc-actions">
-                <button class="btn btn-ghost btn-sm" type="button" data-copy-form="${i}">본문 복사</button>
-                <button class="btn btn-primary btn-sm" type="button" data-dl-form="${i}"><svg><use href="#i-download"/></svg>회신서 내려받기</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-copy-form="${i}">${esc(tt("inbox.copyBody"))}</button>
+                <button class="btn btn-primary btn-sm" type="button" data-dl-form="${i}"><svg><use href="#i-word"/></svg>${esc(tt("inbox.docBtnForm"))}</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-dl-form-md="${i}">.md</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-dl-form-txt="${i}">.txt</button>
               </div>
-              <p class="doc-note">데모는 HTML로 내려받습니다. 스킬은 요청서의 .hwpx/.docx 양식에 직접 기입합니다.</p>
+              <p class="doc-note">${esc(tt("inbox.docNote"))}</p>
             </div>
           </details>
           <details class="doc-box">
             <summary>
-              <span class="doc-mark doc-mark--alt">정</span>
-              <span class="doc-title"><b>인터뷰 정리본</b><i>${(r.interview || []).length}문항 · 보완 ${(r.interview || []).filter(x => x.followup).length} · ${esc(String(r.minutes || 10))}분</i></span>
-              <span class="doc-toggle">펼치기</span>
+              <span class="doc-mark doc-mark--alt">${esc(tt("inbox.markSummary"))}</span>
+              <span class="doc-title"><b>${esc(tt("inbox.ivDoc"))}</b><i>${esc(tt("inbox.ivMeta", { n: (r.interview || []).length, m: (r.interview || []).filter(x => x.followup).length, min: r.minutes || 10 }))}</i></span>
+              <span class="doc-toggle">${esc(tt("inbox.expand"))}</span>
             </summary>
             <div class="doc-body">
               ${inboxInterviewHTML(r)}
               <div class="doc-actions">
-                <button class="btn btn-ghost btn-sm" type="button" data-copy-iv="${i}">정리본 복사</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-dl-iv="${i}"><svg><use href="#i-download"/></svg>정리본 내려받기</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-copy-iv="${i}">${esc(tt("inbox.copyIv"))}</button>
+                <button class="btn btn-primary btn-sm" type="button" data-dl-iv="${i}"><svg><use href="#i-word"/></svg>${esc(tt("inbox.docBtnIv"))}</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-dl-iv-md="${i}">.md</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-dl-iv-txt="${i}">.txt</button>
               </div>
-              <p class="doc-note">회신서 문장의 근거가 된 발언과 보완 답변입니다. 출처 표시는 회신서에 유지됩니다.</p>
+              <p class="doc-note">${esc(tt("inbox.ivNote"))}</p>
             </div>
           </details>
         </div>
@@ -1808,28 +1835,65 @@
     window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
-  function downloadInboxForm(r) {
-    const css = `
-      body{font-family:"Noto Serif KR",serif;background:#FAF9F6;margin:0;padding:40px;color:#141824}
-      .mp{max-width:760px;margin:0 auto;background:#fff;padding:56px 64px;border:1px solid #E4DFD3}
-      .mp-head{display:flex;justify-content:space-between;font-family:sans-serif;font-size:11px;color:#6F7482}
-      .mp-title{text-align:center;font-size:24px;margin:26px 0}
-      .mp-meta{display:flex;gap:18px;font-family:sans-serif;font-size:11px;color:#6F7482;border-top:1px solid #E9E5DA;border-bottom:1px solid #E9E5DA;padding:10px 0}
-      .mp-sec h5{font-size:14px;margin:22px 0 8px}.mp-sec p{font-size:14px;line-height:2;white-space:pre-line;text-align:justify}
-      .mp-sign{display:flex;justify-content:space-between;margin-top:34px;border-top:1px solid #E9E5DA;padding-top:12px;font-family:sans-serif;font-size:11px;color:#6F7482}
-      .mp-empty{font-size:14px;color:#6F7482}
-    `;
+  function inboxReplyBlocks(r) {
     const p = r.paper || {};
-    const secs = (p.sections || []).map(sec => `<section class="mp-sec"><h5>${esc(sec.h)}</h5><p>${esc(sec.text)}</p></section>`).join("");
-    const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(p.title || "회신서")}</title><style>${css}</style></head><body><div class="mp"><div class="mp-head"><span>${esc(p.no || "")}</span><span>${esc(p.date || "")}</span></div><h1 class="mp-title">${esc(p.title || "서면자문 회신서")}</h1><div class="mp-meta"><span>수신 · 의뢰기관</span><span>발신 · ${esc(r.name)}</span><span>원본 양식 유지</span></div>${secs}<div class="mp-sign"><span>${esc(r.name)} (서명)</span><span>${esc(r.form || "")}</span></div></div></body></html>`;
-    const base = String(r.form || "회신서").replace(/\.hwpx?$/i, "");
-    saveFile(`voxconsult_${base}.html`, "text/html;charset=utf-8", html);
-    toast("회신서를 내려받았습니다. 데모는 HTML, 스킬은 원본 .hwpx/.docx에 기입합니다.");
+    return {
+      no: p.no,
+      date: p.date,
+      title: p.title || "서면자문 회신서",
+      to: (DATA.inbox && DATA.inbox.org) || "의뢰기관",
+      from: r.name,
+      org: (DATA.inbox && DATA.inbox.org) || "",
+      lead: "",
+      sections: (p.sections || []).map(sec => ({ h: sec.h, text: sec.text })),
+      closing: "",
+      signer: r.name,
+      bundle: null
+    };
+  }
+  function interviewBlocks(r) {
+    const list = r.interview || [];
+    const sections = list.map((it, i) => {
+      const body = [`Q. ${it.q}`, `A. ${it.a || "미응답"}`];
+      if (it.qLocal) body.push(`(${String(it.lang || "").toUpperCase()}) ${it.qLocal}`);
+      if (it.followup) body.push(`보완 · ${it.followup}`);
+      if ((it.claims || []).length) body.push(`논지 · ${it.claims.join(" / ")}`);
+      return { h: `Q.${String(i + 1).padStart(2, "0")}  ${it.q.slice(0, 60)}`, text: body.slice(1).join("\n") };
+    });
+    return {
+      no: "",
+      date: r.done || "",
+      title: `인터뷰 정리본 · ${r.name}`,
+      to: (DATA.inbox && DATA.inbox.org) || "",
+      from: r.name,
+      org: (DATA.inbox && DATA.inbox.org) || "",
+      lead: `${list.length}문항 · ${r.minutes || 10}분`,
+      sections,
+      closing: "",
+      signer: r.name,
+      bundle: null
+    };
+  }
+  function downloadInboxForm(r, fmt = "docx") {
+    const blocks = inboxReplyBlocks(r);
+    const base = tt("dl.replyName", { no: safeName(blocks.no || r.form || "reply") });
+    try {
+      if (fmt === "docx") downloadBlob(new Blob([buildDocx(blocks)], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }), `${base}.docx`);
+      else if (fmt === "md") downloadBlob(new Blob([replyMarkdown(blocks)], { type: "text/markdown;charset=utf-8" }), `${base}.md`);
+      else downloadBlob(new Blob([replyPlain(blocks)], { type: "text/plain;charset=utf-8" }), `${base}.txt`);
+      toast(tt("dl.replyDone", { fmt: fmtsLabel(fmt) }));
+    } catch (e) { toast(tt("dl.fail")); }
   }
 
-  function downloadInboxInterview(r) {
-    saveFile(`voxconsult_인터뷰정리본_${r.name}.txt`, "text/plain;charset=utf-8", inboxInterviewText(r));
-    toast("인터뷰 정리본을 내려받았습니다.");
+  function downloadInboxInterview(r, fmt = "docx") {
+    const blocks = interviewBlocks(r);
+    const base = tt("dl.summaryName", { name: safeName(r.name) });
+    try {
+      if (fmt === "docx") downloadBlob(new Blob([buildDocx(blocks)], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }), `${base}.docx`);
+      else if (fmt === "md") downloadBlob(new Blob([replyMarkdown(blocks)], { type: "text/markdown;charset=utf-8" }), `${base}.md`);
+      else downloadBlob(new Blob([inboxInterviewText(r)], { type: "text/plain;charset=utf-8" }), `${base}.txt`);
+      toast(tt("dl.summaryDone", { fmt: fmtsLabel(fmt) }));
+    } catch (e) { toast(tt("dl.fail")); }
   }
 
   function panelText() {
@@ -3082,33 +3146,10 @@
   /* ── upload & pin ────────────────────────────────────────────── */
   function handleFile(file) {
     if (!file) return;
-    const ext = (file.name.split(".").pop() || "").toUpperCase();
     S.uploaded = file;
-    const box = $("#parse-result");
-    if (!box) return;
-    box.hidden = false;
-    const kind = $("#file-kind");
-    const name = $("#file-name");
-    const meta = $("#file-meta");
-    if (kind) kind.textContent = ext;
-    if (name) name.textContent = file.name;
-    const preset = DATA.presets && DATA.presets.policy;
-    if (meta) meta.textContent = preset ? `${(preset.parse || []).map(p => p.detail).slice(0, 1).join("")}` : "요청서를 읽었습니다";
-    const steps = $("#parse-steps");
-    const rows = (preset && preset.parse) || [
-      { label: "문서 구조 해석", detail: "" },
-      { label: "문항·기입 항목 정규화", detail: "" },
-      { label: "배경 자료 연결", detail: "" }
-    ];
-    if (steps) {
-      steps.innerHTML = rows.map(r => `
-        <li><span class="tick"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></span>
-        <span><strong>${esc(r.label)}</strong> · ${esc(r.detail)}</span></li>`).join("");
-      $$("li", steps).forEach((li, i) => window.setTimeout(() => li.classList.add("is-done"), 260 * (i + 1)));
-    }
-    const start = $("#btn-review-open");
-    if (start) start.disabled = false;
-    box.scrollIntoView({ behavior: "smooth", block: "center" });
+    const preset = clone((DATA.presets && DATA.presets.policy) || {});
+    if (preset.file) preset.file = file.name;
+    runIntake({ file: file, session: preset });
   }
 
   function bootPresets() {
@@ -3141,6 +3182,8 @@
       if (fileInput) fileInput.value = "";
       S.uploaded = null;
       S.pendingSession = null;
+      const pii = $("#pii-banner");
+      if (pii) pii.hidden = true;
     });
 
     const reviewOpen = $("#btn-review-open");
@@ -3157,28 +3200,11 @@
     if (pasteBtn) pasteBtn.addEventListener("click", () => {
       const ta = $("#paste-input");
       const text = ta ? ta.value.trim() : "";
-      if (text.length < 20) { toast("요청문을 20자 이상 붙여넣어 주세요."); return; }
+      if (text.length < 20) { toast(tt("send.pasteTooShort")); return; }
       const session = clone(DATA.generic);
       session.title = text.split("\n")[0].slice(0, 60);
-      const box = $("#parse-result");
-      if (box) box.hidden = false;
-      const kind = $("#file-kind");
-      const name = $("#file-name");
-      if (kind) kind.textContent = "TEXT";
-      if (name) name.textContent = "붙여넣은 요청문";
-      const meta = $("#file-meta");
-      if (meta) meta.textContent = `문항 ${session.questions.length}개 추출`;
-      const steps = $("#parse-steps");
-      if (steps) {
-        steps.innerHTML = session.parse.map(r => `
-          <li><span class="tick"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></span>
-          <span><strong>${esc(r.label)}</strong> · ${esc(r.detail)}</span></li>`).join("");
-        $$("li", steps).forEach((li, i) => window.setTimeout(() => li.classList.add("is-done"), 220 * (i + 1)));
-      }
       S.pendingSession = session;
-      const startBtn = $("#btn-review-open");
-      if (startBtn) startBtn.disabled = false;
-      box.scrollIntoView({ behavior: "smooth", block: "center" });
+      runIntake({ text: text, session: session });
     });
 
     /* responder · direct request intake */
@@ -3192,7 +3218,7 @@
       if (rName) rName.textContent = `${file.name} · 읽을 준비됨`;
       if (rStart) rStart.disabled = false;
       if (rDrop) rDrop.classList.add("is-over");
-      toast("요청서를 받았습니다. 인터뷰 준비를 누르면 배경 브리핑이 시작됩니다.");
+      toast(tt("reply.fileReady"));
     };
     if (rDrop && rInput) {
       const open = () => rInput.click();
@@ -3210,7 +3236,7 @@
       rInput.addEventListener("change", () => acceptFile(rInput.files && rInput.files[0]));
     }
     if (rStart) rStart.addEventListener("click", () => {
-      if (!S.uploaded) { toast("먼저 자문요청 파일을 선택해 주세요. 붙여넣기로도 시작할 수 있습니다."); return; }
+      if (!S.uploaded) { toast(tt("reply.needFile")); return; }
       const session = clone(DATA.presets.policy);
       session.file = S.uploaded.name;
       S.origin = "reply";
@@ -3220,7 +3246,7 @@
     if (rPaste) rPaste.addEventListener("click", () => {
       const ta = $("#r-paste");
       const text = ta ? ta.value.trim() : "";
-      if (text.length < 20) { toast("요청문을 20자 이상 붙여넣어 주세요."); return; }
+      if (text.length < 20) { toast(tt("send.pasteTooShort")); return; }
       const session = clone(DATA.generic);
       session.title = text.split("\n")[0].slice(0, 60);
       S.origin = "reply";
@@ -3251,16 +3277,571 @@
       S.pin = code;
       S.origin = "invite";
       const session = S.invitedSession || (DATA.presets && DATA.presets.policy);
-      if (!session) { toast("열 수 있는 자문이 없습니다."); return; }
+      if (!session) { toast(tt("send.noSession")); return; }
       toast(tt("reply.pinToastOk"));
       window.setTimeout(() => startSession(session), 400);
     });
+  }
+
+  /* ══ v0.5 · security & privacy modal ═══════════════════════════ */
+  let secReturnFocus = null;
+  function openSecurity() {
+    const modal = $("#security-modal");
+    if (!modal) return;
+    secReturnFocus = document.activeElement;
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    const close = $(".sec-close", modal);
+    if (close) window.setTimeout(() => close.focus({ preventScroll: true }), 40);
+  }
+  function closeSecurity() {
+    const modal = $("#security-modal");
+    if (!modal || !modal.classList.contains("is-open")) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    if (secReturnFocus && secReturnFocus.focus) secReturnFocus.focus({ preventScroll: true });
+    secReturnFocus = null;
+  }
+
+  /* ══ v0.5 · step-by-step focus ═════════════════════════════════ */
+  function setStepFocus(n, opts = {}) {
+    S.focusStep = n;
+    $$("#view-send .work-panel[data-step]").forEach(panel => {
+      const step = Number(panel.dataset.step);
+      panel.classList.toggle("is-collapsed", step !== n);
+      panel.classList.toggle("is-focus", step === n);
+      const open = $(".step-open", panel);
+      if (open) open.hidden = step === n;
+    });
+    $$("#send-track li").forEach(li => li.classList.toggle("is-open", Number(li.dataset.track) === n));
+    if (opts.scroll) {
+      const el = $("#send-step" + n);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+  function gotoStep(n) {
+    const step = Number(n) || 1;
+    if (step === 2 && !S.draft) { toast(tt("send.needRequest")); setStepFocus(1, { scroll: true }); return; }
+    setStepFocus(step, { scroll: true });
+  }
+
+  /* ══ v0.5 · intake: read → mask → draft ════════════════════════
+     One pass over the request so the waiting time shows what is actually
+     happening: structure read, PII masked, questions drafted. The file read
+     is real (plain text straight, docx/hwpx through their ZIP XML) and falls
+     back to the demo request body when the format cannot be read in-browser. */
+  const INTAKE_MS = 560;
+  function wait(ms) { return new Promise(resolve => window.setTimeout(resolve, ms)); }
+
+  const PII_RULES = [
+    { kind: "rrn", re: /\b\d{6}\s?[-–]\s?[1-4]\d{6}\b/g },
+    { kind: "card", re: /\b(?:\d{4}[-\s]){3}\d{4}\b/g },
+    { kind: "phone", re: /(?<!\d)0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)/g },
+    { kind: "email", re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g }
+  ];
+  function maskValue(kind, raw) {
+    const s = String(raw || "");
+    if (kind === "email") {
+      const at = s.indexOf("@");
+      const user = at > 0 ? s.slice(0, at) : s;
+      return `${user.slice(0, 1)}***${at > 0 ? s.slice(at) : ""}`;
+    }
+    if (kind === "rrn") return s.replace(/(\d{6})\s?[-–]\s?([1-4])\d{6}/, "$1-$2******");
+    if (kind === "card") {
+      const digits = s.replace(/\D/g, "");
+      return `**** **** **** ${digits.slice(-4)}`;
+    }
+    return s.replace(/(\d{2,3})[-.\s]?(\d{3,4})[-.\s]?(\d{4})/, (m, a, b, c) => `${a}-****-${c}`);
+  }
+  function piiKindLabel(kind) {
+    return tt("pii.kind" + kind.charAt(0).toUpperCase() + kind.slice(1));
+  }
+  function detectPII(text) {
+    const s = String(text || "");
+    if (!s) return [];
+    const spans = [];
+    const hits = [];
+    PII_RULES.forEach(rule => {
+      rule.re.lastIndex = 0;
+      let m;
+      while ((m = rule.re.exec(s)) !== null) {
+        const start = m.index;
+        const end = start + m[0].length;
+        if (spans.some(sp => !(end <= sp[0] || start >= sp[1]))) continue;
+        spans.push([start, end]);
+        hits.push({ kind: rule.kind, raw: m[0], masked: maskValue(rule.kind, m[0]), at: start });
+        if (m[0].length === 0) rule.re.lastIndex += 1;
+      }
+    });
+    return hits.sort((a, b) => a.at - b.at).slice(0, 8);
+  }
+  function demoRequestBody(session) {
+    const src = session || (DATA.presets && DATA.presets.policy) || {};
+    const req = src.request || {};
+    return [src.title || "", req.to || ""].concat(req.lines || []).join("\n");
+  }
+  /* docx/hwpx are ZIP files; read the main document part without a library */
+  async function readZipText(file) {
+    if (typeof DecompressionStream !== "function") return null;
+    const buf = new Uint8Array(await file.arrayBuffer());
+    const view = new DataView(buf.buffer);
+    const enc = new TextDecoder("utf-8");
+    let eocd = -1;
+    for (let i = buf.length - 22; i >= Math.max(0, buf.length - 66000); i -= 1) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) return null;
+    const count = view.getUint16(eocd + 10, true);
+    let p = view.getUint32(eocd + 16, true);
+    let target = null;
+    for (let i = 0; i < count; i += 1) {
+      if (view.getUint32(p, true) !== 0x02014b50) break;
+      const method = view.getUint16(p + 10, true);
+      const compSize = view.getUint32(p + 20, true);
+      const nameLen = view.getUint16(p + 28, true);
+      const extraLen = view.getUint16(p + 30, true);
+      const commentLen = view.getUint16(p + 32, true);
+      const localOff = view.getUint32(p + 42, true);
+      const name = enc.decode(buf.subarray(p + 46, p + 46 + nameLen)).replace(/\\/g, "/");
+      if (/(^|\/)word\/document\.xml$|(^|\/)Contents\/section\d*\.xml$/i.test(name)) {
+        target = { name, method, compSize, localOff };
+        if (/document\.xml$/i.test(name)) break;
+      }
+      p += 46 + nameLen + extraLen + commentLen;
+    }
+    if (!target) return null;
+    const lp = target.localOff;
+    if (view.getUint32(lp, true) !== 0x04034b50) return null;
+    const lNameLen = view.getUint16(lp + 26, true);
+    const lExtraLen = view.getUint16(lp + 28, true);
+    const dataStart = lp + 30 + lNameLen + lExtraLen;
+    let bytes = buf.subarray(dataStart, dataStart + (target.compSize || (buf.length - dataStart)));
+    if (target.method === 8) {
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    } else if (target.method !== 0) {
+      return null;
+    }
+    const xml = new TextDecoder("utf-8").decode(bytes);
+    return xml
+      .replace(/<w:tab[^>]*\/>/g, "\t")
+      .replace(/<\/w:p>/g, "\n")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&")
+      .replace(/[ \t]{2,}/g, " ")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+  async function readDocText(file) {
+    if (!file) return null;
+    const ext = (String(file.name).split(".").pop() || "").toLowerCase();
+    try {
+      if (/^(txt|md|eml|csv|text)$/.test(ext) || (file.type && file.type.indexOf("text/") === 0)) {
+        const text = await file.text();
+        return { text: String(text || "").slice(0, 20000) };
+      }
+      if (/^(docx|hwpx)$/.test(ext)) {
+        const text = await readZipText(file);
+        if (text) return { text: text.slice(0, 20000) };
+      }
+    } catch (e) { /* unreadable here: fall back to the demo body */ }
+    return null;
+  }
+
+  function showPII(hits, opts = {}) {
+    const box = $("#pii-banner");
+    if (!box) return;
+    const list = Array.isArray(hits) ? hits : [];
+    S.pii = list;
+    box.hidden = false;
+    const text = $("#pii-text");
+    if (text) text.innerHTML = list.length ? tt("pii.banner", { n: list.length }) : esc(tt("pii.none"));
+    const sub = $("#pii-sub");
+    if (sub) {
+      sub.hidden = !opts.demo;
+      sub.textContent = opts.demo ? tt("pii.demoNote") : "";
+    }
+    const ul = $("#pii-list");
+    if (ul) {
+      ul.innerHTML = list.map(h => `<li><span class="pii-kind">${esc(piiKindLabel(h.kind))}</span><code>${esc(h.raw)}</code><span class="pii-arrow" aria-hidden="true">→</span><code class="pii-masked">${esc(h.masked)}</code></li>`).join("");
+      ul.hidden = !(S.piiOpen && list.length);
+    }
+    const toggle = $("#btn-pii-toggle");
+    if (toggle) {
+      toggle.hidden = !list.length;
+      toggle.setAttribute("aria-expanded", S.piiOpen && list.length ? "true" : "false");
+      const label = toggle.querySelector("span");
+      if (label) label.textContent = S.piiOpen && list.length ? tt("pii.hide") : tt("pii.show");
+    }
+    const note = $("#pii-note");
+    if (note) note.hidden = !list.length;
+  }
+  function togglePII() {
+    S.piiOpen = !S.piiOpen;
+    showPII(S.pii || [], { demo: S.piiDemo });
+  }
+
+  function fillParseResult(session, file) {
+    const box = $("#parse-result");
+    if (!box) return;
+    box.hidden = false;
+    const source = session || (DATA.presets && DATA.presets.policy) || {};
+    const loc = localizedSession(source) || source;
+    const rows = (loc.parse && loc.parse.length ? loc.parse : (source.parse || [])).slice(0, 3);
+    const kind = $("#file-kind");
+    const name = $("#file-name");
+    const meta = $("#file-meta");
+    const ext = file ? (String(file.name).split(".").pop() || "").toUpperCase() : "";
+    if (kind) kind.textContent = ext || (source.kind ? String(source.kind).toUpperCase() : "TEXT");
+    if (name) name.textContent = file ? file.name : (source.file || loc.title || "");
+    if (meta) meta.textContent = rows.length ? rows.map(r => r.detail).filter(Boolean).join(" · ") : "";
+    const steps = $("#parse-steps");
+    if (steps) {
+      steps.innerHTML = rows.map(r => `
+        <li><span class="tick"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></span>
+        <span><strong>${esc(r.label)}</strong> · ${esc(r.detail || "")}</span></li>`).join("");
+      $$("li", steps).forEach((li, i) => window.setTimeout(() => li.classList.add("is-done"), 220 * (i + 1)));
+    }
+    const start = $("#btn-review-open");
+    if (start) start.disabled = false;
+  }
+
+  async function runIntake(opts = {}) {
+    const session = opts.session || (DATA.presets && DATA.presets.policy);
+    if (!session) return;
+    const box = $("#intake");
+    if (!box) { openDraft(session, opts); return; }
+    const parse = $("#parse-result");
+    if (parse) parse.hidden = true;
+    const pii = $("#pii-banner");
+    if (pii) pii.hidden = true;
+    box.hidden = false;
+    box.classList.remove("is-done");
+    S.piiOpen = false;
+    const title = $("#intake-title");
+    if (title) title.textContent = tt("intake.title");
+    const fileEl = $("#intake-file");
+    if (fileEl) fileEl.textContent = opts.file ? opts.file.name : (session.title || "");
+    const count = $("#intake-count");
+    const bar = $("#intake-bar");
+    const steps = $$("#intake-steps li");
+    steps.forEach(li => li.classList.remove("is-active", "is-done"));
+    if (bar) bar.style.width = "0%";
+
+    const mark = (i, state) => {
+      if (!steps[i]) return;
+      steps[i].classList.toggle("is-active", state === "active");
+      steps[i].classList.toggle("is-done", state === "done");
+      if (count) count.textContent = `${Math.min(i + (state === "done" ? 2 : 1), 3)} / 3`;
+      if (bar) bar.style.width = `${Math.min(((i + (state === "done" ? 1 : 0.45)) / 3) * 100, 100)}%`;
+    };
+
+    mark(0, "active");
+    const started = Date.now();
+    let body = opts.text || "";
+    let unreadable = false;
+    if (opts.file) {
+      const read = await readDocText(opts.file);
+      if (read && read.text) body = read.text;
+      else unreadable = true;
+    }
+    if (!body) { body = demoRequestBody(session); unreadable = !!opts.file; }
+    await wait(Math.max(160, INTAKE_MS - (Date.now() - started)));
+    mark(0, "done");
+
+    mark(1, "active");
+    await wait(INTAKE_MS);
+    const hits = detectPII(body);
+    mark(1, "done");
+
+    mark(2, "active");
+    await wait(INTAKE_MS);
+    mark(2, "done");
+    box.classList.add("is-done");
+    if (count) count.textContent = "3 / 3";
+    if (bar) bar.style.width = "100%";
+    if (title) title.textContent = tt("intake.done");
+
+    S.piiDemo = unreadable;
+    showPII(hits, { demo: unreadable });
+    fillParseResult(session, opts.file);
+    await wait(420);
+    box.hidden = true;
+    openDraft(session, { silent: true, sample: !!opts.sample });
+    /* the masked list is the proof that the check ran: keep it on screen with
+       the review that just opened below it */
+    const banner = $("#pii-banner");
+    if (banner) banner.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (opts.sample) toast(tt("send.presetOpened"));
+  }
+
+  /* ══ v0.5 · real files: .docx (OOXML) · .md · .txt ═════════════
+     Built in the browser from the assembled letter, so the download is the
+     document itself — not a screenshot or a print dialog. */
+  const CRC_TABLE = (() => {
+    const table = new Uint32Array(256);
+    for (let n = 0; n < 256; n += 1) {
+      let c = n;
+      for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i += 1) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zipStore(files) {
+    const enc = new TextEncoder();
+    const parts = [];
+    const central = [];
+    let offset = 0;
+    files.forEach(file => {
+      const nameBytes = enc.encode(file.name);
+      const data = typeof file.data === "string" ? enc.encode(file.data) : file.data;
+      const crc = crc32(data);
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lh.set(nameBytes, 30);
+      parts.push(lh, data);
+      const ch = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+      central.push(ch);
+      offset += lh.length + data.length;
+    });
+    const cdSize = central.reduce((sum, c) => sum + c.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [eocd]));
+  }
+  function xmlEsc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/\t/g, " ");
+  }
+  function docxRun(text, bold) {
+    const lines = String(text == null ? "" : text).split("\n");
+    return lines.map((line, i) => `${i ? "<w:r><w:br/></w:r>" : ""}<w:r>${bold ? "<w:rPr><w:b/></w:rPr>" : ""}<w:t xml:space="preserve">${xmlEsc(line)}</w:t></w:r>`).join("");
+  }
+  function docxPara(text, opts = {}) {
+    const pPr = [opts.style ? `<w:pStyle w:val="${opts.style}"/>` : "", opts.align ? `<w:jc w:val="${opts.align}"/>` : "", opts.keepNext ? "<w:keepNext/>" : ""].join("");
+    return `<w:p><w:pPr>${pPr}</w:pPr>${docxRun(text, opts.bold)}</w:p>`;
+  }
+  function docxTable(rows) {
+    const borders = "<w:tblBorders><w:top w:val=\"single\" w:sz=\"4\" w:color=\"D3CBB9\"/><w:left w:val=\"single\" w:sz=\"4\" w:color=\"D3CBB9\"/><w:bottom w:val=\"single\" w:sz=\"4\" w:color=\"D3CBB9\"/><w:right w:val=\"single\" w:sz=\"4\" w:color=\"D3CBB9\"/><w:insideH w:val=\"single\" w:sz=\"4\" w:color=\"E4DFD3\"/><w:insideV w:val=\"single\" w:sz=\"4\" w:color=\"E4DFD3\"/></w:tblBorders>";
+    const body = rows.map(row => `<w:tr>${row.map((cell, i) => `<w:tc><w:tcPr><w:tcW w:w="${i ? 7000 : 1500}" w:type="dxa"/>${i ? "" : "<w:shd w:val=\"clear\" w:fill=\"F4F1E8\"/>"}</w:tcPr>${docxPara(cell, { bold: !i })}</w:tc>`).join("")}</w:tr>`).join("");
+    return `<w:tbl><w:tblPr><w:tblW w:w="8500" w:type="dxa"/>${borders}</w:tblPr><w:tblGrid><w:gridCol w:w="1500"/><w:gridCol w:w="7000"/></w:tblGrid>${body}</w:tbl>${docxPara("")}`;
+  }
+  const DOCX_STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="Malgun Gothic"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="100" w:line="340" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
+<w:style w:type="paragraph" w:styleId="Normal" w:default="1"><w:name w:val="Normal"/></w:style>
+<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:pPr><w:jc w:val="center"/><w:spacing w:before="240" w:after="280"/></w:pPr><w:rPr><w:b/><w:sz w:val="34"/><w:szCs w:val="34"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="260" w:after="100"/></w:pPr><w:rPr><w:b/><w:sz w:val="23"/><w:szCs w:val="23"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Meta"><w:name w:val="Meta"/><w:basedOn w:val="Normal"/><w:rPr><w:color w:val="6F7482"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:style>
+</w:styles>`;
+  function buildDocx(blocks) {
+    const body = [];
+    body.push(docxPara(blocks.no ? `문서번호 ${blocks.no}` : "", { style: "Meta", align: "right" }));
+    body.push(docxPara(blocks.title || "서면자문 회신서", { style: "Title" }));
+    body.push(docxTable([
+      ["수신", blocks.to || ""],
+      ["발신", blocks.from || ""],
+      ["일자", blocks.date || ""],
+      ["비고", "서면자문 회신 · 원본 양식 유지"]
+    ]));
+    if (blocks.lead) body.push(docxPara(blocks.lead));
+    (blocks.sections || []).forEach(section => {
+      body.push(docxPara(section.h, { style: "Heading1" }));
+      String(section.text || "").split(/\n{2,}/).forEach(par => { if (par.trim()) body.push(docxPara(par.trim())); });
+    });
+    if (blocks.closing) body.push(docxPara(blocks.closing));
+    body.push(docxPara(""));
+    body.push(docxPara(blocks.date || "", { align: "right", style: "Meta" }));
+    body.push(docxPara(`${blocks.signer || "자문위원"} (서명)`, { align: "right", bold: true }));
+    if (blocks.bundle) {
+      body.push(docxPara("붙임 · 경력 및 수당", { style: "Heading1" }));
+      body.push(docxPara("1. 경력요약서", { bold: true }));
+      body.push(docxTable(blocks.bundle.career || []));
+      body.push(docxPara("2. 수당지급명세서", { bold: true }));
+      body.push(docxTable((blocks.bundle.fee || {}).rows || []));
+      body.push(docxPara(`지급일 ${(blocks.bundle.fee || {}).payDate || ""} · ${(blocks.bundle.fee || {}).note || ""}`, { style: "Meta" }));
+      body.push(docxPara("3. 서명·날인", { bold: true }));
+      body.push(docxPara("자문위원 서명 ______________________        의뢰기관 확인 ______________________"));
+    }
+    if (blocks.org) body.push(docxPara(`${blocks.org} · ${blocks.no || ""}`, { style: "Meta" }));
+    const document = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body.join("")}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1418" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+    const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
+    const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+    const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+    return zipStore([
+      { name: "[Content_Types].xml", data: contentTypes },
+      { name: "_rels/.rels", data: rels },
+      { name: "word/document.xml", data: document },
+      { name: "word/styles.xml", data: DOCX_STYLES },
+      { name: "word/_rels/document.xml.rels", data: docRels }
+    ]);
+  }
+
+  function replyBlocks() {
+    const doc = S.session && S.session.doc;
+    if (!doc) return null;
+    const bundle = (S.session && S.session.bundle) || {};
+    return {
+      no: doc.no,
+      date: doc.date,
+      title: doc.title,
+      to: doc.to,
+      from: doc.from,
+      org: S.session.org,
+      lead: doc.lead,
+      sections: (doc.sections || []).map(sec => ({ h: sec.h, text: sec[S.tone] || convert(sec.official, S.tone) })),
+      closing: doc.closing,
+      signer: (S.session.expert && S.session.expert.name) || (DATA.expert && DATA.expert.name) || "자문위원",
+      bundle: S.bundle ? { career: bundle.career || [], fee: bundle.fee || {} } : null
+    };
+  }
+  function safeName(text) {
+    return String(text || "document").replace(/[\\/:*?"<>|]+/g, "_").replace(/\s+/g, "_").slice(0, 80);
+  }
+  function downloadBlob(blob, name) {    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  function replyMarkdown(blocks) {
+    const lines = [`# ${blocks.title || "서면자문 회신서"}`, ""];
+    if (blocks.no) lines.push(`- 문서번호: ${blocks.no}`);
+    if (blocks.to) lines.push(`- 수신: ${blocks.to}`);
+    if (blocks.from) lines.push(`- 발신: ${blocks.from}`);
+    if (blocks.date) lines.push(`- 일자: ${blocks.date}`);
+    lines.push("", "---", "");
+    if (blocks.lead) lines.push(blocks.lead, "");
+    (blocks.sections || []).forEach(section => {
+      lines.push(`## ${section.h}`, "");
+      String(section.text || "").split(/\n{2,}/).forEach(par => { if (par.trim()) lines.push(par.trim(), ""); });
+    });
+    if (blocks.closing) lines.push(blocks.closing, "");
+    lines.push(blocks.date || "", `**${blocks.signer} (서명)**`, "");
+    if (blocks.bundle) {
+      lines.push("---", "", "## 붙임 · 경력 및 수당", "", "### 1. 경력요약서", "");
+      (blocks.bundle.career || []).forEach(row => lines.push(`- ${row[0] || "〃"}: ${row[1] || ""}`));
+      lines.push("", "### 2. 수당지급명세서", "");
+      (blocks.bundle.fee.rows || []).forEach(row => lines.push(`- ${row[0]}: ${row[1]}`));
+      lines.push("", `지급일 ${blocks.bundle.fee.payDate || ""} · ${blocks.bundle.fee.note || ""}`);
+    }
+    return lines.join("\n");
+  }
+  function replyPlain(blocks) {
+    const lines = [blocks.title || "서면자문 회신서", `${blocks.no || ""}${blocks.date ? " · " + blocks.date : ""}`, ""];
+    lines.push(`수신 · ${blocks.to || ""}`, `발신 · ${blocks.from || ""}`, "");
+    if (blocks.lead) lines.push(blocks.lead, "");
+    (blocks.sections || []).forEach(section => {
+      lines.push(`[${section.h}]`, String(section.text || "").trim(), "");
+    });
+    if (blocks.closing) lines.push(blocks.closing, "");
+    lines.push(`${blocks.date || ""}   ${blocks.signer} (서명)`);
+    return lines.join("\n");
+  }
+  function dlWrapContains(node) {
+    const wrap = $("#dl-wrap");
+    return !!(wrap && node && wrap.contains(node));
+  }
+  function downloadReply(fmt) {
+    const blocks = replyBlocks();
+    if (!blocks) { toast(tt("dl.fail")); return; }
+    const label = fmtsLabel(fmt);
+    try {
+      if (fmt === "docx") {
+        downloadBlob(new Blob([buildDocx(blocks)], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }), `${tt("dl.replyName", { no: safeName(blocks.no || "reply") })}.docx`);
+      } else if (fmt === "md") {
+        downloadBlob(new Blob([replyMarkdown(blocks)], { type: "text/markdown;charset=utf-8" }), `${tt("dl.replyName", { no: safeName(blocks.no || "reply") })}.md`);
+      } else {
+        downloadBlob(new Blob([replyPlain(blocks)], { type: "text/plain;charset=utf-8" }), `${tt("dl.replyName", { no: safeName(blocks.no || "reply") })}.txt`);
+      }
+      toast(tt("dl.replyDone", { fmt: label }));
+    } catch (e) {
+      toast(tt("dl.fail"));
+    }
+  }
+  function fmtsLabel(fmt) {
+    return fmt === "docx" ? ".docx" : fmt === "md" ? ".md" : ".txt";
   }
 
   /* ── wiring ──────────────────────────────────────────────────── */
   function wire() {
     $$(".mode-tabs button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
     $$("[data-lang]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
+    /* security & privacy modal */
+    $$("[data-open-security]").forEach(b => b.addEventListener("click", openSecurity));
+    $$("[data-close-security]").forEach(b => b.addEventListener("click", closeSecurity));
+
+    /* step rail — 01 · 02 · 03 are always one press away */
+    $$("[data-goto]").forEach(b => b.addEventListener("click", () => gotoStep(b.dataset.goto)));
+
+    /* PII banner · show what the browser masked */
+    const piiToggle = $("#btn-pii-toggle");
+    if (piiToggle) piiToggle.addEventListener("click", togglePII);
+
+    /* download menu */
+    const dlBtn = $("#btn-download");
+    const dlMenu = $("#dl-menu");
+    const setDlOpen = (open) => {
+      if (!dlMenu) return;
+      dlMenu.hidden = !open;
+      if (dlBtn) dlBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    if (dlBtn) dlBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setDlOpen(!!dlMenu && dlMenu.hidden);
+    });
+    if (dlMenu) {
+      $$("[data-dl]", dlMenu).forEach(b => b.addEventListener("click", () => {
+        const fmt = b.dataset.dl;
+        setDlOpen(false);
+        if (fmt === "print") { window.print(); return; }
+        downloadReply(fmt);
+      }));
+      document.addEventListener("click", (e) => {
+        if (dlMenu.hidden) return;
+        if (dlWrapContains(e.target)) return;
+        setDlOpen(false);
+      });
+    }
+
     const xlToggle = $("#btn-xl-toggle");
     if (xlToggle) xlToggle.addEventListener("click", () => {
       const body = $("#xl-body");
@@ -3292,7 +3873,11 @@
     });
     $$("[data-close]").forEach(b => b.addEventListener("click", closeDrawer));
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape") closeDrawer();
+      if (e.key !== "Escape") return;
+      closeDrawer();
+      closeSecurity();
+      const menu = $("#dl-menu");
+      if (menu) menu.hidden = true;
     });
     const cite = $("#btn-cite");
     if (cite) cite.addEventListener("click", () => {
@@ -3306,11 +3891,11 @@
       ta.selectionStart = ta.selectionEnd = start + citation.length;
       updateCharCount();
       closeDrawer();
-      toast("인용을 답변에 넣었습니다.");
+      toast(tt("studio.cited"));
     });
 
     const pause = $("#btn-pause");
-    if (pause) pause.addEventListener("click", () => toast("세션을 저장했습니다. 같은 링크로 다시 열면 이어집니다."));
+    if (pause) pause.addEventListener("click", () => toast(tt("studio.paused")));
     const fin = $("#btn-finish");
     if (fin) fin.addEventListener("click", () => finish());
 
@@ -3354,8 +3939,6 @@
     });
     const copy = $("#btn-copy");
     if (copy) copy.addEventListener("click", () => copyText(paperText()));
-    const dl = $("#btn-download");
-    if (dl) dl.addEventListener("click", downloadPaper);
     const pr = $("#btn-print");
     if (pr) pr.addEventListener("click", () => window.print());
 
@@ -3366,12 +3949,12 @@
       const blob = new Blob([panelText()], { type: "text/plain;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "panel_compare.txt";
+      a.download = `${tt("dl.panelName")}.txt`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       window.setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-      toast("취합본을 내려받았습니다.");
+      toast(tt("panel.toastDownload"));
     });
 
     const invite = $("#btn-invite");
@@ -3391,16 +3974,16 @@
       e.preventDefault();
       const input = $("#add-q-input");
       const text = input ? input.value.trim() : "";
-      if (!S.draft) { toast("먼저 요청서를 넣어 주세요."); return; }
-      if (text.length < 6) { toast("질문을 한 문장으로 적어 주세요."); return; }
+      if (!S.draft) { toast(tt("send.needRequest")); return; }
+      if (text.length < 6) { toast(tt("send.addTooShort")); return; }
       S.draft.questions.push({
         id: "add" + (S.draft.questions.length + 1),
-        field: "추가 질문",
-        short: "추가 질문",
+        field: tt("send.addedField"),
+        short: tt("send.addedField"),
         q: text,
-        brief: "의뢰자가 직접 추가한 질문입니다.",
+        brief: tt("send.addedBrief"),
         guess: "",
-        intent: "의뢰자가 추가로 확인하려는 사항입니다.",
+        intent: tt("send.addedIntent"),
         refs: [],
         claims: [],
         transcript: ""
@@ -3409,7 +3992,7 @@
       renderReviewQuestions();
       const rs = $("#review-state");
       if (rs) rs.textContent = `질문 ${S.draft.questions.length}개 · 약 ${S.draft.minutes || 10}분`;
-      toast("질문을 추가했습니다. 응답자 화면과 회신서에 함께 반영됩니다.");
+      toast(tt("send.added"));
     });
     const issue = $("#btn-issue");
     if (issue) issue.addEventListener("click", issueInvite);
@@ -3418,7 +4001,7 @@
     const copyInvite = $("#btn-copy-invite");
     if (copyInvite) copyInvite.addEventListener("click", () => {
       const pin = S.pin || (DATA.shared && DATA.shared.pin) || "482913";
-      copyText(`voxconsult 자문 요청 · ${(S.draft && S.draft.title) || ""}\nvox.consult/i/${inviteSlug(pin)}\nPIN ${pin} (72시간)`);
+      copyText(tt("toast.inviteCopy", { title: (S.draft && S.draft.title) || "", slug: inviteSlug(pin), pin: pin }));
     });
     ["#btn-preview-responder", "#btn-preview-responder-2"].forEach(sel => {
       const b = $(sel);
@@ -3428,7 +4011,7 @@
     if (showResults) showResults.addEventListener("click", () => {
       S.resultsShown = true;
       renderSend();
-      toast("데모 응답 4건을 불러왔습니다. 문서를 펼쳐 회신서와 인터뷰 정리본을 볼 수 있습니다.");
+      toast(tt("send.resultsLoaded"));
     });
     const backMode = $("#btn-back-mode");
     if (backMode) backMode.addEventListener("click", () => {
@@ -3441,6 +4024,7 @@
     applyI18n(document);
     wire();
     bootPresets();
+    setStepFocus(S.focusStep, { scroll: false });
     if (DATA.session) {
       startSession(DATA.session, { silent: true });
       setView("studio", { noScroll: true });

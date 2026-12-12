@@ -2,7 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<!-- v0.2.3 — 첫 화면(랜딩)까지 KO·EN·JA 완역: 히어로·모드 카드·HOW IT WORKS·패널 안내 · 다국어 인터뷰(TTS/STT) · 요청서 원문 언어 회신서 -->
+<!-- v0.5.0 — 의뢰자 여정 전면 개편: 단계별 집중(01→02→03) · BEFORE/AFTER 가치 카드 ·
+     3단계 읽기 진행 · 브라우저 내 PII 마스킹 배너 · 보안 안내 모달 ·
+     .docx/.md/.txt 실제 파일 내려받기 · 의뢰자 화면 KO·EN·JA·ZH 완역 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>voxconsult — 서면자문을 10분의 인터뷰로</title>
 <meta name="description" content="의뢰자는 요청서를 넣고 응답자가 받을 AI 브리핑·질문을 확인해 초대하고, 응답자는 인터뷰어(서진·하은·도윤)의 배경 브리핑과 질문에 한국어·English·日本語·中文으로 말로 답해, 요청서 원문 언어 그대로의 회신서를 받습니다.">
@@ -12,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=0.4.0">
+<link rel="stylesheet" href="styles.css?v=0.5.0">
 </head>
 <body>
 
@@ -31,6 +33,11 @@
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></symbol>
   <symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-mask" viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 20 20 4"/></symbol>
+  <symbol id="i-word" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 12.5l1.5 5 1.6-3.4 1.6 3.4 1.3-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
 </svg>
 
 <a class="skip" href="#main" data-i18n="top.skip">본문으로</a>
@@ -41,7 +48,7 @@
       <svg viewBox="0 0 24 24"><use href="#i-mic"/></svg>
     </span>
     <span class="brand-word">voxconsult</span>
-    <span class="brand-badge">PROTOTYPE</span>
+    <span class="brand-badge">v0.5</span>
   </a>
   <div class="lang-switch" role="group" aria-label="인터뷰 언어" data-i18n-aria="top.lang">
     <span class="lang-switch-label" data-i18n="top.lang">인터뷰 언어</span>
@@ -58,6 +65,9 @@
   <div class="topbar-right">
     <a class="topbar-link" href="#/inbox" data-i18n="top.inbox">수신 결과</a>
     <a class="topbar-link" href="#/panel" data-i18n="top.panel">패널 취합</a>
+    <button type="button" class="topbar-security" data-open-security aria-label="보안·개인정보 안내 열기" data-i18n-aria="top.securityAria">
+      <svg><use href="#i-shield"/></svg><span data-i18n="top.security">보안 안내</span>
+    </button>
   </div>
 </header>
 
@@ -207,176 +217,281 @@
     <div class="wrap wrap--wide">
 
       <header class="mode-head">
-        <a class="back" href="#/start">← 모드 선택</a>
-        <p class="eyebrow">REQUESTER · 자문 보내기 · 취합</p>
-        <h2>요청서를 넣고, 응답자가 받을 인터뷰를 확인한 뒤 링크를 보냅니다</h2>
-        <p class="mode-sub">응답자가 STEP 0에서 들을 배경 브리핑과 질문을 먼저 보고 고칠 수 있습니다. 답이 도착하면 원본 양식 회신서와 인터뷰 정리본을 받습니다.</p>
-        <ol class="track" id="send-track">
+        <a class="back" href="#/start" data-i18n="send.back">← 모드 선택</a>
+        <p class="eyebrow" data-i18n="send.eyebrow">REQUESTER · 자문 보내기 · 취합</p>
+        <h2 data-i18n="send.h1">요청서를 넣고, 응답자가 받을 인터뷰를 확인한 뒤 링크를 보냅니다</h2>
+        <p class="mode-sub" data-i18n="send.sub">응답자가 STEP 0에서 들을 배경 브리핑과 질문을 먼저 보고 고칠 수 있습니다. 답이 도착하면 원본 양식 회신서와 인터뷰 정리본을 받습니다.</p>
+        <ol class="track track--rail" id="send-track">
           <li data-track="1">
-            <span class="tk-num">01</span>
-            <div><b>요청서 넣기</b><i>HWP · HWPX · DOCX · PDF · 텍스트</i></div>
+            <button type="button" class="rail-step" data-goto="1">
+              <span class="tk-num">01</span>
+              <span class="tk-body"><b data-i18n="send.track1">요청서 넣기</b><i data-i18n="send.track1i">HWP · HWPX · DOCX · PDF · 텍스트</i></span>
+            </button>
           </li>
           <li data-track="2">
-            <span class="tk-num">02</span>
-            <div><b>인터뷰 확인 · 발송</b><i>브리핑·질문 조정 → PIN 링크</i></div>
+            <button type="button" class="rail-step" data-goto="2">
+              <span class="tk-num">02</span>
+              <span class="tk-body"><b data-i18n="send.track2">인터뷰 확인 · 발송</b><i data-i18n="send.track2i">브리핑·질문 조정 → PIN 링크</i></span>
+            </button>
           </li>
           <li data-track="3">
-            <span class="tk-num">03</span>
-            <div><b>회신서 · 인터뷰 받기</b><i>원본 양식 + 정리본 + 패널 취합</i></div>
+            <button type="button" class="rail-step" data-goto="3">
+              <span class="tk-num">03</span>
+              <span class="tk-body"><b data-i18n="send.track3">회신서 · 인터뷰 받기</b><i data-i18n="send.track3i">원본 양식 + 정리본 + 패널 취합</i></span>
+            </button>
           </li>
         </ol>
       </header>
 
-      <section class="work-panel">
+      <!-- ░ BEFORE → AFTER · 3초 요약 ░ -->
+      <section class="valueflow" aria-labelledby="vf-title">
+        <div class="vf-head">
+          <p class="eyebrow" data-i18n="vf.eyebrow">BEFORE → AFTER</p>
+          <h3 id="vf-title" data-i18n="vf.title">빈 양식 하나가, 채워진 회신서로 돌아옵니다</h3>
+          <p class="vf-sub" data-i18n="vf.sub">요청서를 넣고 10분 인터뷰를 마치면, 표·서체·기입 칸을 그대로 둔 회신서를 받습니다.</p>
+        </div>
+        <ol class="vf-flow">
+          <li class="vf-card">
+            <span class="vf-tag" data-i18n="vf.beforeTag">BEFORE · 빈 양식</span>
+            <div class="vf-paper vf-paper--empty" aria-hidden="true">
+              <span class="vf-paper-head"><b data-i18n="vf.docLabel">서면자문 요청서</b><i></i></span>
+              <span class="vf-row"></span><span class="vf-row"></span><span class="vf-row vf-row--short"></span>
+              <span class="vf-gap"><em></em><em></em><em></em></span>
+              <span class="vf-row"></span><span class="vf-row vf-row--short"></span>
+              <span class="vf-row vf-row--sign"></span>
+            </div>
+            <p class="vf-cap" data-i18n="vf.beforeNote">빈칸 9개 · 답변 없음</p>
+          </li>
+          <li class="vf-arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></li>
+          <li class="vf-card vf-card--mid">
+            <span class="vf-tag vf-tag--bronze" data-i18n="vf.midTag">10분</span>
+            <div class="vf-mic">
+              <span class="vf-mic-dot"><svg><use href="#i-mic"/></svg></span>
+              <span class="vf-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <b data-i18n="vf.midTitle">AI 구술 인터뷰</b>
+            </div>
+            <p class="vf-cap" data-i18n="vf.midNote">배경 브리핑 → 질문 6개 → 음성 답변</p>
+          </li>
+          <li class="vf-arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></li>
+          <li class="vf-card vf-card--after">
+            <span class="vf-tag vf-tag--navy" data-i18n="vf.afterTag">AFTER · 회신서</span>
+            <div class="vf-paper vf-paper--filled" aria-hidden="true">
+              <span class="vf-paper-head"><b data-i18n="vf.docLabelAfter">서면자문 회신서</b><i></i></span>
+              <span class="vf-row vf-row--fill"></span><span class="vf-row vf-row--fill"></span><span class="vf-row vf-row--fill vf-row--short"></span>
+              <span class="vf-gap vf-gap--fill"><em></em><em></em><em></em></span>
+              <span class="vf-row vf-row--fill"></span><span class="vf-row vf-row--fill vf-row--short"></span>
+              <span class="vf-check"><svg><use href="#i-check"/></svg></span>
+            </div>
+            <p class="vf-cap" data-i18n="vf.afterNote">9칸 모두 기입 · 서명 포함</p>
+          </li>
+        </ol>
+      </section>
+
+    <!-- ░ 민감정보 감지 → 비식별 ░ -->
+    <div class="pii" id="pii-banner" hidden role="status">
+      <div class="pii-main">
+        <span class="pii-icon" aria-hidden="true"><svg><use href="#i-mask"/></svg></span>
+        <div class="pii-copy">
+          <p class="pii-text" id="pii-text"></p>
+          <p class="pii-sub" id="pii-sub" hidden></p>
+        </div>
+        <button class="pii-toggle" type="button" id="btn-pii-toggle" aria-expanded="false" aria-controls="pii-list"><span data-i18n="pii.show">감지 항목 보기</span><svg><use href="#i-chevron"/></svg></button>
+      </div>
+      <ul class="pii-list" id="pii-list" hidden></ul>
+      <p class="pii-note" id="pii-note" data-i18n="pii.note">가린 값은 질문·브리핑에 쓰이고, 회신서 양식에는 원문 칸이 그대로 남습니다.</p>
+    </div>
+
+      <!-- ░ STEP 01 · 요청서 넣기 ░ -->
+      <section class="work-panel is-focus" id="send-step1" data-step="1">
         <header class="work-head">
           <span class="work-num">01</span>
           <div>
-            <h3>요청서 넣기</h3>
-            <p>양식은 그대로 두고 문항·기입 칸만 읽습니다. 5종 입력 모두 같은 표준 스키마로 정규화합니다.</p>
+            <h3 data-i18n="send.p1h">요청서 넣기</h3>
+            <p data-i18n="send.p1p">양식은 그대로 두고 문항·기입 칸만 읽습니다. 5종 입력 모두 같은 표준 스키마로 정규화합니다.</p>
           </div>
+          <span class="work-state" id="step1-state" data-i18n="send.p1state">파일 또는 텍스트</span>
+          <button class="step-open" type="button" data-goto="1" hidden><span data-i18n="send.stepOpen">열기</span><svg><use href="#i-chevron"/></svg></button>
         </header>
 
-        <div class="upload-grid">
-          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="파일 선택">
-            <input type="file" id="file-input" multiple accept=".hwp,.hwpx,.doc,.docx,.pdf,.txt,.md,.eml" hidden>
-            <svg class="drop-icon"><use href="#i-upload"/></svg>
-            <p class="drop-title">파일을 끌어 놓거나 클릭해 선택하세요</p>
-            <p class="drop-sub">HWP · HWPX · DOCX · PDF · TXT · 최대 20MB</p>
-            <div class="drop-foot">
-              <span>스캔 PDF는 OCR로 읽습니다</span>
-              <span>로컬 처리 · 외부 전송 없음</span>
+        <div class="step-body">
+          <div class="upload-grid">
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="파일 선택">
+              <input type="file" id="file-input" multiple accept=".hwp,.hwpx,.doc,.docx,.pdf,.txt,.md,.eml" hidden>
+              <svg class="drop-icon"><use href="#i-upload"/></svg>
+              <p class="drop-title" data-i18n="send.dropTitle">파일을 끌어 놓거나 클릭해 선택하세요</p>
+              <p class="drop-sub" data-i18n="send.dropSub">HWP · HWPX · DOCX · PDF · TXT · 최대 20MB</p>
+              <div class="drop-foot">
+                <span data-i18n="send.dropFoot1">스캔 PDF는 OCR로 읽습니다</span>
+                <span data-i18n="send.dropFoot2">로컬 처리 · 외부 전송 없음</span>
+              </div>
+            </div>
+
+            <div class="paste">
+              <label for="paste-input" data-i18n="send.pasteLabel">또는 메일 본문을 붙여넣기</label>
+              <textarea id="paste-input" rows="6" placeholder="안녕하세요. 아래 사항에 대한 자문을 요청드립니다. 1. … 2. …" data-i18n-ph="send.pastePh"></textarea>
+              <div class="paste-foot">
+                <span class="paste-hint" data-i18n="send.pasteHint">번호·요청 문형으로 문항을 자동 구조화합니다</span>
+                <button class="btn btn-ghost" id="btn-paste" data-i18n="send.pasteBtn">텍스트로 시작</button>
+              </div>
             </div>
           </div>
 
-          <div class="paste">
-            <label for="paste-input">또는 메일 본문을 붙여넣기</label>
-            <textarea id="paste-input" rows="6" placeholder="안녕하세요. 아래 사항에 대한 자문을 요청드립니다. 1. … 2. …"></textarea>
-            <div class="paste-foot">
-              <span class="paste-hint">번호·요청 문형으로 문항을 자동 구조화합니다</span>
-              <button class="btn btn-ghost" id="btn-paste">텍스트로 시작</button>
-            </div>
-          </div>
-        </div>
+          <ul class="trust-badges" aria-label="보안 안내 열기" data-i18n-aria="trust.aria">
+            <li><button type="button" data-open-security><svg><use href="#i-lock"/></svg><span data-i18n="trust.local">100% 브라우저 로컬 처리</span></button></li>
+            <li><button type="button" data-open-security><svg><use href="#i-mask"/></svg><span data-i18n="trust.mask">민감정보 자동 마스킹</span></button></li>
+            <li><button type="button" data-open-security><svg><use href="#i-shield"/></svg><span data-i18n="trust.noserver">서버 미저장</span></button></li>
+            <li class="trust-mit"><span data-i18n="trust.mit">MIT 오픈소스</span></li>
+          </ul>
 
-        <div class="parse-result" id="parse-result" hidden>
-          <div class="parse-file">
-            <span class="file-kind" id="file-kind">HWPX</span>
-            <div>
-              <p class="file-name" id="file-name">자문요청서.hwpx</p>
-              <p class="file-meta" id="file-meta">표 3개 · 빈칸 12개</p>
+          <!-- ░ 읽는 동안 · 3단계 체크 ░ -->
+          <div class="intake" id="intake" hidden aria-live="polite">
+            <div class="intake-head">
+              <span class="intake-spin" aria-hidden="true"></span>
+              <p class="intake-title" id="intake-title" data-i18n="intake.title">요청서를 읽고 있습니다</p>
+              <span class="intake-file" id="intake-file"></span>
+              <span class="intake-count" id="intake-count">1 / 3</span>
             </div>
-            <button class="icon-btn" id="btn-clear-file" aria-label="파일 지우기"><svg><use href="#i-close"/></svg></button>
+            <ol class="intake-steps" id="intake-steps">
+              <li data-stage="1"><span class="tick"><svg><use href="#i-check"/></svg></span><span data-i18n="intake.s1">문서 표·항목 구조 읽는 중</span></li>
+              <li data-stage="2"><span class="tick"><svg><use href="#i-check"/></svg></span><span data-i18n="intake.s2">민감정보(PII) 마스킹 점검 중</span></li>
+              <li data-stage="3"><span class="tick"><svg><use href="#i-check"/></svg></span><span data-i18n="intake.s3">AI 브리핑·질문 생성 중</span></li>
+            </ol>
+            <div class="intake-bar"><i id="intake-bar"></i></div>
           </div>
-          <ol class="parse-steps" id="parse-steps"></ol>
-          <p class="parse-note">프로토타입은 실제 파싱 대신 <strong>예시 시나리오</strong>로 진행합니다. 스킬은 같은 자리에서 실제 문서를 읽습니다.</p>
-          <button class="btn btn-primary" id="btn-review-open">응답자가 받을 인터뷰 확인 <svg><use href="#i-arrow"/></svg></button>
-        </div>
 
-        <div class="presets">
-          <div class="presets-head">
-            <h3>바로 체험할 샘플 자문</h3>
-            <span>1클릭으로 인터뷰 검수 화면까지</span>
+          <div class="parse-result" id="parse-result" hidden>
+            <div class="parse-file">
+              <span class="file-kind" id="file-kind">HWPX</span>
+              <div>
+                <p class="file-name" id="file-name">자문요청서.hwpx</p>
+                <p class="file-meta" id="file-meta">표 3개 · 빈칸 12개</p>
+              </div>
+              <button class="icon-btn" id="btn-clear-file" aria-label="파일 지우기" data-i18n-aria="send.fileClear"><svg><use href="#i-close"/></svg></button>
+            </div>
+            <ol class="parse-steps" id="parse-steps"></ol>
+            <p class="parse-note" data-i18n-html="send.parseNote">데모는 <strong>예시 시나리오</strong>로 진행합니다. 스킬은 같은 자리에서 실제 문서를 읽습니다.</p>
+            <button class="btn btn-primary" id="btn-review-open"><span data-i18n="send.reviewCta">응답자가 받을 인터뷰 확인</span> <svg><use href="#i-arrow"/></svg></button>
           </div>
-          <div class="preset-grid" id="preset-grid"></div>
+
+          <div class="presets">
+            <div class="presets-head">
+              <h3 data-i18n="send.presetsH">바로 체험할 샘플 자문</h3>
+              <span data-i18n="send.presetsSub">1클릭으로 인터뷰 검수 화면까지</span>
+            </div>
+            <div class="preset-grid" id="preset-grid"></div>
+          </div>
         </div>
       </section>
 
-      <section class="work-panel" id="send-step2">
+      <!-- ░ STEP 02 · 인터뷰 확인 ░ -->
+      <section class="work-panel is-collapsed" id="send-step2" data-step="2">
         <header class="work-head">
           <span class="work-num">02</span>
           <div>
-            <h3>응답자가 받을 인터뷰 확인 · 조정</h3>
-            <p>AI가 준비한 배경 브리핑과 질문을 의뢰자가 먼저 봅니다. 문구를 고치거나 질문을 빼고 더할 수 있고, 그대로 응답자 화면에 반영됩니다.</p>
+            <h3 data-i18n="send.p2h">응답자가 받을 인터뷰 확인 · 조정</h3>
+            <p data-i18n="send.p2p">AI가 준비한 배경 브리핑과 질문을 의뢰자가 먼저 봅니다. 문구를 고치거나 질문을 빼고 더할 수 있고, 그대로 응답자 화면에 반영됩니다.</p>
           </div>
           <span class="work-state" id="review-state">요청서를 먼저 넣어 주세요</span>
+          <button class="step-open" type="button" data-goto="2" hidden><span data-i18n="send.stepOpen">열기</span><svg><use href="#i-chevron"/></svg></button>
         </header>
 
-        <div class="review-grid" id="review-grid" hidden>
-          <div class="review-lang" id="review-lang">
-            <span class="review-lang-label" data-i18n="top.lang">인터뷰 언어</span>
-            <div class="lang-switch lang-switch--inline" role="group" aria-label="인터뷰 언어" data-i18n-aria="top.lang">
-              <button type="button" data-lang="ko" class="is-active" aria-pressed="true">KO</button>
-              <button type="button" data-lang="en" aria-pressed="false">EN</button>
-              <button type="button" data-lang="ja" aria-pressed="false">JA</button>
-              <button type="button" data-lang="zh" aria-pressed="false">ZH</button>
-            </div>
-            <span class="review-lang-note" id="review-lang-note"></span>
-          </div>
-          <div class="review-brief">
-            <p class="panel-eyebrow">STEP 0 미리보기 · AI 배경 브리핑</p>
-            <label class="field-label" for="review-greet">첫 인사말 · 응답자에게 그대로 전달됩니다</label>
-            <textarea id="review-greet" rows="3"></textarea>
-            <p class="rq-preview" id="review-greet-preview" hidden></p>
-            <div class="brief-block">
-              <p class="brief-label">이 자문이 요청된 배경</p>
-              <div class="brief-copy" id="review-why"></div>
-            </div>
-            <div class="brief-block">
-              <p class="brief-label">미리 읽어 둔 맥락</p>
-              <ul class="opening-context" id="review-context"></ul>
-            </div>
-            <div class="brief-block">
-              <p class="brief-label">응답자에게 여쭐 핵심</p>
-              <ol class="opening-agenda" id="review-agenda"></ol>
-            </div>
-            <p class="review-note">응답자 화면에서는 이 브리핑을 <strong>🔊 배경 설명 듣기</strong>로 들을 수 있고, <strong>배경·자료 더 물어보기</strong>로 추가 설명을 요청할 수 있습니다.</p>
+        <div class="step-body">
+          <div class="step-lock" id="step2-lock">
+            <svg><use href="#i-lock"/></svg>
+            <p data-i18n="send.p2lock">01에서 요청서를 넣으면 열립니다</p>
           </div>
 
-          <div class="review-questions">
-            <p class="panel-eyebrow">인터뷰 질문 <span id="review-count">6문항</span></p>
-            <ol class="rq-list" id="review-list"></ol>
-            <form class="add-q" id="add-q-form">
-              <input id="add-q-input" type="text" autocomplete="off" placeholder="질문을 하나 더 추가 (예: 지자체 담당자의 실제 업무량은?)">
-              <button type="submit" class="btn btn-ghost btn-sm">추가</button>
-            </form>
-            <p class="review-note">질문을 고치면 응답자 화면과 회신서 문항에 그대로 반영됩니다. 민감 정보는 모델이 채우지 않습니다.</p>
-            <div class="review-actions">
-              <button class="btn btn-ghost" id="btn-preview-responder">응답자 화면 미리 보기</button>
-              <button class="btn btn-primary" id="btn-issue">이 질문으로 초대 링크 발급 <svg><use href="#i-arrow"/></svg></button>
+          <div class="review-grid" id="review-grid" hidden>
+            <div class="review-lang" id="review-lang">
+              <span class="review-lang-label" data-i18n="top.lang">인터뷰 언어</span>
+              <div class="lang-switch lang-switch--inline" role="group" aria-label="인터뷰 언어" data-i18n-aria="top.lang">
+                <button type="button" data-lang="ko" class="is-active" aria-pressed="true">KO</button>
+                <button type="button" data-lang="en" aria-pressed="false">EN</button>
+                <button type="button" data-lang="ja" aria-pressed="false">JA</button>
+                <button type="button" data-lang="zh" aria-pressed="false">ZH</button>
+              </div>
+              <span class="review-lang-note" id="review-lang-note"></span>
+            </div>
+            <div class="review-brief">
+              <p class="panel-eyebrow" data-i18n="send.step0Eyebrow">STEP 0 미리보기 · AI 배경 브리핑</p>
+              <label class="field-label" for="review-greet" data-i18n="send.greetLabel">첫 인사말 · 응답자에게 그대로 전달됩니다</label>
+              <textarea id="review-greet" rows="3"></textarea>
+              <p class="rq-preview" id="review-greet-preview" hidden></p>
+              <div class="brief-block">
+                <p class="brief-label" data-i18n="send.whyLabel">이 자문이 요청된 배경</p>
+                <div class="brief-copy" id="review-why"></div>
+              </div>
+              <div class="brief-block">
+                <p class="brief-label" data-i18n="send.ctxLabel">미리 읽어 둔 맥락</p>
+                <ul class="opening-context" id="review-context"></ul>
+              </div>
+              <div class="brief-block">
+                <p class="brief-label" data-i18n="send.agendaLabel">응답자에게 여쭐 핵심</p>
+                <ol class="opening-agenda" id="review-agenda"></ol>
+              </div>
+              <p class="review-note" data-i18n-html="send.reviewNote">응답자 화면에서는 이 브리핑을 <strong>🔊 배경 설명 듣기</strong>로 들을 수 있고, <strong>배경·자료 더 물어보기</strong>로 추가 설명을 요청할 수 있습니다.</p>
+            </div>
+
+            <div class="review-questions">
+              <p class="panel-eyebrow"><span data-i18n="send.questionsLabel">인터뷰 질문</span> <span id="review-count">6문항</span></p>
+              <ol class="rq-list" id="review-list"></ol>
+              <form class="add-q" id="add-q-form">
+                <input id="add-q-input" type="text" autocomplete="off" placeholder="질문을 하나 더 추가 (예: 지자체 담당자의 실제 업무량은?)" data-i18n-ph="send.addPh">
+                <button type="submit" class="btn btn-ghost btn-sm" data-i18n="send.addBtn">추가</button>
+              </form>
+              <p class="review-note" data-i18n="send.reviewNote2">질문을 고치면 응답자 화면과 회신서 문항에 그대로 반영됩니다. 민감 정보는 모델이 채우지 않습니다.</p>
+              <div class="review-actions">
+                <button class="btn btn-ghost" id="btn-preview-responder" data-i18n="send.previewBtn">응답자 화면 미리 보기</button>
+                <button class="btn btn-primary" id="btn-issue"><span data-i18n="send.issueBtn">이 질문으로 초대 링크 발급</span> <svg><use href="#i-arrow"/></svg></button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="invite-block" id="send-invite" hidden>
-          <div class="invite-copy">
-            <p class="eyebrow">INVITE</p>
-            <h3>응답자에게 보낼 링크와 6자리 PIN</h3>
-            <p>가입도 로그인도 없습니다. 링크는 72시간 뒤 만료되고, 응답은 응답자 기기에만 저장됩니다.</p>
-            <p class="invite-target"><svg><use href="#i-lock"/></svg>받는 사람 · 자문위원 1명</p>
+          <div class="invite-block" id="send-invite" hidden>
+            <div class="invite-copy">
+              <p class="eyebrow">INVITE</p>
+              <h3 data-i18n="send.inviteH3">응답자에게 보낼 링크와 6자리 PIN</h3>
+              <p data-i18n="send.inviteP">가입도 로그인도 없습니다. 링크는 72시간 뒤 만료되고, 응답은 응답자 기기에만 저장됩니다.</p>
+              <p class="invite-target"><svg><use href="#i-lock"/></svg><span data-i18n="send.inviteTarget">받는 사람 · 자문위원 1명</span></p>
+            </div>
+            <div class="invite-code">
+              <p class="invite-link" id="invite-link">vox.consult/i/7K2-9QP</p>
+              <p class="invite-pin">PIN <strong id="invite-pin">482913</strong></p>
+            </div>
+            <div class="invite-actions">
+              <button class="btn btn-ghost btn-sm" id="btn-copy-invite"><svg><use href="#i-copy"/></svg><span data-i18n="send.copyLink">링크 복사</span></button>
+              <button class="btn btn-ghost btn-sm" id="btn-new-pin" data-i18n="send.newCode">새 코드</button>
+              <button class="btn btn-primary" id="btn-preview-responder-2"><span data-i18n="send.previewBtn">응답자 화면 미리 보기</span> <svg><use href="#i-arrow"/></svg></button>
+            </div>
+            <p class="invite-foot" id="invite-status">초대 준비됨 · 아직 응답 없음 · 데모 코드 482913</p>
           </div>
-          <div class="invite-code">
-            <p class="invite-link" id="invite-link">vox.consult/i/7K2-9QP</p>
-            <p class="invite-pin">PIN <strong id="invite-pin">482913</strong></p>
-          </div>
-          <div class="invite-actions">
-            <button class="btn btn-ghost btn-sm" id="btn-copy-invite"><svg><use href="#i-copy"/></svg>링크 복사</button>
-            <button class="btn btn-ghost btn-sm" id="btn-new-pin">새 코드</button>
-            <button class="btn btn-primary" id="btn-preview-responder-2">응답자 화면 미리 보기 <svg><use href="#i-arrow"/></svg></button>
-          </div>
-          <p class="invite-foot" id="invite-status">초대 준비됨 · 아직 응답 없음 · 데모 코드 482913</p>
         </div>
       </section>
 
-      <section class="work-panel" id="send-step3">
+      <!-- ░ STEP 03 · 회신서 ░ -->
+      <section class="work-panel is-collapsed" id="send-step3" data-step="3">
         <header class="work-head">
           <span class="work-num">03</span>
           <div>
-            <h3>회신서 · 인터뷰 정리본 받기</h3>
-            <p>응답자가 인터뷰를 마치면 원본 양식 그대로 채워진 회신서와 문항별 인터뷰 정리본이 도착합니다. 여러 명이면 패널 취합으로 이어집니다.</p>
+            <h3 data-i18n="send.p3h">회신서 · 인터뷰 정리본 받기</h3>
+            <p data-i18n="send.p3p">응답자가 인터뷰를 마치면 원본 양식 그대로 채워진 회신서와 문항별 인터뷰 정리본이 도착합니다. 여러 명이면 패널 취합으로 이어집니다.</p>
           </div>
           <span class="work-state" id="results-state">대기 중</span>
+          <button class="step-open" type="button" data-goto="3" hidden><span data-i18n="send.stepOpen">열기</span><svg><use href="#i-chevron"/></svg></button>
         </header>
 
-        <div class="empty-inbox" id="results-empty">
-          <p class="empty-title">아직 도착한 회신이 없습니다</p>
-          <p class="empty-sub">데모에서는 응답 4건을 미리 볼 수 있습니다. 직접 응답자로 들어가 인터뷰를 마치면, 방금 만든 회신서가 이 목록에 도착합니다.</p>
-          <div class="empty-actions">
-            <a class="btn btn-ghost" href="#/reply">응답자로 체험 · PIN 482913</a>
-            <button class="btn btn-primary" id="btn-show-results">데모 응답 4건 보기 <svg><use href="#i-arrow"/></svg></button>
+        <div class="step-body">
+          <div class="empty-inbox" id="results-empty">
+            <p class="empty-title" data-i18n="send.resultsEmptyTitle">아직 도착한 회신이 없습니다</p>
+            <p class="empty-sub" data-i18n="send.resultsEmptySub">데모에서는 응답 4건을 미리 볼 수 있습니다. 직접 응답자로 들어가 인터뷰를 마치면, 방금 만든 회신서가 이 목록에 도착합니다.</p>
+            <div class="empty-actions">
+              <a class="btn btn-ghost" href="#/reply"><span data-i18n="send.resultsEmptyCta">응답자로 체험 · PIN 482913</span></a>
+              <button class="btn btn-primary" id="btn-show-results"><span data-i18n="send.resultsDemoBtn">데모 응답 4건 보기</span> <svg><use href="#i-arrow"/></svg></button>
+            </div>
           </div>
-        </div>
 
-        <div class="result-list" id="results-list" hidden></div>
+          <div class="result-list" id="results-list" hidden></div>
+        </div>
       </section>
     </div>
   </section>
@@ -417,7 +532,7 @@
               <svg><use href="#i-lock"/></svg>
               <div>
                 <p class="pin-title" data-i18n="reply.pinTitle">자문 요청이 도착했습니다</p>
-                <p class="pin-org">한국보건정책연구원 · 정책자문 2026-118</p>
+                <p class="pin-org" data-i18n="reply.pinOrg">한국보건정책연구원 · 정책자문 2026-118</p>
               </div>
             </div>
             <p class="pin-label" data-i18n="reply.pinLabel">초대 코드 6자리</p>
@@ -702,7 +817,17 @@
           <a class="btn btn-ghost btn-sm" href="#/panel" data-i18n="output.panel">패널 취합</a>
           <button class="btn btn-ghost btn-sm" id="btn-copy"><svg><use href="#i-copy"/></svg><span data-i18n="output.copy">복사</span></button>
           <button class="btn btn-ghost btn-sm" id="btn-print"><svg><use href="#i-print"/></svg><span data-i18n="output.print">인쇄 / PDF</span></button>
-          <button class="btn btn-primary btn-sm" id="btn-download"><svg><use href="#i-download"/></svg><span data-i18n="output.download">내려받기</span></button>
+          <div class="dl" id="dl-wrap">
+            <button class="btn btn-primary btn-sm" id="btn-download" aria-expanded="false" aria-controls="dl-menu" aria-label="내려받기" data-i18n-aria="dl.menuAria">
+              <svg><use href="#i-download"/></svg><span data-i18n="dl.menu">내려받기</span><svg class="dl-caret"><use href="#i-chevron"/></svg>
+            </button>
+            <div class="dl-menu" id="dl-menu" role="menu" hidden>
+              <button type="button" role="menuitem" data-dl="docx"><svg><use href="#i-word"/></svg><span><b data-i18n="dl.docx">Word 문서</b><i>.docx</i></span></button>
+              <button type="button" role="menuitem" data-dl="md"><svg><use href="#i-paper"/></svg><span><b data-i18n="dl.md">Markdown</b><i>.md</i></span></button>
+              <button type="button" role="menuitem" data-dl="txt"><svg><use href="#i-paper"/></svg><span><b data-i18n="dl.txt">텍스트</b><i>.txt</i></span></button>
+              <button type="button" role="menuitem" data-dl="print"><svg><use href="#i-print"/></svg><span><b data-i18n="dl.print">인쇄 · PDF로 저장</b><i>PDF</i></span></button>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -757,8 +882,8 @@
             <p class="aside-small" data-i18n-html="output.travelBody">회신서 원본 양식 + 문항별 인터뷰 정리본. 의뢰자는 <a href="#/inbox"><strong>수신 결과</strong></a>에서 두 문서를 함께 봅니다.</p>
           </div>
           <div class="aside-card aside-card--quiet">
-            <p class="aside-title" data-i18n="output.protoTitle">프로토타입 안내</p>
-            <p class="aside-small" data-i18n="output.protoBody">화면의 문서는 예시 데이터입니다. 스킬은 같은 구조로 실제 .hwpx/.docx 칸에 기입합니다.</p>
+            <p class="aside-title" data-i18n="output.demoTitle">데모 데이터 안내</p>
+            <p class="aside-small" data-i18n="output.demoBody">화면의 문서는 예시 데이터입니다. 스킬은 같은 구조로 실제 .hwpx/.docx 칸에 기입합니다.</p>
           </div>
         </aside>
       </div>
@@ -769,30 +894,30 @@
   <section class="view" id="view-inbox">
     <div class="wrap wrap--wide">
       <header class="panel-head inbox-head">
-        <a class="back" href="#/send">← 의뢰자 모드</a>
-        <p class="eyebrow">RECEIVED · 회신서 · 인터뷰 정리본</p>
-        <h2 id="inbox-title">수신 결과</h2>
+        <a class="back" href="#/send" data-i18n="inbox.back">← 의뢰자 모드</a>
+        <p class="eyebrow" data-i18n="inbox.eyebrow">RECEIVED · 회신서 · 인터뷰 정리본</p>
+        <h2 id="inbox-title" data-i18n="inbox.titleHeading">수신 결과</h2>
         <p class="panel-org" id="inbox-org"></p>
       </header>
 
       <div class="panel-summary inbox-summary">
         <div class="summary-card">
-          <p class="summary-label">응답</p>
+          <p class="summary-label" data-i18n="inbox.summaryResponse">응답</p>
           <p class="summary-value" id="inbox-response">4 / 5</p>
-          <p class="summary-sub">초대 5명 · 회신 4명</p>
+          <p class="summary-sub" id="inbox-response-sub">초대 5명 · 회신 4명</p>
         </div>
         <div class="summary-card">
-          <p class="summary-label">회신서</p>
+          <p class="summary-label" data-i18n="inbox.summaryForms">회신서</p>
           <p class="summary-value" id="inbox-forms">4부</p>
-          <p class="summary-sub">원본 양식 · 서명 포함</p>
+          <p class="summary-sub" data-i18n="inbox.summaryFormsSub">원본 양식 · 서명 포함</p>
         </div>
         <div class="summary-card">
-          <p class="summary-label">평균 인터뷰</p>
+          <p class="summary-label" data-i18n="inbox.summaryAvg">평균 인터뷰</p>
           <p class="summary-value" id="inbox-minutes">10분</p>
-          <p class="summary-sub">6문항 기준</p>
+          <p class="summary-sub" id="inbox-q-sub">6문항 기준</p>
         </div>
         <div class="summary-card summary-card--quiet">
-          <p class="summary-label">회신기한</p>
+          <p class="summary-label" data-i18n="inbox.summaryDue">회신기한</p>
           <p class="summary-text" id="inbox-deadline">2026. 12. 19.</p>
           <p class="summary-sub" id="inbox-deadline-sub">8일 남음</p>
         </div>
@@ -802,10 +927,10 @@
 
       <div class="inbox-foot">
         <div>
-          <h3>여러 명의 답을 한 장으로</h3>
-          <p>쟁점별 합의와 이견, 발언자 귀속 인용까지 정리한 패널 취합으로 이어집니다. 평균으로 뭉개지 않습니다.</p>
+          <h3 data-i18n="inbox.footH">여러 명의 답을 한 장으로</h3>
+          <p data-i18n="inbox.footP">쟁점별 합의와 이견, 발언자 귀속 인용까지 정리한 패널 취합으로 이어집니다. 평균으로 뭉개지 않습니다.</p>
         </div>
-        <a class="btn btn-primary" href="#/panel">패널 취합 보기 <svg><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-primary" href="#/panel"><span data-i18n="inbox.footCta">패널 취합 보기</span> <svg><use href="#i-arrow"/></svg></a>
       </div>
     </div>
   </section>
@@ -814,30 +939,30 @@
   <section class="view" id="view-panel">
     <div class="wrap wrap--wide">
       <header class="panel-head">
-        <a class="back" href="#/inbox">← 수신 결과</a>
-        <p class="eyebrow">PANEL SYNTHESIS</p>
+        <a class="back" href="#/inbox" data-i18n="panel.back">← 수신 결과</a>
+        <p class="eyebrow" data-i18n="panel.eyebrow">PANEL SYNTHESIS</p>
         <h2 id="panel-title">패널 취합</h2>
         <p class="panel-org" id="panel-org"></p>
       </header>
 
       <div class="panel-summary">
         <div class="summary-card">
-          <p class="summary-label">응답</p>
+          <p class="summary-label" data-i18n="panel.response">응답</p>
           <p class="summary-value" id="panel-response">4 / 5</p>
-          <p class="summary-sub">72시간 내 · 재촉 없이</p>
+          <p class="summary-sub" data-i18n="panel.responseSub">72시간 내 · 재촉 없이</p>
         </div>
         <div class="summary-card">
-          <p class="summary-label">합의</p>
+          <p class="summary-label" data-i18n="panel.agree">합의</p>
           <p class="summary-value" id="panel-agree">2</p>
-          <p class="summary-sub">쟁점 기준</p>
+          <p class="summary-sub" data-i18n="panel.agreeSub">쟁점 기준</p>
         </div>
         <div class="summary-card">
-          <p class="summary-label">이견</p>
+          <p class="summary-label" data-i18n="panel.disagree">이견</p>
           <p class="summary-value" id="panel-disagree">1</p>
-          <p class="summary-sub">귀속 인용 유지</p>
+          <p class="summary-sub" data-i18n="panel.disagreeSub">귀속 인용 유지</p>
         </div>
         <div class="summary-card summary-card--quiet">
-          <p class="summary-label">권고</p>
+          <p class="summary-label" data-i18n="panel.rec">권고</p>
           <p class="summary-text" id="panel-conclusion"></p>
         </div>
       </div>
@@ -847,13 +972,13 @@
 
       <div class="panel-synth">
         <p class="eyebrow">SYNTHESIS</p>
-        <h3>취합 의견</h3>
+        <h3 data-i18n="panel.synthH">취합 의견</h3>
         <p id="panel-opinion"></p>
         <div class="panel-actions">
-          <button class="btn btn-ghost btn-sm" id="btn-panel-copy">취합본 복사</button>
-          <button class="btn btn-primary btn-sm" id="btn-panel-download">취합본 내려받기</button>
+          <button class="btn btn-ghost btn-sm" id="btn-panel-copy" data-i18n="panel.copy">취합본 복사</button>
+          <button class="btn btn-primary btn-sm" id="btn-panel-download" data-i18n="panel.download">취합본 내려받기</button>
         </div>
-        <p class="panel-note">합의가 없는 항목은 2차 라운드 대상으로 남깁니다. 평균으로 뭉개지 않습니다.</p>
+        <p class="panel-note" data-i18n="panel.note">합의가 없는 항목은 2차 라운드 대상으로 남깁니다. 평균으로 뭉개지 않습니다.</p>
       </div>
     </div>
   </section>
@@ -874,16 +999,60 @@
     <div class="footer-brand">
       <span class="brand-mark brand-mark--sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-mic"/></svg></span>
       <span>voxconsult</span>
-      <span class="footer-ver">v0.4.0 · prototype</span>
+      <span class="footer-ver" data-i18n="foot.version">v0.5.0 · MIT 오픈소스</span>
     </div>
     <p data-i18n="foot.line">서면자문을 인터뷰로. 모든 기관·인물·법령 인용은 데모용 예시입니다.</p>
     <div class="footer-links">
+      <button type="button" class="footer-security" data-open-security><svg><use href="#i-shield"/></svg><span data-i18n="top.security">보안 안내</span></button>
       <a href="https://github.com/beanalogue/voxconsult" rel="noopener">GitHub</a>
       <span>MIT</span>
       <a href="#/start" data-i18n="top.homeLink">처음으로</a>
     </div>
   </div>
 </footer>
+
+<!-- security & privacy modal -->
+<div class="modal" id="security-modal" aria-hidden="true">
+  <div class="modal-scrim" data-close-security></div>
+  <div class="modal-card sec-card" role="dialog" aria-modal="true" aria-labelledby="sec-title">
+    <header class="sec-head">
+      <div class="sec-head-top">
+        <p class="eyebrow" data-i18n="sec.eyebrow">SECURITY &amp; PRIVACY</p>
+        <button type="button" class="icon-btn sec-close" data-close-security aria-label="닫기" data-i18n-aria="sec.close"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <h2 id="sec-title" data-i18n="sec.title">데이터는 브라우저 안에서 처리되고, 세션이 끝나면 남지 않습니다</h2>
+      <p class="sec-sub" data-i18n="sec.sub">요청서 원문은 서버로 올라가지 않습니다. 민감정보는 질문을 만들기 전에 가려지고, 답변은 어디에도 저장되지 않습니다.</p>
+    </header>
+    <p class="sec-flow-label" data-i18n="sec.flowLabel">데이터 흐름 · 3단계</p>
+    <ol class="sec-flow">
+      <li class="sec-step">
+        <span class="sec-num">01</span>
+        <span class="sec-icon" aria-hidden="true"><svg><use href="#i-paper"/></svg></span>
+        <h3 data-i18n="sec.s1t">브라우저 로컬 파싱</h3>
+        <p data-i18n="sec.s1d">HWP·HWPX·DOCX·PDF 파일을 서버에 올리지 않고, 이 브라우저에서 열어 표와 기입 칸을 읽습니다.</p>
+        <span class="sec-tag" data-i18n="sec.s1tag">외부 전송 없음</span>
+      </li>
+      <li class="sec-step">
+        <span class="sec-num">02</span>
+        <span class="sec-icon" aria-hidden="true"><svg><use href="#i-mask"/></svg></span>
+        <h3 data-i18n="sec.s2t">민감정보 비식별</h3>
+        <p data-i18n="sec.s2d">이메일·전화번호·주민등록번호·카드번호를 감지해 가린 뒤 질문을 만듭니다. 원문은 회신서 양식의 칸에만 남습니다.</p>
+        <span class="sec-tag" data-i18n="sec.s2tag">PII 마스킹</span>
+      </li>
+      <li class="sec-step">
+        <span class="sec-num">03</span>
+        <span class="sec-icon" aria-hidden="true"><svg><use href="#i-shield"/></svg></span>
+        <h3 data-i18n="sec.s3t">학습에 쓰지 않는 AI · 세션 종료 시 파기</h3>
+        <p data-i18n="sec.s3d">BYOK(내 API 키) 또는 학습에 쓰지 않는 API만 사용합니다. 답변은 서버에 저장하지 않고, 탭을 닫으면 세션이 사라집니다.</p>
+        <span class="sec-tag" data-i18n="sec.s3tag">서버 미저장</span>
+      </li>
+    </ol>
+    <footer class="sec-foot">
+      <p class="sec-note" data-i18n="sec.note">MIT 라이선스 오픈소스 · 계정 불필요 · 추적 스크립트 없음</p>
+      <button type="button" class="btn btn-primary btn-sm" data-close-security data-i18n="sec.ok">확인</button>
+    </footer>
+  </div>
+</div>
 
 <!-- reference drawer -->
 <div class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="참고 자료">
@@ -923,12 +1092,13 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="i18n.js?v=0.4.0"></script>
-<script src="i18n-scen.js?v=0.4.0"></script>
-<script src="i18n-zh.js?v=0.4.0"></script>
-<script src="i18n-scen-zh.js?v=0.4.0"></script>
-<script src="data.js?v=0.4.0"></script>
-<script src="audio/manifest.js?v=0.4.0"></script>
-<script src="app.js?v=0.4.0"></script>
+<script src="i18n.js?v=0.5.0"></script>
+<script src="i18n-scen.js?v=0.5.0"></script>
+<script src="i18n-zh.js?v=0.5.0"></script>
+<script src="i18n-scen-zh.js?v=0.5.0"></script>
+<script src="i18n-v05.js?v=0.5.0"></script>
+<script src="data.js?v=0.5.0"></script>
+<script src="audio/manifest.js?v=0.5.0"></script>
+<script src="app.js?v=0.5.0"></script>
 </body>
 </html>
