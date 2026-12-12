@@ -1,0 +1,195 @@
+{
+  "tag": "live",
+  "checks": {
+    "ko.lastDoc": {
+      "ok": true,
+      "detail": {
+        "name": "request-ko.pdf",
+        "ext": "pdf",
+        "pages": 1,
+        "chars": 556,
+        "pii": 4,
+        "demo": false
+      }
+    },
+    "ko.pii": {
+      "ok": true,
+      "detail": [
+        "phone:010-1234-5678",
+        "email:seoyeon.kim@hanbit-bio.co.kr",
+        "rrn:900101-1234567",
+        "card:1234-5678-9012-3456"
+      ]
+    },
+    "ko.intake_hidden": {
+      "ok": true,
+      "detail": null
+    },
+    "ko.file_warn_hidden": {
+      "ok": true,
+      "detail": null
+    },
+    "ko.live_masked_rows": {
+      "ok": true,
+      "detail": "전화번호\n010-1234-5678\n→\n010-****-5678\n이메일\nseoyeon.kim@hanbit-bio.co.kr\n→\ns***@hanbit-bio.co.kr\n주민등록번호\n900101-1234567\n→\n900101-1******\n카드번호\n1234-5678-9012-3456\n→\n**** **** **** 3456"
+    },
+    "ko.review_from_plan": {
+      "ok": true,
+      "detail": 6
+    },
+    "en.lastDoc": {
+      "ok": true,
+      "detail": {
+        "name": "request-en.pdf",
+        "ext": "pdf",
+        "pages": 1,
+        "chars": 845,
+        "pii": 3,
+        "demo": false
+      }
+    },
+    "en.pii": {
+      "ok": true,
+      "detail": [
+        "phone",
+        "email",
+        "card"
+      ]
+    },
+    "en.pii_banner": {
+      "ok": true,
+      "detail": "3 personal details detected → masked before any question was drafted\n\nShow what was found\n\nMasked values feed the questi"
+    },
+    "scan.intake_hidden": {
+      "ok": true,
+      "detail": null
+    },
+    "scan.no_parse_result": {
+      "ok": true,
+      "detail": null
+    },
+    "scan.lastDoc_null": {
+      "ok": true,
+      "detail": null
+    },
+    "scan.title": {
+      "ok": true,
+      "detail": "스캔 PDF(텍스트 레이어 없음)입니다"
+    },
+    "scan.body": {
+      "ok": true,
+      "detail": "이미지로만 된 PDF라 브라우저에서 글자를 꺼낼 수 없습니다. 본문을 직접 붙여넣어 주세요 — 같은 민감정보 점검과 질문 생성이 그대로 돌아갑니다."
+    },
+    "scan.toast": {
+      "ok": true,
+      "detail": "스캔 PDF입니다. 본문을 붙여넣어 주세요"
+    },
+    "scan.paste_after": {
+      "ok": true,
+      "detail": null
+    },
+    "locked.title": {
+      "ok": true,
+      "detail": "PDF 본문을 읽지 못했습니다"
+    },
+    "locked.intake_hidden": {
+      "ok": true,
+      "detail": null
+    },
+    "i18n.all_langs": {
+      "ok": true,
+      "detail": {
+        "ko": [],
+        "en": [],
+        "ja": [],
+        "zh": []
+      }
+    },
+    "scan.en_title": {
+      "ok": true,
+      "detail": "This is a scanned PDF — no text layer"
+    },
+    "scan.en_dropSub": {
+      "ok": true,
+      "detail": "HWPX · DOCX · PDF · TXT · MD · mail body"
+    },
+    "scan.en_no_overflow": {
+      "ok": true,
+      "detail": null
+    },
+    "scan.ja_title": {
+      "ok": true,
+      "detail": "スキャンPDF（テキストレイヤーなし）です"
+    },
+    "scan.ja_dropSub": {
+      "ok": true,
+      "detail": "HWPX・DOCX・PDF・TXT・MD・メール本文"
+    },
+    "scan.ja_no_overflow": {
+      "ok": true,
+      "detail": null
+    },
+    "scan.zh_title": {
+      "ok": true,
+      "detail": "这是扫描版 PDF（无文本层）"
+    },
+    "scan.zh_dropSub": {
+      "ok": true,
+      "detail": "HWPX · DOCX · PDF · TXT · MD · 邮件正文"
+    },
+    "scan.zh_no_overflow": {
+      "ok": true,
+      "detail": null
+    },
+    "pdfjs.bundled": {
+      "ok": true,
+      "detail": [
+        "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.min.js?v=1.0.0",
+        "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.worker.min.js",
+        "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.min.js?v=1.0.0",
+        "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.worker.min.js",
+        "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.min.js?v=1.0.0",
+        "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.worker.min.js",
+        "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.min.js?v=1.0.0",
+        "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.worker.min.js",
+        "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.min.js?v=1.0.0"
+      ]
+    },
+    "console.clean": {
+      "ok": true,
+      "detail": []
+    }
+  },
+  "failures": [],
+  "console": [],
+  "requests": [
+    {
+      "url": "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.min.js?v=1.0.0"
+    },
+    {
+      "url": "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.worker.min.js"
+    },
+    {
+      "url": "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.min.js?v=1.0.0"
+    },
+    {
+      "url": "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.worker.min.js"
+    },
+    {
+      "url": "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.min.js?v=1.0.0"
+    },
+    {
+      "url": "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.worker.min.js"
+    },
+    {
+      "url": "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.min.js?v=1.0.0"
+    },
+    {
+      "url": "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.worker.min.js"
+    },
+    {
+      "url": "https://beanalogue.github.io/voxconsult/vendor/pdfjs/pdf.min.js?v=1.0.0"
+    }
+  ],
+  "ok": true
+}

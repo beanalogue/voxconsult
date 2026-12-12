@@ -86,6 +86,9 @@ def fake_ai(route):
     route.fulfill(status=200, content_type="application/json", body=json.dumps(payload, ensure_ascii=False))
 
 
+LIVE_RUN = "--live" in sys.argv
+
+
 def new_page(browser, base, lang="ko", ai=False, port=None):
     ctx = browser.new_context(viewport={"width": 1440, "height": 950})
     if ai:
@@ -99,7 +102,7 @@ def new_page(browser, base, lang="ko", ai=False, port=None):
     page.on("request", lambda r: report["requests"].append({"url": r.url}) if "pdfjs" in r.url or "pdf.worker" in r.url else None)
     if ai:
         page.route(f"http://127.0.0.1:{port}/v1/chat/completions", fake_ai)
-    page.goto(f"{base}/index.html?lang={lang}#/send")
+    page.goto(f"{base}/index.html?lang={lang}" + ("&v=1.0.0-pdf" if LIVE_RUN else "") + "#/send")
     page.wait_for_timeout(900)
     return ctx, page
 
@@ -109,13 +112,16 @@ def drop(page, name):
 
 
 def main():
-    httpd, base = serve()
+    httpd, local_base = serve()
+    base = LIVE.rstrip("/") if LIVE_RUN else local_base
     port = urlparse(base).port
     with sync_playwright() as p:
         browser = p.chromium.launch(args=["--no-sandbox"])
 
         # ── A · Korean text PDF, fake model, full chain ──────────────
-        ctx, page = new_page(browser, base, "ko", ai=True, port=port)
+        # (a live https page cannot call http://127.0.0.1, so the live run
+        #  takes the demo plan and checks extraction + masking + review only)
+        ctx, page = new_page(browser, base, "ko", ai=not LIVE_RUN, port=port)
         drop(page, "request-ko.pdf")
         page.wait_for_selector("#parse-result:not([hidden])", timeout=25000)
         page.wait_for_timeout(600)
@@ -128,19 +134,28 @@ def main():
 
         req = next((r for r in report["requests"] if r.get("user")), None)
         body_text = (req or {}).get("user", "")
-        check("ko.ai_called", bool(req), (req or {}).get("url"))
-        check("ko.masked_phone", "010-****-5678" in body_text, body_text[:200])
-        check("ko.masked_email", "seoyeon.kim@hanbit-bio.co.kr" not in body_text and "@hanbit-bio.co.kr" in body_text)
-        check("ko.masked_rrn", "900101-1234567" not in body_text)
-        check("ko.masked_card", "1234-5678-9012-3456" not in body_text)
-        check("ko.text_spacing", "임상시험 계획 승인" in body_text or "유효성 평가변수" in body_text or "만성 요통" in body_text,
-              body_text[:400])
+        if LIVE_RUN:
+            if page.is_visible("#btn-pii-toggle"):
+                page.click("#btn-pii-toggle")
+                page.wait_for_timeout(300)
+            pii_rows = page.inner_text("#pii-list")
+            check("ko.live_masked_rows", "****" in pii_rows or "s***" in pii_rows, pii_rows[:300])
+        else:
+            check("ko.ai_called", bool(req), (req or {}).get("url"))
+            check("ko.masked_phone", "010-****-5678" in body_text, body_text[:200])
+            check("ko.masked_email", "seoyeon.kim@hanbit-bio.co.kr" not in body_text and "@hanbit-bio.co.kr" in body_text)
+            check("ko.masked_rrn", "900101-1234567" not in body_text)
+            check("ko.masked_card", "1234-5678-9012-3456" not in body_text)
+            check("ko.text_spacing", "임상시험 계획 승인" in body_text or "유효성 평가변수" in body_text or "만성 요통" in body_text,
+                  body_text[:400])
         page.screenshot(path=os.path.join(ROOT, "qa", f"pdf-{TAG}-ko-intake.png"))
         # the intake opens the draft itself; step 02 shows the plan's questions
         page.wait_for_selector("#review-grid:not([hidden])", timeout=15000)
         page.wait_for_timeout(700)
         q = page.eval_on_selector_all("#review-list .rq", "els => els.length")
-        check("ko.review_from_plan", q == 3, q)
+        check("ko.review_from_plan", q == (6 if LIVE_RUN else 3), q)
+        page.evaluate("() => { const el = document.querySelector('#send-step2'); window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 120); }")
+        page.wait_for_timeout(500)
         page.screenshot(path=os.path.join(ROOT, "qa", f"pdf-{TAG}-ko-review.png"), full_page=False)
         ctx.close()
 
@@ -209,7 +224,7 @@ def main():
         for lang in ("en", "ja", "zh"):
             ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
             page = ctx.new_page()
-            page.goto(f"{base}/index.html?lang={lang}#/send")
+            page.goto(f"{base}/index.html?lang={lang}" + ("&v=1.0.0-pdf" if LIVE_RUN else "") + "#/send")
             page.wait_for_timeout(800)
             drop(page, "scan-ko.pdf")
             page.wait_for_selector("#file-warn:not([hidden])", timeout=20000)
@@ -231,7 +246,7 @@ def main():
     httpd.shutdown()
 
     pdfjs_local = [r["url"] for r in report["requests"] if "pdfjs" in r["url"] or "pdf.worker" in r["url"]]
-    check("pdfjs.bundled", all(base in u for u in pdfjs_local) and any("pdf.worker" in u for u in pdfjs_local), pdfjs_local)
+    check("pdfjs.bundled", all(u.startswith(base) for u in pdfjs_local) and any("pdf.worker" in u for u in pdfjs_local), pdfjs_local)
     check("console.clean", len(report["console"]) == 0, report["console"])
 
     report["ok"] = not report["failures"]

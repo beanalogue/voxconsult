@@ -146,7 +146,7 @@ https://beanalogue.github.io/voxconsult/
 
 ### 4.8 PDF는 텍스트 레이어를 브라우저에서 직접 읽는다
 
-- `pdf.js` 3.11.174(Apache-2.0)를 `web/vendor/pdfjs/`에 번들해 `docs/`와 스킬 사본에 함께 넣는다. 본체(`pdf.min.js`)와 워커(`pdf.worker.min.js`) 모두 **같은 출처**에서 받으므로 CDN도, PDF 업로드도 없다. 렌더링·평가는 쓰지 않고 `disableEval` 성격의 `isEvalSupported: false`로 텍스트만 뽑는다.
+- `pdf.js` 3.11.174(Apache-2.0)를 `web/vendor/pdfjs/`에 번들해 `docs/`와 스킬 사본에 함께 넣는다. 본체(`pdf.min.js`)와 워커(`pdf.worker.min.js`) 모두 **같은 출처**에서 받으므로 CDN도, PDF 업로드도 없다. 화면에 그리는 렌더링은 하지 않고 `isEvalSupported: false`로 텍스트 레이어만 뽑는다.
 - 드롭한 PDF는 `getTextContent()`로 페이지별 텍스트를 모아 y좌표로 줄을 묶고, 항목 사이 간격이 글자 높이의 14%를 넘을 때만 띄어쓴다. 한국어 PDF에서 음절마다 띄어쓰기가 생기는 일 없이 `임상시험 계획 승인`처럼 붙어 나온다.
 - 한도는 **앞 30페이지 · 20,000자**다. 문서 절단 여부는 화면에 따로 알리지 않는다.
 - **스캔 PDF(텍스트 레이어 없음, `text.trim().length < 20`)는 읽은 척하지 않는다.** 데모 요청서로 넘기지 않고 드롭존 아래에 "스캔 PDF(텍스트 레이어 없음)입니다 — 본문을 직접 붙여넣어 주세요"를 띄우고, 붙여넣기 칸으로 안내한다(브라우저 내 OCR 없음). 암호가 걸렸거나 손상된 PDF도 같은 자리에 "PDF 본문을 읽지 못했습니다"로 안내한다.
