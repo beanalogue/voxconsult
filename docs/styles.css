@@ -2086,3 +2086,324 @@ html[lang="zh"] button, html[lang="zh"] .host-line, html[lang="zh"] .q-text {
   .session-actions .btn { flex: 1 1 auto; min-width: 0; padding: 0 10px; font-size: 12px; }
   .session-actions .btn svg { flex: 0 0 auto; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   v0.4 — typographic hierarchy · bigger anchors, quieter notes
+   The v0.3 "text diet" shrank nearly everything, so the page title, the
+   step titles, the PIN and the interview question sat within a few
+   points of the footnotes and the eye had no scaffold to hold on to.
+   This layer keeps four readable tiers and nothing else:
+     display 40 · question 34~36 · section 25 · body 14~15 · note 11~12
+   Anything that only supports (hints, meta, sources, footnotes) drops
+   to --faint / --muted and under 11.5px so it stops competing.
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --t-display: clamp(28px, 2.9vw, 40px);
+  --t-question: clamp(27px, 2.5vw, 36px);
+  --t-section: 25px;
+  --t-body: 14.5px;
+  --t-note: 11.5px;
+}
+
+/* ── quiet tier: eyebrow, meta, footnotes ───────────────────────── */
+.eyebrow { font-size: 9.5px; letter-spacing: .19em; color: var(--bronze); }
+.eyebrow span { width: 18px; }
+.back { font-size: 12.5px; }
+
+/* ── big headings break in even lines, not one orphan word ─────── */
+.mode-head h2, .work-head h3, .session-id h2, .opening-title { text-wrap: balance; }
+
+/* ── the request's own title stays in its own language ──────────────
+   The app marks the request's original text with `lang` (app.js).
+   When that is Korean on an EN/JA/ZH screen, the page-level
+   `word-break: normal` used to split Korean words in half
+   ("개정 / 안 검토"). Korean content keeps keep-all again, and
+   `break-word` is the emergency exit so nothing runs past the edge. */
+html #s-title[lang="ko"], html .q-text[lang="ko"], html .preset h4[lang="ko"] {
+  word-break: keep-all; overflow-wrap: break-word;
+}
+/* The requester workspace headings are authored in Korean in index.html and
+   carry no data-i18n, so they stay Korean on an EN/JA screen. There the
+   page-level normal break split them mid-word ("받을 인 / 터뷰를").
+   Keep them whole; break-word is only the emergency exit. */
+html #view-send .mode-head h2,
+html #view-send .mode-sub,
+html #view-send :is(.drop-title, .drop-sub, .presets-head h3, .paste label, .invite-copy p, .review-note, .empty-inbox p),
+html .work-head h3,
+html .work-head p {
+  word-break: keep-all; overflow-wrap: break-word;
+}
+
+/* ── 1 · requester: page title and the three-step scaffold ───────── */
+.mode-head { padding: 40px 0 6px; max-width: 960px; }
+.mode-head h2 {
+  margin-top: 14px; font-size: var(--t-display); line-height: 1.3;
+  letter-spacing: -.035em; font-weight: 600;
+}
+.mode-sub { margin-top: 14px; font-size: 15px; line-height: 1.72; color: var(--muted); max-width: 62ch; }
+
+.track { margin-top: 28px; }
+.track li { grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 16px 18px; }
+.tk-num { font-size: 12.5px; letter-spacing: .06em; color: var(--faint); }
+.track b { font-size: 14.5px; letter-spacing: -.01em; color: var(--ink-2); }
+.track i { margin-top: 3px; font-size: 11px; color: var(--faint); }
+.track li.is-current b { font-size: 15.5px; font-weight: 700; }
+.track li.is-done b { color: var(--ink-2); }
+
+/* ── 2 · work panels: section title carries the block ──────────── */
+.work-panel { padding: 32px 34px 36px; }
+.work-head { gap: 18px; }
+.work-num { width: 38px; height: 38px; font-size: 14px; }
+.work-head h3 { font-size: var(--t-section); line-height: 1.34; letter-spacing: -.025em; }
+.work-head p { margin-top: 6px; font-size: 13px; line-height: 1.7; color: var(--muted); max-width: 66ch; }
+.work-state { font-size: 11px; }
+
+/* ── 3 · drop zone: the illustration becomes the anchor ─────────── */
+.dropzone { min-height: 320px; padding: 34px 30px; border-radius: 18px; }
+.drop-icon {
+  width: 36px; height: 36px; box-sizing: content-box; padding: 26px; margin-bottom: 20px;
+  border-radius: 50%; border: 1px solid #DCE5F1;
+  background: radial-gradient(circle at 50% 34%, #FFFFFF 0%, var(--navy-050) 74%);
+  color: var(--navy); stroke-width: 1.3;
+  box-shadow: 0 16px 32px -24px rgba(20, 24, 36, .6);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.dropzone:hover .drop-icon, .dropzone.is-over .drop-icon {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 20px 38px -24px rgba(20, 24, 36, .6);
+}
+.drop-title { font-size: 19px; letter-spacing: -.015em; }
+.drop-sub { margin-top: 7px; font-size: 13px; color: var(--muted); }
+.drop-foot { margin-top: 24px; font-size: 10.5px; color: var(--faint); }
+
+.paste label { font-size: 12.5px; }
+.paste textarea { min-height: 170px; font-size: 14px; line-height: 1.75; }
+.paste-hint { font-size: 10.5px; color: var(--faint); }
+
+/* ── 4 · sample cards ───────────────────────────────────────────── */
+.presets { margin-top: 34px; }
+.presets-head h3 { font-size: 17px; letter-spacing: -.015em; }
+.presets-head span { font-size: 10.5px; color: var(--faint); }
+.preset { padding: 22px 22px 20px; min-height: 190px; gap: 9px; }
+.preset h4 { font-size: 19px; line-height: 1.42; }
+.preset-org { font-size: 12px; }
+.preset-sector { font-size: 10px; letter-spacing: .08em; }
+.preset-kind { font-size: 9px; }
+.preset-meta { font-size: 10.5px; }
+
+/* ── 5 · review panels (STEP 2) ─────────────────────────────────── */
+.review-brief, .review-questions { padding: 24px 26px; }
+.review-brief .opening-context li { padding: 12px 14px; }
+#review-greet { font-size: 14px; }
+.brief-copy p { font-size: 13px; line-height: 1.8; }
+.rq { padding: 14px 15px; }
+.rq-num { font-size: 11px; }
+.rq-field { font-size: 11px; }
+.rq-input { font-size: 13.5px; line-height: 1.7; }
+.review-note { font-size: 10.5px; color: var(--faint); }
+.panel-eyebrow { font-size: 10px; }
+
+/* ── 6 · invite: the PIN is a headline number, not a footnote ───── */
+.invite-block { padding: 26px 28px; gap: 20px 26px; }
+.invite-copy h3 { font-size: 21px; }
+.invite-copy p:not(.eyebrow) { font-size: 12.5px; }
+.invite-code { display: grid; justify-items: end; gap: 8px; text-align: right; }
+.invite-link {
+  font-size: 13.5px; padding: 5px 11px; border-radius: 8px;
+  background: rgba(255, 255, 255, .7); border: 1px solid #EBDCC3;
+}
+.invite-pin {
+  display: inline-flex; align-items: baseline; gap: 10px; margin: 0;
+  padding: 9px 15px; border-radius: 12px; background: #fff; border: 1px solid #DCC5A3;
+  box-shadow: 0 12px 26px -22px rgba(20, 24, 36, .55);
+  font-size: 10.5px; letter-spacing: .14em; color: var(--muted);
+}
+.invite-pin strong {
+  font-family: var(--serif); font-size: 30px; font-weight: 700; line-height: 1;
+  letter-spacing: .1em; color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.invite-actions .btn-sm { font-size: 12.5px; }
+.invite-foot { font-size: 10.5px; color: #9A8766; }
+
+/* ── 7 · controls: one size for actions, one for supporting labels ─────── */
+.btn { font-size: 15px; height: 46px; }
+.btn-primary { font-weight: 700; }
+.btn-sm { height: 38px; font-size: 13px; }
+.hero-cta .btn { height: 50px; font-size: 15.5px; }
+
+/* ── 8 · responder entry: PIN entry gets real presence ─────────── */
+.entry-card { padding: 30px; }
+.entry-tag { font-size: 10px; }
+.entry-card h3 { font-size: 23px; line-height: 1.34; }
+.entry-sub { font-size: 13.5px; }
+.pin-box { padding: 20px; }
+.pin-box .pin-head svg { width: 22px; height: 22px; }
+.pin-title { font-size: 15.5px; }
+.pin-org { font-size: 11.5px; }
+.pin-label { font-size: 11px; }
+.pin-box .pin-inputs input { height: 60px; font-size: 26px; font-weight: 600; }
+.pin-hint { font-size: 10.5px; }
+.entry-card .mini-drop svg { width: 26px; height: 26px; }
+.entry-card .mini-drop span { font-size: 13px; }
+.entry-card .mini-drop i { font-size: 10.5px; }
+.entry-card textarea { font-size: 13.5px; }
+.entry-foot { font-size: 10.5px; color: var(--faint); }
+.outcome-copy h3 { font-size: clamp(22px, 2.3vw, 28px); }
+.outcome-copy li { font-size: 13px; }
+
+/* ── 9 · studio header ─────────────────────────────────────────── */
+.session-id h2 { font-size: clamp(27px, 2.6vw, 36px); line-height: 1.26; letter-spacing: -.032em; }
+.session-meta { font-size: 12.5px; }
+.stage-chip { font-size: 10.5px; padding: 4px 10px; }
+.coverage-head { font-size: 11px; }
+#cov-count { font-family: var(--serif); font-size: 13px; color: var(--ink-2); letter-spacing: .02em; }
+.coverage-note { font-size: 10.5px; color: var(--faint); }
+.cov-seg { height: 6px; }
+
+/* ── 10 · rails stay reference material ────────────────────────── */
+.rail-title { font-size: 10.5px; }
+.rail-item { font-size: 12.5px; }
+.rail-item .n { font-size: 12px; }
+.rail-item.is-current { font-size: 13px; }
+.rail-card-title { font-size: 10px; }
+.rail-small { font-size: 11.5px; }
+.parse-list div { font-size: 10.5px; }
+
+/* ── 11 · interviewer: bigger face, bigger voice ───────────────── */
+.host { margin-bottom: 20px; }
+.host-eyebrow { font-size: 10px; }
+.host-pick { font-size: 12px; }
+.host-pick b { width: 24px; height: 24px; font-size: 12px; }
+.host-bubble { padding: 24px 28px 26px 30px; min-height: 96px; border-radius: 18px; }
+.host-bubble::before { left: 60px; width: 13px; height: 13px; }
+.host-line { font-size: clamp(18px, 1.55vw, 21px); line-height: 1.68; }
+.host-orig { font-size: 12px; }
+.host-stage { grid-template-columns: 132px minmax(0, 1fr); gap: 20px; margin-top: 14px; align-items: center; }
+.host-figure { width: 132px; height: 132px; }
+.host-name b { font-size: 18px; }
+.host-role { font-size: 12.5px; }
+.host-desc { font-size: 11.5px; }
+.host-state-chip, .host-btn { font-size: 10.5px; }
+.host-state-chip { height: 26px; padding: 0 10px; }
+.host-btn { height: 28px; padding: 0 11px; }
+.q-translated { font-size: 14px; }
+
+/* ── 12 · STEP 0 briefing card ─────────────────────────────────── */
+.opening-context li { grid-template-columns: 62px minmax(0, 1fr); gap: 14px; }
+.ctx-kind { padding: 0 4px; font-size: 9.5px; letter-spacing: 0; white-space: nowrap; }
+.opening-title { font-size: clamp(24px, 2.15vw, 30px); line-height: 1.42; letter-spacing: -.028em; }
+.opening-step { font-size: 10.5px; }
+.opening-kicker { font-size: 11.5px; }
+.opening-time { font-size: 11px; }
+.opening-copy p { font-size: 14px; line-height: 1.85; }
+.opening-copy--small { font-size: 11.5px; }
+.opening-label { font-size: 11.5px; }
+.opening-count { font-size: 11px; }
+.ctx-title { font-size: 13.5px; }
+.ctx-text { font-size: 12.5px; line-height: 1.75; }
+.ag-num { font-size: 13px; }
+.ag-field { font-size: 15px; }
+.ag-hint { font-size: 12px; }
+.opening-foot { font-size: 10px; color: var(--faint); }
+
+/* ── 13 · the question is the largest thing in the studio ──────── */
+.question-card { padding: 30px 32px 28px; }
+.q-num { font-size: 13px; }
+.q-field { font-size: 12.5px; }
+.q-text {
+  margin-top: 18px; font-size: var(--t-question); line-height: 1.46;
+  letter-spacing: -.03em; max-width: 26ch;
+}
+.q-brief { font-size: 13.5px; line-height: 1.8; }
+.q-intent { font-size: 12px; }
+.q-guess p { font-size: 13.5px; }
+.guess-label { font-size: 10px; }
+.q-why summary { font-size: 11.5px; }
+.q-why p { font-size: 12px; }
+
+/* ── 14 · answering ────────────────────────────────────────────── */
+.answer { padding: 20px 22px 16px; }
+.answer-head { font-size: 11.5px; }
+.answer textarea { font-size: 16.5px; line-height: 1.75; min-height: 130px; }
+.answer-foot { font-size: 10px; color: var(--faint); }
+.mic { font-size: 14px; height: 46px; }
+.bubble { font-size: 13.5px; }
+
+/* ── 15 · studio side panel ────────────────────────────────────── */
+.aside-title { font-size: 10.5px; }
+.legend li { font-size: 11.5px; }
+.big-progress strong { font-size: 42px; }
+.big-progress span { font-size: 14px; }
+.aside-small { font-size: 11.5px; }
+
+/* ── 16 · assembled reply header ───────────────────────────────── */
+.output-head h2 { font-size: clamp(26px, 2.7vw, 36px); }
+
+/* ═══ responsive: keep the tiers, shrink the steps between them ═══ */
+@media (max-width: 1020px) {
+  .work-head h3 { font-size: 23px; }
+  .dropzone { min-height: 280px; }
+}
+
+@media (max-width: 860px) {
+  .host-stage { grid-template-columns: 116px minmax(0, 1fr); gap: 16px; }
+  .host-figure { width: 116px; height: 116px; }
+  .host-bubble::before { left: 52px; }
+}
+
+@media (max-width: 720px) {
+  .mode-head { padding: 28px 0 4px; }
+  .mode-head h2 { font-size: clamp(25px, 7.4vw, 31px); line-height: 1.32; }
+  .mode-sub { font-size: 13.5px; margin-top: 10px; }
+  .track li { padding: 13px 14px; }
+  .track b { font-size: 13.5px; }
+  .track i { font-size: 10.5px; }
+
+  .work-panel { padding: 24px 20px 28px; }
+  .work-head { gap: 12px; }
+  .work-head h3 { font-size: 21px; }
+  .work-num { width: 32px; height: 32px; font-size: 12.5px; }
+  .work-head p { font-size: 12.5px; }
+
+  .dropzone { min-height: 250px; padding: 26px 20px; }
+  .drop-icon { width: 28px; height: 28px; padding: 19px; margin-bottom: 16px; }
+  .drop-title { font-size: 16.5px; }
+  .drop-sub { font-size: 12px; }
+  .preset h4 { font-size: 17px; }
+  .preset { padding: 18px; }
+
+  .invite-block { padding: 20px; }
+  .invite-copy h3 { font-size: 18px; }
+  .invite-code { justify-items: start; text-align: left; }
+  .invite-pin strong { font-size: 26px; }
+
+  .entry-card { padding: 22px; }
+  .entry-card h3 { font-size: 20px; }
+  .pin-box .pin-inputs input { height: 52px; font-size: 21px; }
+
+  .session-id h2 { font-size: clamp(20px, 5.6vw, 24px); line-height: 1.32; }
+  .host-bubble { padding: 17px 18px 21px 20px; min-height: 78px; }
+  .host-bubble::before { left: 40px; }
+  .host-line { font-size: 16px; line-height: 1.7; }
+  .host-stage { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; margin-top: 12px; }
+  .host-figure { width: 96px; height: 96px; }
+  .host-name b { font-size: 16px; }
+  .host-role { font-size: 11.5px; }
+  .host-pick b { width: 22px; height: 22px; font-size: 11px; }
+
+  .opening-title { font-size: 22px; line-height: 1.45; }
+  .opening-copy p { font-size: 13.5px; }
+  .ag-field { font-size: 14px; }
+
+  .question-card { padding: 24px 20px 22px; }
+  .q-text { font-size: clamp(23px, 6.6vw, 27px); line-height: 1.5; max-width: none; }
+  .q-brief { font-size: 12.5px; }
+  .answer textarea { font-size: 16px; }
+  .answer { padding: 16px 16px 12px; }
+}
+
+@media (max-width: 400px) {
+  .host-stage { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }
+  .host-figure { width: 88px; height: 88px; }
+  .host-bubble::before { left: 36px; }
+}

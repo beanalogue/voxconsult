@@ -475,6 +475,9 @@
     $$(".preset", grid).forEach(btn => {
       btn.addEventListener("click", () => openDraft(DATA.presets[btn.dataset.preset]));
     });
+    // the sample titles are the request's own words: mark their language so
+    // Korean ones keep keep-all even on an EN/JA/ZH screen
+    $$(".preset h4", grid).forEach(h => setContentLang(h, h.textContent));
   }
 
   /* ── requester track ─────────────────────────────────────────── */
@@ -746,6 +749,7 @@
     const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
 
     set("#s-title", s.title);
+    setContentLang($("#s-title"), s.title);
     set("#s-org", s.org);
     set("#s-doc", s.docNo || "");
     set("#s-min", s.minutes || 10);
@@ -1103,6 +1107,7 @@
     set("#q-field", q.field);
     set("#q-brief", q.brief);
     set("#q-text", q.q);
+    setContentLang($("#q-text"), q.q);
     renderQTranslation(q.q);
     set("#guess-text", q.guess);
     set("#intent-text", q.intent || "");
