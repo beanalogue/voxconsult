@@ -5,3 +5,4 @@ __pycache__/
 .voxconsult/
 node_modules/
 qa/*.tmp
+card_news/
