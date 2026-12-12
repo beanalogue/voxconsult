@@ -4425,8 +4425,10 @@
   async function readPackages(text) {
     const s = String(text == null ? "" : text).trim();
     if (!s) throw new Error("empty");
-    if (/^[zr]\.[A-Za-z0-9_-]+$/.test(s)) {
-      const one = await CODEC.unpack(s);
+    /* a code pasted from a mail client can arrive wrapped across lines */
+    const compact = s.replace(/\s+/g, "");
+    if (/^[zr]\.[A-Za-z0-9_-]+$/.test(compact)) {
+      const one = await CODEC.unpack(compact);
       return Array.isArray(one) ? one : [one];
     }
     let json;

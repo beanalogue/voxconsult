@@ -233,10 +233,12 @@ with sync_playwright() as p:
     shot(rp, "7-panel-imported")
 
     # paste the response code on the panel screen as well (second import path)
-    rp.fill("#view-panel [data-import-code]", code)
+    rp.fill("#view-panel [data-import-code]", code[:40] + "\n" + code[40:])
     rp.click("#view-panel [data-import-load]")
     rp.wait_for_timeout(700)
-    report["steps"]["panel_dup_status"] = rp.inner_text("[data-import-status] >> nth=0")
+    report["steps"]["panel_dup_status"] = rp.inner_text("#view-panel [data-import-status]")
+    if "이미" not in report["steps"]["panel_dup_status"]:
+        fail("wrapped-code-import", report["steps"]["panel_dup_status"])
 
     report["errors"] = {"requester": errs, "responder": ferr}
     if errs or ferr:
