@@ -1533,6 +1533,25 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   background: rgba(154, 107, 50, .05); border-radius: 0 8px 8px 0;
   font-size: 13.5px; line-height: 1.72; color: var(--ink-2);
 }
+
+/* ── 말풍선 줄바꿈은 화면 언어가 아니라 글의 언어를 따른다 ──────────────
+   화면이 한국어인 채 응답자에게 일본어·중국어로 옮긴 대사가 말풍선에 들어오면
+   위쪽 `word-break: keep-all`이 낱말 사이 빈칸이 없는 문장을 접지 못해 한 줄로
+   뻗었고, 카드 오른쪽 경계를 넘어 화면 끝에서 잘렸다. 글에 붙는 `lang`
+   (app.js의 contentLang)이 한국어일 때만 keep-all을 남기고, 나머지 언어는
+   글자 단위로 접되 띄어쓰기 없는 긴 토큰도 카드 안에서 끊는다. */
+.host-bubble, .host-line, .host-orig, .q-translated {
+  min-width: 0; max-width: 100%; box-sizing: border-box;
+}
+.host-line, .host-orig, .q-translated {
+  overflow-wrap: anywhere; line-break: strict;
+}
+.host-line:not([lang="ko"]), .host-orig:not([lang="ko"]), .q-translated:not([lang="ko"]) {
+  word-break: normal;
+}
+.host-line[lang="ko"], .host-orig[lang="ko"], .q-translated[lang="ko"] {
+  word-break: keep-all;
+}
 .q-translated[hidden] { display: none; }
 /* when the responder hears another language, their copy leads and the
    requester's original steps back — it still stays on screen for the record */
