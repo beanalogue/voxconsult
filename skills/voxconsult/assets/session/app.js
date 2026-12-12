@@ -688,55 +688,8 @@
     if (rc) rc.textContent = tt("send.count", { n: s.questions.length });
   }
 
-  function setInviteCode(pin) {
-    const code = $("#invite-pin");
-    if (code) code.textContent = pin;
-    const link = $("#invite-link");
-    if (link) link.textContent = `vox.consult/i/${inviteSlug(pin)}`;
-    const sessionPin = $("#pin");
-    if (sessionPin) sessionPin.textContent = pin;
-  }
-
-  function inviteSlug(pin) {
-    const seed = String(pin || "482913");
-    let h = 2166136261;
-    for (let i = 0; i < seed.length; i += 1) {
-      h ^= seed.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    const base = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    let out = "";
-    for (let i = 0; i < 6; i += 1) {
-      h = Math.imul(h ^ (h >>> 13), 1274126177);
-      out += base[Math.abs(h) % base.length];
-    }
-    return `${out.slice(0, 3)}-${out.slice(3)}`;
-  }
-
-  function issueInvite() {
-    if (!S.draft) return;
-    S.invited = true;
-    S.pin = S.pin || (DATA.shared && DATA.shared.pin) || "482913";
-    S.invitedSession = clone(S.draft);
-    setInviteCode(S.pin);
-    const invite = $("#send-invite");
-    if (invite) invite.hidden = false;
-    const status = $("#invite-status");
-    if (status) status.textContent = tt("send.inviteIssued", { pin: S.pin });
-    renderSend();
-    if (invite) invite.scrollIntoView({ behavior: "smooth", block: "center" });
-    toast(tt("send.toastInvite"));
-  }
-
-  function newPin() {
-    const pin = String(Math.floor(100000 + Math.random() * 900000));
-    S.pin = pin;
-    setInviteCode(pin);
-    if (S.invited) S.invitedSession = clone(S.draft);
-    const status = $("#invite-status");
-    if (status) status.textContent = tt("send.inviteNew", { pin: pin });
-    toast(`${tt("send.newCode")} · ${pin}`);
-  }
+  /* v0.5.1: setInviteCode / issueInvite / newPin live in the invite block below,
+     where the link itself is built (see #invite= codec). */
 
   function startPreviewSession() {
     if (!S.draft) { toast(tt("send.needRequest")); return; }
