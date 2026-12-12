@@ -85,6 +85,15 @@ LETTER = {
     ],
     "closing": "이상과 같이 회신드립니다.",
 }
+LETTER_ACADEMIC = {
+    "lead": "요청하신 개정안 검토 사항에 대하여 아래와 같이 답한다.",
+    "sections": [
+        {"h": "01. 참여의 법적 성격", "text": "개정안의 참여 조항은 권고 수준으로 판단된다."},
+        {"h": "02. 참여 시점", "text": "계획 수립 초기 단계에 참여하는 것이 적절하다."},
+        {"h": "03. 역량 격차", "text": "인력이 없는 지자체는 광역 지원으로 보완하여야 한다."},
+    ],
+    "closing": "이상과 같이 답한다.",
+}
 PASTE = ("안녕하세요. 지역보건의료계획 개정안 검토를 요청드립니다. "
          "1. 한의약 부문 참여의 법적 성격 2. 참여 시점 3. 역량 격차 보완 "
          "담당 박서연 010-1234-5678 seoyeon.park@example.kr 주민 880312-1234567")
@@ -239,7 +248,7 @@ with sync_playwright() as p:
       window.__calls = [];
       window.__queue = queue.slice();
       window.__stubDefault = queue[queue.length - 1];
-    }""", [{"body": llm(PLAN)}, {"body": llm(FOLLOW)}, {"body": llm(FOLLOW)}, {"body": llm(FOLLOW)}, {"body": llm(LETTER)}])
+    }""", [{"body": llm(PLAN)}, {"body": llm(FOLLOW)}, {"body": llm(FOLLOW)}, {"body": llm(FOLLOW)}, {"body": llm(LETTER)}, {"body": llm(LETTER_ACADEMIC)}])
     pg.fill("#paste-input", PASTE)
     pg.click("#btn-paste")
     pg.wait_for_timeout(4500)
@@ -299,6 +308,19 @@ with sync_playwright() as p:
         fail("e2e-letter-text", report["e2e"]["paper_sections"])
     if report["e2e"]["pkg_answer_count"] != 3:
         fail("e2e-package", report["e2e"]["pkg_answer_count"])
+
+    # switching the tone asks the model for that tone (academic queue entry)
+    pg.click("#tone-switch button[data-tone='academic']")
+    pg.wait_for_timeout(1500)
+    report["e2e"]["tone"] = pg.evaluate("() => (window.__vox.state.letter || {}).tone")
+    report["e2e"]["tone_sections"] = pg.eval_on_selector_all(".paper-section p", "els => els.map(e => e.innerText)")
+    report["e2e"]["tone_true"] = pg.evaluate("() => Array.from(document.querySelectorAll('#tone-switch button')).map(b => b.dataset.tone + ':' + b.classList.contains('is-active'))")
+    if report["e2e"]["tone"] != "academic":
+        fail("e2e-tone", report["e2e"]["tone"])
+    if not any("판단된다" in t for t in report["e2e"]["tone_sections"]):
+        fail("e2e-tone-text", report["e2e"]["tone_sections"])
+    if "official:false" not in report["e2e"]["tone_true"] or "academic:true" not in report["e2e"]["tone_true"]:
+        fail("e2e-tone-switch", report["e2e"]["tone_true"])
     pg.screenshot(path=f"{ROOT}/qa/v051-{os.environ.get('VOX_TAG', 'local')}-byok-e2e.png")
     report["errors"]["e2e"] = errs
     if errs:

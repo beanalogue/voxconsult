@@ -4673,8 +4673,9 @@
     S.pkg = buildPackage();
     renderPkg();
   }
-  async function writeLetterAI() {
+  async function writeLetterAI(tone) {
     if (!aiReady() || !S.session) return null;
+    const t = tone || S.tone || "official";
     const s = S.session;
     const answers = (s.questions || []).map((q, i) => ({
       q: q.q,
@@ -4684,7 +4685,7 @@
     if (!answers.some(x => x.a)) return null;
     const p = BYOK.letterPrompt({
       lang: langCode(),
-      tone: "official",
+      tone: t,
       title: s.title,
       org: s.org,
       docNo: s.docNo,
@@ -4695,12 +4696,20 @@
     try {
       const res = await BYOK.call(S.byok, { system: p.system, user: p.user, maxTokens: 2600, temperature: 0.2 });
       const mapped = BYOK.mapLetter(BYOK.extractJson(res.text), (S.letter && S.letter.sections) || []);
+      const prevSections = (S.letter && S.letter.sections) || [];
       S.letter = Object.assign({}, S.letter || {}, {
         source: "ai",
+        tone: t,
         lead: mapped.lead || (S.letter && S.letter.lead) || "",
-        sections: mapped.sections.map(sec => ({ h: sec.h, official: sec.text, tags: [] })),
+        sections: mapped.sections.map((sec, i) => {
+          const prev = prevSections[i] || {};
+          const out = { h: sec.h || prev.h, tags: prev.tags || [] };
+          out.official = prev.official || sec.text;
+          out[t] = sec.text;
+          return out;
+        }),
         closing: mapped.closing || (S.letter && S.letter.closing) || "",
-        ai: { provider: S.byok.provider, model: S.byok.model }
+        ai: { provider: S.byok.provider, model: S.byok.model, tone: t }
       });
       updatePkg();
       const active = $(".view.is-active");
@@ -4850,6 +4859,11 @@
     $$("#tone-switch button").forEach(b => b.addEventListener("click", () => {
       S.tone = b.dataset.tone;
       renderOutput();
+      /* with a model connected, the switched tone is written by the model:
+         the converted text shows immediately, then the draft replaces it */
+      if (aiReady() && S.session && S.letter && S.letter.source === "ai" && S.letter.tone !== S.tone) {
+        writeLetterAI(S.tone);
+      }
     }));
     const bundle = $("#bundle-toggle");
     if (bundle) bundle.addEventListener("change", () => {
